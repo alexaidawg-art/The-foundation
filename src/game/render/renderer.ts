@@ -1,0 +1,433 @@
+import { TILE_SIZE, VIEW_H, VIEW_W } from '../constants'
+import { collisionMask, isWalkableTile, worldToTile } from '../map/collision'
+import { roomAt } from '../map/facilityMap'
+import type { ConsciousnessHub } from '../consciousness/hub'
+import type { NpcActor } from '../sim/npcSim'
+import { TILE, type Direction, type Door, type FacilityMap } from '../types'
+import { PAL } from './palette'
+
+export interface Camera {
+  x: number
+  y: number
+}
+
+export interface RenderState {
+  map: FacilityMap
+  doors: Door[]
+  player: { x: number; y: number; dir: Direction; moving: boolean; anim: number }
+  npcs: NpcActor[]
+  hub: ConsciousnessHub
+  time: number
+  debugCollision: boolean
+  camera: Camera
+}
+
+function px(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string): void {
+  ctx.fillStyle = color
+  ctx.fillRect(Math.round(x), Math.round(y), w, h)
+}
+
+function floorColor(roomId: string | undefined, checker: boolean): string {
+  if (roomId === 'medical') return checker ? '#3a4548' : '#445054'
+  if (roomId === 'cafeteria') return checker ? '#3a342c' : '#443c32'
+  if (roomId === 'command') return checker ? '#1c2830' : '#22323c'
+  if (roomId === 'generator' || roomId === 'reactor') return checker ? '#2c2a24' : '#343028'
+  if (roomId?.startsWith('chamber')) return checker ? '#262b30' : '#2d3338'
+  if (roomId === 'lobby') return checker ? '#30363e' : '#383f48'
+  return checker ? PAL.floor : PAL.floor2
+}
+
+function drawTile(
+  ctx: CanvasRenderingContext2D,
+  map: FacilityMap,
+  tile: number,
+  tx: number,
+  ty: number,
+  x: number,
+  y: number,
+  time: number,
+  door?: Door,
+): void {
+  if (tile === TILE.VOID) {
+    px(ctx, x, y, 16, 16, ((tx + ty) % 2 === 0) ? '#0c0e12' : '#10141a')
+    if ((tx * 13 + ty * 7) % 11 === 0) px(ctx, x + 3, y + 5, 3, 2, '#171b22')
+    if ((tx * 5 + ty * 9) % 13 === 0) px(ctx, x + 9, y + 10, 2, 2, '#090b0e')
+    return
+  }
+  if (tile === TILE.WALL) {
+    px(ctx, x, y, 16, 16, '#2b313a')
+    px(ctx, x, y, 16, 3, '#4d5662')
+    px(ctx, x, y + 13, 16, 3, '#1a1e24')
+    px(ctx, x + 1, y + 4, 14, 8, '#353c46')
+    px(ctx, x + 3, y + 6, 2, 2, '#1d2228')
+    px(ctx, x + 11, y + 8, 2, 2, '#1d2228')
+    return
+  }
+  if (tile === TILE.GLASS) {
+    px(ctx, x, y, 16, 16, '#16343c')
+    px(ctx, x + 1, y + 1, 14, 14, '#3aa8b8')
+    px(ctx, x + 2, y + 2, 3, 11, '#b7eef4')
+    px(ctx, x + 1, y, 14, 1, '#d7f6fb')
+    return
+  }
+  if (tile === TILE.DOOR) {
+    px(ctx, x, y, 16, 16, '#242a32')
+    if (door?.open) {
+      px(ctx, x, y + 1, 4, 14, '#2f8f6b')
+      px(ctx, x + 12, y + 1, 4, 14, '#2f8f6b')
+      px(ctx, x + 4, y + 2, 8, 12, '#1b2228')
+    } else {
+      px(ctx, x + 1, y + 1, 14, 14, '#6a7380')
+      px(ctx, x + 7, y + 1, 2, 14, '#2b313a')
+      px(ctx, x + 3, y + 7, 2, 2, door?.locked ? PAL.red : PAL.yellow)
+      px(ctx, x + 11, y + 7, 2, 2, PAL.teal)
+    }
+    return
+  }
+  if (tile === TILE.HAZARD) {
+    for (let i = 0; i < 16; i += 4) px(ctx, x + i, y, 4, 16, i % 8 === 0 ? '#d4b03a' : '#1a1a12')
+    return
+  }
+  if (tile === TILE.ROAD) {
+    px(ctx, x, y, 16, 16, '#23262c')
+    px(ctx, x + 7, y + 2, 2, 12, '#c9a227')
+    return
+  }
+
+  const room = roomAt(map, tx, ty)
+  const checker = (tx + ty) % 2 === 0
+  px(ctx, x, y, 16, 16, floorColor(room?.id, checker))
+  px(ctx, x, y, 16, 1, '#1a1f26')
+  px(ctx, x, y, 1, 16, '#1a1f26')
+  if (room?.id === 'command' && (tx + ty) % 5 === 0) px(ctx, x + 6, y + 6, 2, 2, '#1f6f74')
+  if (tile === TILE.FURNITURE) px(ctx, x + 1, y + 12, 14, 3, 'rgba(0,0,0,0.25)')
+  if (Math.sin(time * 0.7 + tx) > 1.7) px(ctx, x + 7, y + 7, 1, 1, PAL.teal)
+}
+
+function drawProp(
+  ctx: CanvasRenderingContext2D,
+  kind: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  time: number,
+  hub: ConsciousnessHub,
+): void {
+  const pw = w * 16
+  const ph = h * 16
+  if (kind === 'generator') {
+    px(ctx, x, y + 2, pw, ph - 2, '#6d5a18')
+    px(ctx, x + 2, y + 4, pw - 4, ph - 8, '#d4b03a')
+    px(ctx, x + 4, y + 8, pw - 8, 5, '#3a3010')
+    px(ctx, x + 6, y + ph - 8, 5, 4, Math.sin(time * 7) > 0 ? '#3ad0c8' : '#e23b3b')
+    px(ctx, x + pw - 12, y + 6, 6, 3, '#efe08a')
+    return
+  }
+  if (kind === 'statue') {
+    const collapse = hub.statue.collapsed
+    px(ctx, x + 12, y + 18, 16, 6, '#3a3a38')
+    px(ctx, x + 14, y + 8, 12, 18, collapse ? '#e4ddd2' : '#d5cec3')
+    px(ctx, x + 16, y + 2, 8, 8, '#f2ebe1')
+    px(ctx, x + 17, y + 5, 2, 2, '#2a2a28')
+    px(ctx, x + 21, y + 5, 2, 2, '#2a2a28')
+    if (!collapse) {
+      px(ctx, x + 8, y + 10, 5, 12, '#c2bbb0')
+      px(ctx, x + 27, y + 12, 5, 12, '#c2bbb0')
+    }
+    return
+  }
+  if (kind === 'rift') {
+    const glow = 90 + hub.rift.order * 130
+    ctx.fillStyle = `rgba(40, ${glow}, 255, 0.35)`
+    ctx.beginPath()
+    ctx.ellipse(x + pw / 2, y + ph / 2, 16, 18, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = `rgb(${50 + hub.rift.order * 40},${glow},${255})`
+    ctx.beginPath()
+    ctx.ellipse(x + pw / 2, y + ph / 2, 9 + hub.rift.order * 5, 13, hub.rift.psi, 0, Math.PI * 2)
+    ctx.fill()
+    px(ctx, x + pw / 2 - 2, y + ph / 2 - 2, 4, 4, '#f4fbff')
+    return
+  }
+  if (kind === 'tank') {
+    px(ctx, x, y, pw, ph, '#0a242c')
+    px(ctx, x + 2, y + 2, pw - 4, ph - 4, '#0d4a58')
+    px(ctx, x + 4, y + 4, pw - 8, 4, '#1d6d7c')
+    const tent = Math.sin(time * 2.2) * 3
+    px(ctx, x + 14, y + 16 + tent, 10, 22, '#06151a')
+    px(ctx, x + 26, y + 22 - tent, 14, 7, '#082028')
+    px(ctx, x + 20, y + 12, 8, 8, hub.abyss.fragmented ? '#1a3038' : '#2a6a78')
+    px(ctx, x + 22, y + 14, 2, 2, '#9fe7ef')
+    return
+  }
+  if (kind === 'tree') {
+    px(ctx, x + pw / 2 - 4, y + 22, 8, ph - 22, '#5a3a22')
+    px(ctx, x + pw / 2 - 2, y + 24, 3, ph - 26, '#7a5230')
+    ctx.fillStyle = hub.tree.surprise > 0.35 ? '#78c850' : '#2f7a3c'
+    ctx.beginPath()
+    ctx.arc(x + pw / 2, y + 16, 14 + hub.tree.freeEnergy * 3, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#1f5a2c'
+    ctx.beginPath()
+    ctx.arc(x + pw / 2 - 8, y + 20, 8, 0, Math.PI * 2)
+    ctx.arc(x + pw / 2 + 8, y + 18, 8, 0, Math.PI * 2)
+    ctx.fill()
+    return
+  }
+  if (kind === 'vault') {
+    px(ctx, x + 2, y + 2, pw - 4, ph - 4, '#3d444e')
+    px(ctx, x + 6, y + 6, pw - 12, ph - 12, '#555e6a')
+    ctx.strokeStyle = '#c5ced8'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.arc(x + pw / 2, y + ph / 2, 14, 0, Math.PI * 2)
+    ctx.stroke()
+    for (let i = 0; i < 6; i++) {
+      const a = time * 0.4 + (i * Math.PI) / 3
+      px(ctx, x + pw / 2 + Math.cos(a) * 10 - 1, y + ph / 2 + Math.sin(a) * 10 - 1, 3, 3, '#d9e0e8')
+    }
+    px(ctx, x + pw / 2 - 3, y + ph / 2 - 3, 6, 6, hub.vault.spotlight ? PAL.teal : PAL.yellow)
+    return
+  }
+  if (kind === 'server') {
+    px(ctx, x + 1, y, pw - 2, ph, '#101820')
+    for (let i = 3; i < ph - 3; i += 5) {
+      px(ctx, x + 3, y + i, pw - 6, 3, '#1a2830')
+      px(ctx, x + 5, y + i + 1, 3, 1, Math.sin(time * 9 + i) > 0 ? '#3ad0c8' : '#1d4a4a')
+      px(ctx, x + 10, y + i + 1, 3, 1, Math.sin(time * 7 + i) > 0 ? '#4aa3ff' : '#1d3a4a')
+    }
+    return
+  }
+  if (kind === 'cryo') {
+    px(ctx, x + 3, y + 1, pw - 6, ph - 2, '#163038')
+    px(ctx, x + 5, y + 3, pw - 10, ph - 6, Math.sin(time * 3 + x) > 0 ? '#4ad0e0' : '#2a8898')
+    px(ctx, x + 9, y + 10, 8, 16, '#d7eef2')
+    px(ctx, x + 11, y + 12, 4, 4, '#f2c7a4')
+    return
+  }
+  if (kind === 'bed') {
+    px(ctx, x + 2, y + 6, pw - 4, ph - 8, '#d5dde6')
+    px(ctx, x + 3, y + 3, 10, 7, '#f4f7fa')
+    px(ctx, x + 2, y + ph - 4, pw - 4, 2, '#8b95a1')
+    return
+  }
+  if (kind === 'table') {
+    px(ctx, x + 2, y + 4, pw - 4, ph - 8, '#6a5340')
+    px(ctx, x + 4, y + 6, pw - 8, 3, '#8a6d52')
+    return
+  }
+  if (kind === 'desk' || kind === 'console' || kind === 'counter') {
+    px(ctx, x + 1, y + 3, pw - 2, ph - 5, kind === 'console' ? '#1c2830' : '#4a4034')
+    if (kind === 'console') {
+      px(ctx, x + 3, y + 5, pw - 6, 4, '#12343a')
+      px(ctx, x + 4, y + 6, pw - 8, 2, Math.sin(time * 5) > 0 ? '#3ad0c8' : '#1f6f74')
+    }
+    return
+  }
+  if (kind === 'worldmap') {
+    px(ctx, x, y, pw, ph, '#0c1820')
+    px(ctx, x + 3, y + 3, pw - 6, ph - 6, '#145864')
+    px(ctx, x + 10, y + 8, 14, 8, '#3ad0c8')
+    px(ctx, x + 28, y + 12, 10, 6, '#2a8898')
+    px(ctx, x + 18, y + 20, 16, 5, '#1d6d7c')
+    return
+  }
+  if (kind === 'crate') {
+    px(ctx, x + 1, y + 2, pw - 2, ph - 3, '#6a5138')
+    px(ctx, x + 3, y + 4, pw - 6, 2, '#8a6a48')
+    px(ctx, x + pw / 2 - 1, y + 2, 2, ph - 3, '#3a2c1e')
+    return
+  }
+  if (kind === 'weaponrack') {
+    px(ctx, x + 2, y + 1, pw - 4, ph - 2, '#2a3138')
+    for (let i = 4; i < ph - 4; i += 6) px(ctx, x + 5, y + i, pw - 10, 2, '#8b95a1')
+    return
+  }
+  if (kind === 'medcab') {
+    px(ctx, x + 2, y + 1, pw - 4, ph - 2, '#e6edf2')
+    px(ctx, x + pw / 2 - 1, y + 5, 3, 9, '#e23b3b')
+    px(ctx, x + 4, y + 8, pw - 8, 3, '#e23b3b')
+    return
+  }
+  if (kind === 'bunk') {
+    px(ctx, x + 2, y + 2, pw - 4, 10, '#c5ced6')
+    px(ctx, x + 2, y + 16, pw - 4, 10, '#b7c0c8')
+    px(ctx, x + 3, y + 3, 8, 4, '#eef3f7')
+    return
+  }
+  if (kind === 'fueltank') {
+    px(ctx, x + 3, y + 1, pw - 6, ph - 2, '#7b8591')
+    px(ctx, x + 5, y + 3, pw - 10, ph - 6, '#9aa4b0')
+    px(ctx, x + 6, y + 6, pw - 12, 3, '#d4b03a')
+    return
+  }
+  if (kind === 'robot') {
+    px(ctx, x + 10, y + 8, 20, 24, '#8a93a0')
+    px(ctx, x + 14, y + 4, 12, 8, '#6d7682')
+    px(ctx, x + 16, y + 12, 4, 4, Math.sin(time * 4) > 0 ? '#3ad0c8' : '#1f6f74')
+    px(ctx, x + 24, y + 12, 4, 4, Math.sin(time * 4) > 0 ? '#3ad0c8' : '#1f6f74')
+    px(ctx, x + 6, y + 16, 5, 12, '#6d7682')
+    px(ctx, x + 29, y + 16, 5, 12, '#6d7682')
+    return
+  }
+  if (kind === 'detector') {
+    px(ctx, x + 3, y + 1, 4, ph - 2, '#8b95a1')
+    px(ctx, x + pw - 7, y + 1, 4, ph - 2, '#8b95a1')
+    px(ctx, x + 7, y + 4, pw - 14, 2, Math.sin(time * 8) > 0 ? '#3ad0c8' : '#1f6f74')
+    return
+  }
+  if (kind === 'booth') {
+    px(ctx, x + 1, y + 1, pw - 2, ph - 2, '#2a333c')
+    px(ctx, x + 4, y + 4, pw - 8, 8, '#3ad0c8')
+    return
+  }
+  if (kind === 'bench') {
+    px(ctx, x + 2, y + 4, pw - 4, 6, '#5a4634')
+    px(ctx, x + 3, y + ph - 6, 3, 4, '#3a2c1e')
+    px(ctx, x + pw - 6, y + ph - 6, 3, 4, '#3a2c1e')
+    return
+  }
+  if (kind === 'plant') {
+    px(ctx, x + 5, y + 10, 6, 5, '#5a4634')
+    px(ctx, x + 4, y + 3, 8, 8, '#2f7a3c')
+    return
+  }
+  px(ctx, x + 1, y + 1, pw - 2, ph - 2, '#444')
+}
+
+function drawPerson(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  dir: Direction,
+  moving: boolean,
+  anim: number,
+  colors: { body: string; head: string; accent: string },
+): void {
+  const bob = moving ? Math.round(Math.sin(anim * 12) * 1) : 0
+  const step = moving ? (Math.sin(anim * 12) > 0 ? 1 : -1) : 0
+  const sx = Math.round(x - 6)
+  const sy = Math.round(y - 13 + bob)
+  px(ctx, sx + 2, sy + 13, 3, 3, '#14171c')
+  px(ctx, sx + 7, sy + 13, 3, 3, '#14171c')
+  px(ctx, sx + 2 + step, sy + 12, 3, 2, '#1c2128')
+  px(ctx, sx + 1, sy + 6, 10, 7, colors.body)
+  px(ctx, sx + 2, sy + 1, 8, 6, colors.head)
+  px(ctx, sx + 1, sy + 7, 10, 2, colors.accent)
+  px(ctx, sx + 3, sy, 6, 2, colors.body)
+  if (dir === 'left') px(ctx, sx + 3, sy + 3, 2, 2, '#1a120c')
+  else if (dir === 'right') px(ctx, sx + 7, sy + 3, 2, 2, '#1a120c')
+  else {
+    px(ctx, sx + 4, sy + 3, 1, 2, '#1a120c')
+    px(ctx, sx + 7, sy + 3, 1, 2, '#1a120c')
+  }
+}
+
+const ROLE_COLORS: Record<string, { body: string; head: string; accent: string }> = {
+  guard: { body: '#2a313c', head: PAL.skin, accent: '#8b1e1e' },
+  scientist: { body: '#e4e9ef', head: PAL.skin, accent: '#3ad0c8' },
+  doctor: { body: '#f4f7fa', head: PAL.skin, accent: '#e23b3b' },
+  operator: { body: '#2f4a62', head: PAL.skin, accent: '#4aa3ff' },
+  technician: { body: '#6a5a32', head: PAL.skin, accent: '#e0b43a' },
+  classd: { body: '#e07a2f', head: PAL.skin, accent: '#8a3d12' },
+  player: { body: '#3d5a45', head: PAL.skin, accent: '#3ad0c8' },
+}
+
+export function followCamera(playerX: number, playerY: number, map: FacilityMap): Camera {
+  const maxX = map.width * TILE_SIZE - VIEW_W
+  const maxY = map.height * TILE_SIZE - VIEW_H
+  return {
+    x: Math.max(0, Math.min(maxX, playerX - VIEW_W / 2)),
+    y: Math.max(0, Math.min(maxY, playerY - VIEW_H / 2)),
+  }
+}
+
+export function renderGame(ctx: CanvasRenderingContext2D, state: RenderState): void {
+  const { map, doors, camera, time } = state
+  ctx.imageSmoothingEnabled = false
+  px(ctx, 0, 0, VIEW_W, VIEW_H, PAL.void)
+
+  const startX = Math.max(0, Math.floor(camera.x / TILE_SIZE) - 1)
+  const startY = Math.max(0, Math.floor(camera.y / TILE_SIZE) - 1)
+  const endX = Math.min(map.width - 1, Math.ceil((camera.x + VIEW_W) / TILE_SIZE) + 1)
+  const endY = Math.min(map.height - 1, Math.ceil((camera.y + VIEW_H) / TILE_SIZE) + 1)
+
+  for (let ty = startY; ty <= endY; ty++) {
+    for (let tx = startX; tx <= endX; tx++) {
+      const tile = map.tiles[ty][tx]
+      const door = doors.find((d) => d.tiles.some((t) => t.x === tx && t.y === ty))
+      drawTile(ctx, map, tile, tx, ty, tx * TILE_SIZE - camera.x, ty * TILE_SIZE - camera.y, time, door)
+    }
+  }
+
+  for (const prop of map.props) {
+    drawProp(ctx, prop.kind, prop.x * TILE_SIZE - camera.x, prop.y * TILE_SIZE - camera.y, prop.w, prop.h, time, state.hub)
+  }
+
+  const emblemX = 41 * TILE_SIZE - camera.x
+  const emblemY = 40 * TILE_SIZE - camera.y
+  ctx.strokeStyle = '#c5ced8'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.arc(emblemX, emblemY, 16, 0, Math.PI * 2)
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.moveTo(emblemX, emblemY - 11)
+  ctx.lineTo(emblemX + 10, emblemY + 7)
+  ctx.lineTo(emblemX - 10, emblemY + 7)
+  ctx.closePath()
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.arc(emblemX, emblemY + 1, 4, 0, Math.PI * 2)
+  ctx.stroke()
+
+  for (const beacon of map.beacons) {
+    const on = Math.sin(time * 6 + beacon.x) > 0
+    px(ctx, beacon.x * TILE_SIZE - camera.x + 5, beacon.y * TILE_SIZE - camera.y + 1, 6, 5, on ? '#ff4a4a' : '#6a1c1c')
+    if (on) px(ctx, beacon.x * TILE_SIZE - camera.x + 6, beacon.y * TILE_SIZE - camera.y + 2, 4, 3, '#ffd0d0')
+  }
+
+  const actors = [
+    ...state.npcs.map((npc) => ({ ...npc, colors: ROLE_COLORS[npc.role] })),
+    { ...state.player, colors: ROLE_COLORS.player },
+  ].sort((a, b) => a.y - b.y)
+
+  for (const actor of actors) {
+    drawPerson(ctx, actor.x - camera.x, actor.y - camera.y, actor.dir, actor.moving, actor.anim, actor.colors)
+  }
+
+  if (state.debugCollision) {
+    const mask = collisionMask(map, doors)
+    ctx.globalAlpha = 0.35
+    for (let ty = startY; ty <= endY; ty++) {
+      for (let tx = startX; tx <= endX; tx++) {
+        px(ctx, tx * TILE_SIZE - camera.x, ty * TILE_SIZE - camera.y, 16, 16, mask[ty][tx] ? '#ff3355' : '#33ff88')
+      }
+    }
+    ctx.globalAlpha = 1
+  }
+
+  const tile = worldToTile(state.player.x, state.player.y)
+  const room = roomAt(map, tile.x, tile.y)
+  ctx.fillStyle = 'rgba(6,8,12,0.78)'
+  ctx.fillRect(6, 28, 250, 16)
+  ctx.fillStyle = PAL.white
+  ctx.font = '10px monospace'
+  ctx.fillText(room?.name ?? 'Site Perimeter', 10, 39)
+
+  const mw = 78
+  const mh = 54
+  const mx = VIEW_W - mw - 6
+  const my = 6
+  ctx.fillStyle = 'rgba(6,8,12,0.8)'
+  ctx.fillRect(mx - 2, my - 2, mw + 4, mh + 4)
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      ctx.fillStyle = isWalkableTile(map, doors, x, y) ? '#4a5562' : '#15181e'
+      ctx.fillRect(mx + x, my + y, 1, 1)
+    }
+  }
+  ctx.fillStyle = PAL.teal
+  ctx.fillRect(mx + tile.x, my + tile.y, 2, 2)
+}
