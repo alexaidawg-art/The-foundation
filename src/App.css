@@ -1,0 +1,190 @@
+.app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #07090c;
+  color: #e8edf2;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+canvas.game {
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #050608;
+  touch-action: none;
+}
+
+.topbar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 96px;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-start;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.topbar button, .panel button, .touch button, .modal button {
+  pointer-events: auto;
+  border: 1px solid #3d4652;
+  background: #151a22;
+  color: #e8edf2;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+.title-screen, .modal, .dialogue, .console {
+  position: absolute;
+  z-index: 6;
+}
+
+.title-screen {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(58, 208, 200, 0.12), transparent 40%),
+    rgba(5, 7, 10, 0.88);
+  text-align: center;
+  padding: 24px;
+}
+
+.title-screen h1 {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.18em;
+  font-size: clamp(28px, 6vw, 56px);
+  margin: 0 0 8px;
+}
+
+.title-screen p { max-width: 560px; color: #b7c0cb; line-height: 1.5; }
+
+.touch {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: none;
+  justify-content: space-between;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  z-index: 5;
+  pointer-events: none;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: 52px 52px 52px;
+  grid-template-rows: 52px 52px 52px;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.dpad button { width: 52px; height: 52px; font-size: 18px; }
+.dpad .up { grid-column: 2; }
+.dpad .left { grid-column: 1; grid-row: 2; }
+.dpad .right { grid-column: 3; grid-row: 2; }
+.dpad .down { grid-column: 2; grid-row: 3; }
+
+.touch-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+  align-self: end;
+}
+
+.dialogue, .console, .modal .card {
+  background: #10151c;
+  border: 1px solid #3d4652;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+}
+
+.dialogue {
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(640px, calc(100% - 24px));
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.dialogue h3, .console h3, .modal h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: 0.08em; }
+.dialogue .log, .console .log {
+  max-height: 120px;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #d5dde6;
+  margin-bottom: 8px;
+}
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row input, .row textarea, .modal input, .console textarea {
+  flex: 1;
+  background: #0b0f14;
+  border: 1px solid #3d4652;
+  color: #e8edf2;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.console {
+  top: 56px;
+  left: 10px;
+  width: min(400px, calc(100% - 20px));
+  max-height: calc(100% - 140px);
+  overflow: auto;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.console .row { flex-wrap: wrap; }
+
+.metrics { display: grid; gap: 6px; margin: 8px 0; }
+.metric { display: grid; grid-template-columns: 110px 1fr 48px; gap: 6px; align-items: center; font-size: 12px; }
+.bar { height: 8px; background: #1c232c; border-radius: 99px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: #3ad0c8; }
+.wave { width: 100%; height: 72px; background: #0b0f14; border: 1px solid #2a333e; }
+.sliders { display: grid; gap: 8px; margin: 8px 0; }
+.hint { color: #9aa6b2; font-size: 12px; }
+
+.modal {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0,0,0,0.55);
+  padding: 16px;
+}
+
+.modal .card { width: min(460px, 100%); padding: 16px; border-radius: 10px; }
+.modal label { display: grid; gap: 4px; margin: 8px 0; font-size: 13px; }
+
+.prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 88px;
+  transform: translateX(-50%);
+  background: rgba(8,10,14,0.8);
+  border: 1px solid #3d4652;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  z-index: 4;
+}
+
+@media (pointer: coarse), (max-width: 820px) {
+  .touch { display: flex; }
+  .dialogue { bottom: 184px; width: calc(100% - 16px); }
+  .prompt { bottom: 228px; }
+  .console { top: 56px; max-height: calc(100% - 250px); }
+  .dialogue .row button { flex: 1 1 auto; }
+}
