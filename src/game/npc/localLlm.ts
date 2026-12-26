@@ -17,55 +17,62 @@ export function normalizeSettings(partial?: Partial<LlmSettings>): LlmSettings {
   }
 }
 
-export async function completeNpcDialogue(
-  ctx: BrainContext,
+export const EMPTY_REPLY = 'Empty LLM response'
+
+export interface ChatMessage {
+  role: 'system' | 'user' | 'assistant'
+  content: string
+}
+
+/** One request to the configured OpenAI-compatible endpoint. Throws when there is no usable reply. */
+export async function chat(
+  messages: ChatMessage[],
   settings: LlmSettings,
-  fetchImpl: typeof fetch = fetch,
-): Promise<LlmResult> {
-  if (!settings.enabled) {
-    return { text: fallbackReply(ctx), source: 'fallback' }
-  }
-
-  const messages = [
-    { role: 'system', content: buildSystemPrompt(ctx) },
-    ...ctx.history.slice(-8).map((turn: ChatTurn) => ({
-      role: turn.role === 'player' ? 'user' : 'assistant',
-      content: turn.text,
-    })),
-    { role: 'user', content: ctx.playerLine },
-  ]
-
+  options: { fetchImpl?: typeof fetch; signal?: AbortSignal; timeoutMs?: number; maxTokens?: number } = {},
+): Promise<string> {
+  const { fetchImpl = fetch, signal, timeoutMs = 8000, maxTokens = 180 } = options
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 8000)
+  const abort = () => controller.abort()
+  if (signal?.aborted) abort()
+  signal?.addEventListener('abort', abort)
+  const timer = setTimeout(abort, timeoutMs)
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' }
     if (settings.apiKey) headers.Authorization = `Bearer ${settings.apiKey}`
     const response = await fetchImpl(settings.endpoint, {
       method: 'POST',
       headers,
-      body: JSON.stringify({
-        model: settings.model,
-        messages,
-        temperature: 0.7,
-        max_tokens: 180,
-      }),
+      body: JSON.stringify({ model: settings.model, messages, temperature: 0.7, max_tokens: maxTokens }),
       signal: controller.signal,
     })
-    if (!response.ok) {
-      return { text: fallbackReply(ctx), source: 'fallback', error: `LLM HTTP ${response.status}` }
-    }
-    const data = (await response.json()) as {
-      choices?: { message?: { content?: string } }[]
-    }
+    if (!response.ok) throw new Error(`LLM HTTP ${response.status}`)
+    const data = (await response.json()) as { choices?: { message?: { content?: string } }[] }
     const text = data.choices?.[0]?.message?.content?.trim()
-    if (!text) {
-      return { text: fallbackReply(ctx), source: 'fallback', error: 'Empty LLM response' }
-    }
-    return { text, source: 'llm' }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'LLM request failed'
-    return { text: fallbackReply(ctx), source: 'fallback', error: message }
+    if (!text) throw new Error(EMPTY_REPLY)
+    return text
   } finally {
     clearTimeout(timer)
+    signal?.removeEventListener('abort', abort)
+  }
+}
+
+export async function completeNpcDialogue(
+  ctx: BrainContext,
+  settings: LlmSettings,
+  fetchImpl: typeof fetch = fetch,
+): Promise<LlmResult> {
+  if (!settings.enabled) return { text: fallbackReply(ctx), source: 'fallback' }
+  const messages: ChatMessage[] = [
+    { role: 'system', content: buildSystemPrompt(ctx) },
+    ...ctx.history.slice(-8).map((turn: ChatTurn): ChatMessage => ({
+      role: turn.role === 'player' ? 'user' : 'assistant',
+      content: turn.text,
+    })),
+    { role: 'user', content: ctx.playerLine },
+  ]
+  try {
+    return { text: await chat(messages, settings, { fetchImpl }), source: 'llm' }
+  } catch (error) {
+    return { text: fallbackReply(ctx), source: 'fallback', error: error instanceof Error ? error.message : 'LLM request failed' }
   }
 }

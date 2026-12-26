@@ -33,6 +33,10 @@ Chambers report measurements only. They never speak in the first person or claim
 
 See [laboratory protocol](docs/lab-protocol.md) for the HC-06 experiment, reproducibility, limitations and the proposed LLM operator. The console can export paired trials as JSON.
 
+## O5 council
+
+Stand at the world map in Command & Control, or tap **O5 Council**. Five roles played by your local language model propose an experiment, vote on one and predict its result before it runs. The simulation runs it and scores every prediction, including yours. Without a language model the council does not meet, but you can still order experiments yourself. On a phone, the endpoint must be a computer the phone can reach, not `localhost`. See the [protocol](docs/lab-protocol.md).
+
 ## Keycards
 
 Every door already stores `clearanceLevel` (0–5) and `locked`. All doors are unlocked in this build so the site is fully playable; keycard gating can be layered on later.

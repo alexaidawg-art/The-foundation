@@ -52,16 +52,36 @@ Expected and locally tested result: 6/6 initial hits in each arm, then 10/12 ada
 - Start with bounded, low-stakes interventions and small test worlds. Include alternative explanations and null controls. Do not use escalating distress or simulated suffering as a proxy for consciousness.
 - Review code and results on a separate branch before integration. Retain failed trials and report negative results.
 - Proposed next experiment: an episodic continuity chamber with delayed cue retrieval, memory ablation, and context-matched controls. Measure retrieval and goal consistency, not subjective identity.
-- Proposed LLM facility operation: a scientist/director reads observations and proposes validated, typed, bounded experiment commands (e.g. step trial, reset, change one permitted stimulus or run a predefined protocol). A deterministic simulation validates and executes commands, records seed, parameters, actual outcomes and provenance. The model cannot edit measurements, run arbitrary code or issue unrestricted network calls. Keep proposals, experiment execution and interpretations separate. Manual mode must remain available. No director has been implemented in protocol v1.
+- Proposed LLM facility operation: a scientist/director reads observations and proposes validated, typed, bounded experiment commands (e.g. step trial, reset, change one permitted stimulus or run a predefined protocol). A deterministic simulation validates and executes commands, records seed, parameters, actual outcomes and provenance. The model cannot edit measurements, run arbitrary code or issue unrestricted network calls. Keep proposals, experiment execution and interpretations separate. Manual mode must remain available. The O5 council below is the first version of this.
 
-## Proposal: LLMs as the O5 council
+## O5 council (protocol O5-v1)
 
-Alex's idea: the O5 council members are LLMs. Not implemented. A proposal that keeps the honesty rule:
+**Question:** Does a council of roles predict experiments better than the same language model without roles? This tests prediction, not consciousness.
 
-- Each member has a distinct brief (for example skeptic, statistician, safety, theorist) and sees only recorded results.
-- Members write a hypothesis and a predicted outcome **before** a run, then vote on one typed, bounded experiment command. The simulation validates it, runs it and records the outcome.
-- Predictions are scored against outcomes, so the council has a measurable track record. Compare it with a random-choice council, and with one model answering alone.
-- Council text is labeled as model output. It cannot edit measurements or declare an anomaly conscious.
+**Procedure**
+
+1. Five members (skeptic, statistician, safety officer, theorist, explorer) each propose one typed, bounded run with a hypothesis. They see the experiment menu and up to eight recorded results.
+2. They vote. A tie is settled by a seeded draw.
+3. Each member predicts the result from 0 to 1. All get the same prompt; only the role differs. They do not see each other's predictions.
+4. **Control:** the same model answers the same prompt five more times without a role. This separates the effect of roles from the effect of averaging five answers.
+5. Predictions are sealed. Only then can the run be started, and the simulation computes the outcome from a recorded seed.
+
+**Scoring:** absolute error of the median of five, against the no-roles median, one answer alone, the average of earlier results, and a uniform random guess. A comparison appears after 10 rounds, with an approximate 95% interval of the paired difference. Models are scored separately.
+
+**Rules**
+
+- No scripted stand-in: without a model, the council does not meet. An unusable answer gets one retry with the reason, then counts as an abstention. A median needs three answers.
+- Out-of-range settings are refused, not adjusted. Repeating a recorded run is refused.
+- The council cannot write outcomes, run code or call anything else. Its hypotheses are labeled as model output.
+- Records stay on the device and can be exported. API keys are never included.
+
+**Limits**
+
+- All members are one model, so their mistakes are likely to be shared.
+- Members do not debate beyond reading each other's hypotheses before voting.
+- The council picks its own experiments, so rounds are neither independent nor a random sample, and each round's prompt includes earlier results. Treat the interval as a guide.
+- Checking the verdict after every round raises the chance of a false difference. Decide the number of rounds in advance.
+- The record on a device can be edited by its owner. To check one, replay its command and seed.
 
 ## Handoff
 

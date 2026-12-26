@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
-import { DEFAULT_LLM, INTERACT_RANGE, VIEW_H, VIEW_W } from './game/constants'
+import { CouncilPanel } from './game/council/CouncilPanel'
+import { COUNCIL_TILES, DEFAULT_LLM, INTERACT_RANGE, VIEW_H, VIEW_W } from './game/constants'
 import {
   applyAnomalyMessage,
   CASE_FILE,
@@ -54,6 +55,7 @@ export default function App() {
   const [anomalyDraft, setAnomalyDraft] = useState('')
   const [anomalyLog, setAnomalyLog] = useState<string[]>([])
   const [mirrorComparison, setMirrorComparison] = useState<MirrorExperiment | null>(null)
+  const [councilOpen, setCouncilOpen] = useState(false)
   const [consoleTick, setConsoleTick] = useState(0)
   const [llmNote, setLlmNote] = useState('Local brain fallback ready')
 
@@ -69,11 +71,13 @@ export default function App() {
   const anomalyRef = useRef(anomalyId)
   const statueObserveOverride = useRef<boolean | null>(null)
   const dialogueRef = useRef(dialogue)
+  const councilRef = useRef(councilOpen)
 
   modeRef.current = mode
   debugRef.current = debugCollision
   anomalyRef.current = anomalyId
   dialogueRef.current = dialogue
+  councilRef.current = councilOpen
 
   useEffect(() => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
@@ -91,6 +95,7 @@ export default function App() {
       if (e.key === 'Escape') {
         setDialogue(null)
         setAnomalyId(null)
+        setCouncilOpen(false)
         setSettingsOpen(false)
       }
     }
@@ -171,8 +176,14 @@ export default function App() {
     return map.anomalies.find((a) => a.interactTiles.some((t) => Math.abs(t.x - tile.x) + Math.abs(t.y - tile.y) <= 1))
   }
 
+  function atCouncil(): boolean {
+    const tile = worldToTile(playerRef.current.x, playerRef.current.y)
+    return COUNCIL_TILES.some((t) => t.x === tile.x && t.y === tile.y)
+  }
+
   function describeInteract(): string {
-    if (modeRef.current !== 'play' || dialogueRef.current || anomalyRef.current) return ''
+    if (modeRef.current !== 'play' || dialogueRef.current || anomalyRef.current || councilRef.current) return ''
+    if (atCouncil()) return 'Call the O5 council  [E]'
     const player = playerRef.current
     const anomaly = nearbyAnomaly()
     if (anomaly) return `Open ${anomaly.name} console  [E]`
@@ -184,7 +195,11 @@ export default function App() {
   }
 
   function interact(): void {
-    if (dialogueRef.current || anomalyRef.current) return
+    if (dialogueRef.current || anomalyRef.current || councilRef.current) return
+    if (atCouncil()) {
+      setCouncilOpen(true)
+      return
+    }
     const player = playerRef.current
     const anomaly = nearbyAnomaly()
     if (anomaly) {
@@ -267,6 +282,7 @@ export default function App() {
         <div className="topbar">
           <button type="button" onClick={() => setDebugCollision((v) => !v)}>Collision</button>
           <button type="button" onClick={() => setSettingsOpen(true)}>Local LLM</button>
+          <button type="button" onClick={() => { setAnomalyId(null); setDialogue(null); setCouncilOpen(true) }}>O5 Council</button>
         </div>
       )}
 
@@ -431,6 +447,8 @@ export default function App() {
           </>}
         </div>
       )}
+
+      {councilOpen && <CouncilPanel settings={settings} openSettings={() => setSettingsOpen(true)} close={() => setCouncilOpen(false)} />}
 
       {settingsOpen && (
         <div className="modal">
