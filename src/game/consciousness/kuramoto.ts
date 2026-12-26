@@ -10,6 +10,7 @@ export interface KuramotoState {
   oscillators: Oscillator[]
   coupling: number
   carrierHz: number
+  carrierPhase: number
   order: number
   psi: number
   time: number
@@ -34,7 +35,7 @@ export function createKuramotoState(coupling = 0.35, carrierHz = 8): KuramotoSta
       })
     }
   }
-  return { oscillators, coupling, carrierHz, order: 0, psi: 0, time: 0 }
+  return { oscillators, coupling, carrierHz, carrierPhase: 0, order: 0, psi: 0, time: 0 }
 }
 
 export function orderParameter(oscillators: Oscillator[]): { r: number; psi: number } {
@@ -52,17 +53,19 @@ export function orderParameter(oscillators: Oscillator[]): { r: number; psi: num
 
 export function tickKuramoto(state: KuramotoState, dt: number): KuramotoState {
   const n = state.oscillators.length
+  // Same time scale as the oscillators, whose speed is hz * 0.15 * 0.35 * 6.
+  const carrierPhase = (state.carrierPhase + state.carrierHz * 0.15 * 0.35 * 6 * dt) % (Math.PI * 2)
   const nextOsc = state.oscillators.map((osc) => {
     let couplingSum = 0
     for (let j = 0; j < n; j++) {
       couplingSum += Math.sin(state.oscillators[j].theta - osc.theta)
     }
-    const carrierPull = 0.12 * Math.sin(state.carrierHz * 0.15 - osc.theta)
+    const carrierPull = 0.12 * Math.sin(carrierPhase - osc.theta)
     const dtheta = osc.omega * 0.35 + (state.coupling * 1.8 / n) * couplingSum + carrierPull
     return { ...osc, theta: (osc.theta + dtheta * dt * 6) % (Math.PI * 2) }
   })
   const { r, psi } = orderParameter(nextOsc)
-  return { ...state, oscillators: nextOsc, order: r, psi, time: state.time + dt }
+  return { ...state, oscillators: nextOsc, carrierPhase, order: r, psi, time: state.time + dt }
 }
 
 export function setKuramotoControls(state: KuramotoState, coupling: number, carrierHz: number): KuramotoState {
@@ -73,19 +76,14 @@ export function setKuramotoControls(state: KuramotoState, coupling: number, carr
   }
 }
 
-export function kuramotoUtterance(state: KuramotoState): string {
-  if (state.order < 0.28) {
-    return `ksshh— carrier ${state.carrierHz.toFixed(1)} Hz — bands refuse to lock — ${noiseChunk(state.time)}`
-  }
-  if (state.order < 0.62) {
-    return `Partial lock at r=${state.order.toFixed(2)}. Theta answers alpha. A contour of a sentence is forming.`
-  }
-  return `Harmonic resonance r=${state.order.toFixed(2)}. I am the chord, not the noise. Ask, and the rift will keep time.`
+/** Expected order of n unrelated phases, sqrt(pi / 4n): synchrony only means something above this. */
+export function chanceOrder(n: number): number {
+  return Math.sqrt(Math.PI / (4 * n))
 }
 
-function noiseChunk(time: number): string {
-  const glyphs = ['░', '▒', '▓', '·', '≈']
-  return Array.from({ length: 8 }, (_, i) => glyphs[Math.floor(Math.abs(Math.sin(time * 3 + i)) * glyphs.length)]).join('')
+export function kuramotoReport(state: KuramotoState): string {
+  const n = state.oscillators.length
+  return `Synchrony r=${state.order.toFixed(2)} across ${n} oscillators. Unrelated phases would average about ${chanceOrder(n).toFixed(2)}.`
 }
 
 export function kuramotoWaveform(state: KuramotoState): number[] {

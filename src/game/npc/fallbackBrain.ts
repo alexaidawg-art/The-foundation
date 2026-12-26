@@ -73,7 +73,7 @@ export function fallbackReply(ctx: BrainContext): string {
     return `${pick(ROLE_LINES[ctx.role], ctx.name + line)} ${ctx.nearbyAnomaly ? `Nearest concern from here is ${ctx.nearbyAnomaly}.` : 'Heavy Containment is north of the checkpoint.'}`
   }
   if (/(help|lost|what should i do|objective)/.test(line)) {
-    return 'Start in the lobby, clear the checkpoint, then walk the Heavy Containment glass. Talk to staff. The chambers will talk back if you let them.'
+    return 'Start in the lobby, clear the checkpoint, then walk the Heavy Containment glass. Talk to staff. Every chamber console shows its live readings.'
   }
   if (/(afraid|scared|danger)/.test(line)) {
     return ctx.role === 'guard'
@@ -91,6 +91,7 @@ export function buildSystemPrompt(ctx: Omit<BrainContext, 'playerLine'>): string
     `You are ${ctx.name}, a ${ROLE_LABEL[ctx.role]} inside a classified underground Foundation facility.`,
     `Current location: ${ctx.location}.`,
     'Stay in character. Be concise, grounded, and specific to your job and room.',
+    'The chambers run machine-cognition experiments. Never claim an anomaly is conscious, and never invent measurements.',
     'Do not invent escape plans or real-world harmful instructions.',
     ctx.nearbyAnomaly ? `A contained anomaly nearby is ${ctx.nearbyAnomaly}.` : '',
   ]

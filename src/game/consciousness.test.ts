@@ -29,14 +29,14 @@ describe('consciousness engines', () => {
     expect(strong.order).toBeGreaterThan(0.35)
   })
 
-  it('changes IIT phi under sonar and dialogue stimulus', () => {
+  it('changes the integration measure under sonar and dialogue stimulus', () => {
     let calm = createIitState()
     let driven = createIitState()
     for (let i = 0; i < 30; i++) {
       calm = tickIit(calm, 0.08, { sonar: 0.05, light: 0.1, dialogue: 0.05 })
       driven = tickIit(driven, 0.08, { sonar: 0.9, light: 0.8, dialogue: 0.9 })
     }
-    expect(driven.phi).not.toBeCloseTo(calm.phi, 3)
+    expect(driven.integration).toBeGreaterThan(calm.integration * 2)
     expect(driven.nodes.some((n, i) => n !== calm.nodes[i])).toBe(true)
   })
 
@@ -53,7 +53,7 @@ describe('consciousness engines', () => {
     expect(state.surprise).toBeLessThan(spiked)
   })
 
-  it('lets a GWT module win the conscious spotlight', () => {
+  it('lets a GWT module win the workspace', () => {
     let state = createGwtState()
     for (let i = 0; i < 20; i++) {
       state = tickGwt(state, 0.1, { memory: 0.1, threat: 0.95, curiosity: 0.1, pattern: 0.1, echo: 0.1 })
@@ -76,9 +76,8 @@ describe('consciousness engines', () => {
     const vault = tickConsciousness(applyAnomalyMessage(hub, 'vault', 'open escape breach'), 0.1)
     expect(vault.abyss).toEqual(baseline.abyss)
     expect(vault.vault).not.toEqual(baseline.vault)
-    expect(snapshotAnomaly(vault, 'abyss').utterance).not.toContain('open escape breach')
-    expect(snapshotAnomaly(abyss, 'abyss').utterance).toContain('what do you observe?')
-    expect(hub.stimuli.abyssLastPlayerText).toBe('')
+    expect(hub.stimuli.abyssDialogue).toBe(0)
+    expect(hub.stimuli.vaultThreat).toBe(0.2)
   })
 
   it('does not advance mirror trials with frame time or dialogue', () => {
@@ -91,7 +90,7 @@ describe('consciousness engines', () => {
     hub = tickConsciousness(hub, 0.16)
     for (const id of ['statue', 'rift', 'abyss', 'tree', 'vault', 'mirror'] as const) {
       const snap = snapshotAnomaly(hub, id)
-      expect(snap.utterance.length).toBeGreaterThan(4)
+      expect(snap.report.length).toBeGreaterThan(4)
       expect(snap.waveform.length).toBeGreaterThan(2)
     }
   })

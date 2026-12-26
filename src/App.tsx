@@ -3,7 +3,9 @@ import './App.css'
 import { DEFAULT_LLM, INTERACT_RANGE, VIEW_H, VIEW_W } from './game/constants'
 import {
   applyAnomalyMessage,
+  CASE_FILE,
   createConsciousnessHub,
+  messageEffect,
   setKuramotoControls,
   snapshotAnomaly,
   tickConsciousness,
@@ -189,7 +191,7 @@ export default function App() {
       statueObserveOverride.current = null
       setAnomalyDraft('')
       setAnomalyId(anomaly.id)
-      setAnomalyLog([snapshotAnomaly(hubRef.current, anomaly.id).utterance])
+      setAnomalyLog([])
       return
     }
     const door = nearestDoor(doorRef.current, player.x, player.y, INTERACT_RANGE)
@@ -232,8 +234,7 @@ export default function App() {
     if (!anomalyId || !anomalyDraft.trim()) return
     const text = anomalyDraft.trim()
     hubRef.current = applyAnomalyMessage(hubRef.current, anomalyId, text)
-    const reply = snapshotAnomaly(hubRef.current, anomalyId).utterance
-    setAnomalyLog((log) => [...log, `You: ${text}`, reply])
+    setAnomalyLog((log) => [...log, `You: ${text}`, messageEffect(anomalyId, text)])
     setAnomalyDraft('')
   }
 
@@ -275,7 +276,7 @@ export default function App() {
             <h1>THE FOUNDATION</h1>
             <p>
               Site exploration for a newly assigned field agent. Walk the underground facility,
-              speak with staff, and run live consciousness experiments on the six contained anomalies.
+              speak with staff, and run live machine-cognition experiments in six containment chambers.
             </p>
             <div className="row" style={{ justifyContent: 'center', marginTop: 16 }}>
               <button type="button" onClick={() => setMode('play')}>Enter Site</button>
@@ -316,12 +317,14 @@ export default function App() {
           <h3>{snapshot.title}</h3>
           <div className="hint">{snapshot.theory}</div>
           <div className="hint">{snapshot.status}</div>
+          {anomalyId && <div className="hint fiction">Fiction: {CASE_FILE[anomalyId]}</div>}
+          {anomalyId !== 'mirror' && <div className="mirror-readout">Measured: {snapshot.report}</div>}
           <Waveform values={snapshot.waveform} />
           <div className="metrics">
             {Object.entries(snapshot.metrics).map(([key, value]) => (
               <div className="metric" key={key}>
                 <span>{snapshot.labels[key] ?? key}</span>
-                <div className="bar"><span style={{ width: `${Math.max(4, Math.min(100, Math.abs(value) * 100))}%` }} /></div>
+                <div className="bar"><span style={{ width: `${Math.min(100, Math.abs(value) * 100)}%` }} /></div>
                 <span>{value.toFixed(2)}</span>
               </div>
             ))}
@@ -377,6 +380,12 @@ export default function App() {
             <div className="row">
               <button type="button" onClick={() => { hubRef.current.stimuli.sonar = 1 }}>Sonar ping</button>
               <button type="button" onClick={() => { hubRef.current.stimuli.light = hubRef.current.stimuli.light > 0.5 ? 0.15 : 0.9 }}>Light</button>
+              <button type="button" onClick={() => { hubRef.current = { ...hubRef.current, abyss: { ...hubRef.current.abyss, severed: !hubRef.current.abyss.severed } } }}>{snapshot.status.includes('CONTROL') ? 'Reconnect halves' : 'Disconnect halves'}</button>
+            </div>
+          )}
+          {anomalyId === 'vault' && (
+            <div className="row">
+              <button type="button" onClick={() => { hubRef.current = { ...hubRef.current, vault: { ...hubRef.current.vault, connected: !hubRef.current.vault.connected } } }}>Cut / restore broadcast</button>
             </div>
           )}
           {anomalyId === 'tree' && (
@@ -395,7 +404,7 @@ export default function App() {
             <MirrorControls
               state={hubRef.current.mirror}
               comparison={mirrorComparison}
-              report={snapshot.utterance}
+              report={snapshot.report}
               update={(next) => {
                 hubRef.current = { ...hubRef.current, mirror: next }
                 setConsoleTick((n) => n + 1)
@@ -410,7 +419,7 @@ export default function App() {
             />
           ) : <>
           <div className="log">
-            {(anomalyLog.length ? anomalyLog : [snapshot.utterance]).map((line, i) => (
+            {anomalyLog.map((line, i) => (
               <div key={`${i}-${line}`}>{line}</div>
             ))}
           </div>
