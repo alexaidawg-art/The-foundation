@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createActiveInferenceState, observeStimulus, tickActiveInference } from './consciousness/activeInference'
 import { createGwtState, tickGwt } from './consciousness/gwt'
-import { createConsciousnessHub, snapshotAnomaly, tickConsciousness } from './consciousness/hub'
+import { applyAnomalyMessage, createConsciousnessHub, snapshotAnomaly, tickConsciousness } from './consciousness/hub'
 import { createIitState, tickIit } from './consciousness/iit'
 import { createKuramotoState, setKuramotoControls, tickKuramoto } from './consciousness/kuramoto'
 import { createOrchOrState, tickOrchOr } from './consciousness/orchOr'
@@ -62,10 +62,34 @@ describe('consciousness engines', () => {
     expect(state.modules.find((m) => m.name === 'Threat')?.activation).toBeGreaterThan(0.4)
   })
 
-  it('exposes live snapshots for all five anomalies', () => {
+  it('isolates dialogue stimulus between chambers', () => {
+    const hub = createConsciousnessHub()
+    const baseline = tickConsciousness(hub, 0.1)
+    for (const id of ['statue', 'rift', 'tree', 'mirror'] as const) {
+      const after = tickConsciousness(applyAnomalyMessage(hub, id, 'open escape breach'), 0.1)
+      expect(after.abyss).toEqual(baseline.abyss)
+      expect(after.vault).toEqual(baseline.vault)
+    }
+    const abyss = tickConsciousness(applyAnomalyMessage(hub, 'abyss', 'what do you observe?'), 0.1)
+    expect(abyss.vault).toEqual(baseline.vault)
+    expect(abyss.abyss).not.toEqual(baseline.abyss)
+    const vault = tickConsciousness(applyAnomalyMessage(hub, 'vault', 'open escape breach'), 0.1)
+    expect(vault.abyss).toEqual(baseline.abyss)
+    expect(vault.vault).not.toEqual(baseline.vault)
+    expect(snapshotAnomaly(vault, 'abyss').utterance).not.toContain('open escape breach')
+    expect(snapshotAnomaly(abyss, 'abyss').utterance).toContain('what do you observe?')
+    expect(hub.stimuli.abyssLastPlayerText).toBe('')
+  })
+
+  it('does not advance mirror trials with frame time or dialogue', () => {
+    const hub = createConsciousnessHub()
+    expect(tickConsciousness(applyAnomalyMessage(hub, 'mirror', 'reverse'), 0.5).mirror).toEqual(hub.mirror)
+  })
+
+  it('exposes live snapshots for all six anomalies', () => {
     let hub = createConsciousnessHub()
     hub = tickConsciousness(hub, 0.16)
-    for (const id of ['statue', 'rift', 'abyss', 'tree', 'vault'] as const) {
+    for (const id of ['statue', 'rift', 'abyss', 'tree', 'vault', 'mirror'] as const) {
       const snap = snapshotAnomaly(hub, id)
       expect(snap.utterance.length).toBeGreaterThan(4)
       expect(snap.waveform.length).toBeGreaterThan(2)

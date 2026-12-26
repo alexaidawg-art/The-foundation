@@ -81,7 +81,8 @@ export function createFacilityMap(): FacilityMap {
     { id: 'chamber4', name: 'Chamber 4 — Botanical Vault', label: 'HC-04', x: 48, y: 2, w: 10, h: 10 },
     { id: 'chamber5', name: 'Chamber 5 — Wheel-Lock Vault', label: 'HC-05', x: 59, y: 2, w: 10, h: 10 },
     { id: 'servers', name: 'Server / Mainframe Room', label: 'MAINFRAME', x: 70, y: 2, w: 8, h: 10 },
-    { id: 'patrol', name: 'Heavy Containment Patrol Corridor', label: 'HC PATROL', x: 2, y: 12, w: 76, h: 3 },
+    { id: 'chamber6', name: 'Chamber 6 — Counterfactual Mirror', label: 'HC-06', x: 79, y: 2, w: 11, h: 10 },
+    { id: 'patrol', name: 'Heavy Containment Patrol Corridor', label: 'HC PATROL', x: 2, y: 12, w: 88, h: 3 },
     { id: 'cryo', name: 'Bio-Research / Cryo-Tube Lab', label: 'CRYO LAB', x: 2, y: 16, w: 19, h: 11 },
     { id: 'robotics', name: 'Robotics / Analysis Lab', label: 'ROBOTICS', x: 22, y: 16, w: 13, h: 11 },
     { id: 'checkpoint', name: 'Central Security Checkpoint', label: 'CHECKPOINT', x: 36, y: 15, w: 8, h: 13 },
@@ -99,7 +100,7 @@ export function createFacilityMap(): FacilityMap {
   for (const room of rooms) carveRoom(tiles, room)
 
   // Shared corridor floors: patrol and service halls stay open through their length.
-  fillRect(tiles, 3, 13, 74, 1, TILE.FLOOR)
+  fillRect(tiles, 3, 13, 86, 1, TILE.FLOOR)
   fillRect(tiles, 3, 27, 74, 1, TILE.FLOOR)
   fillRect(tiles, 37, 16, 6, 11, TILE.FLOOR)
   fillRect(tiles, 32, 30, 19, 18, TILE.FLOOR)
@@ -107,7 +108,7 @@ export function createFacilityMap(): FacilityMap {
   fillRect(tiles, 37, 49, 9, 1, TILE.FLOOR)
 
   // Chamber glass fronts sit on the south interior edge, facing the patrol hall.
-  for (const id of ['chamber1', 'chamber2', 'chamber3', 'chamber4', 'chamber5']) {
+  for (const id of ['chamber1', 'chamber2', 'chamber3', 'chamber4', 'chamber5', 'chamber6']) {
     const room = rooms.find((r) => r.id === id)!
     for (let xx = room.x + 1; xx < room.x + room.w - 1; xx++) {
       setTile(tiles, xx, room.y + room.h - 2, TILE.GLASS)
@@ -133,6 +134,7 @@ export function createFacilityMap(): FacilityMap {
     door('door-hc3', [{ x: 41, y: 10 }, { x: 42, y: 10 }], 4, 'containment', 'HC-03'),
     door('door-hc4', [{ x: 52, y: 10 }, { x: 53, y: 10 }], 4, 'containment', 'HC-04'),
     door('door-hc5', [{ x: 63, y: 10 }, { x: 64, y: 10 }], 5, 'containment', 'HC-05'),
+    door('door-hc6', [{ x: 83, y: 10 }, { x: 84, y: 10 }], 4, 'containment', 'HC-06'),
     door('door-servers', [{ x: 73, y: 11 }, { x: 74, y: 11 }], 3, 'sliding', 'Mainframe'),
     door('door-cryo', [{ x: 10, y: 15 }, { x: 11, y: 15 }], 2, 'sliding', 'Cryo Lab'),
     door('door-robotics', [{ x: 27, y: 15 }, { x: 28, y: 15 }], 2, 'sliding', 'Robotics'),
@@ -173,6 +175,8 @@ export function createFacilityMap(): FacilityMap {
     { x: 52, y: 12 }, { x: 53, y: 12 },
     { x: 63, y: 11 }, { x: 64, y: 11 },
     { x: 63, y: 12 }, { x: 64, y: 12 },
+    { x: 83, y: 11 }, { x: 84, y: 11 },
+    { x: 83, y: 12 }, { x: 84, y: 12 },
     { x: 73, y: 12 }, { x: 74, y: 12 },
     { x: 10, y: 14 }, { x: 11, y: 14 },
     { x: 27, y: 14 }, { x: 28, y: 14 },
@@ -214,6 +218,8 @@ export function createFacilityMap(): FacilityMap {
   markFurniture(tiles, props, { id: 'tank', kind: 'tank', x: 39, y: 3, w: 5, h: 5, solid: true })
   markFurniture(tiles, props, { id: 'tree', kind: 'tree', x: 51, y: 3, w: 4, h: 5, solid: true })
   markFurniture(tiles, props, { id: 'vault', kind: 'vault', x: 61, y: 4, w: 5, h: 4, solid: true })
+
+  markFurniture(tiles, props, { id: 'mirror', kind: 'mirror', x: 82, y: 4, w: 5, h: 4, solid: true })
 
   markFurniture(tiles, props, { id: 'rack-a', kind: 'server', x: 72, y: 4, w: 2, h: 5, solid: true })
   markFurniture(tiles, props, { id: 'rack-b', kind: 'server', x: 75, y: 4, w: 2, h: 5, solid: true })
@@ -304,6 +310,7 @@ export function createFacilityMap(): FacilityMap {
     { id: 'abyss', chamber: 3, name: 'Abyssal Tank Entity', x: 41, y: 6, interactTiles: [{ x: 41, y: 12 }, { x: 42, y: 12 }, { x: 41, y: 13 }, { x: 42, y: 13 }] },
     { id: 'tree', chamber: 4, name: 'Living Ancient Tree', x: 52, y: 6, interactTiles: [{ x: 52, y: 12 }, { x: 53, y: 12 }, { x: 52, y: 13 }, { x: 53, y: 13 }] },
     { id: 'vault', chamber: 5, name: 'Wheel-Lock Vault', x: 63, y: 6, interactTiles: [{ x: 63, y: 12 }, { x: 64, y: 12 }, { x: 63, y: 13 }, { x: 64, y: 13 }] },
+    { id: 'mirror', chamber: 6, name: 'Counterfactual Mirror', x: 84, y: 6, interactTiles: [{ x: 83, y: 12 }, { x: 84, y: 12 }, { x: 83, y: 13 }, { x: 84, y: 13 }] },
   ]
 
   return {

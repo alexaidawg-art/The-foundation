@@ -188,3 +188,26 @@ canvas.game {
   .console { top: 56px; max-height: calc(100% - 250px); }
   .dialogue .row button { flex: 1 1 auto; }
 }
+
+.mirror-controls { display: grid; gap: 8px; }
+.mirror-controls button {
+  border: 1px solid #3d4652;
+  border-radius: 6px;
+  background: #151a22;
+  color: #e8edf2;
+  font-size: 13px;
+  padding: 8px 10px;
+}
+.mirror-controls button:disabled { opacity: 0.45; cursor: default; }
+.mirror-readout, .mirror-result {
+  border: 1px solid #2a333e;
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  background: #0b0f14;
+}
+.mirror-result { display: grid; gap: 5px; }
+.mirror-seed { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+.mirror-seed input { min-width: 0; width: 120px; background: #0b0f14; color: #e8edf2; border: 1px solid #3d4652; padding: 6px; border-radius: 6px; }
+@media (max-height: 500px) { .console { max-height: calc(100% - 66px); } }

@@ -1,6 +1,6 @@
 # The Foundation
 
-A top-down 16-bit pixel-art exploration RPG set in an underground containment facility. Walk the site, talk with staff, and run live consciousness experiments on five contained anomalies.
+A top-down 16-bit pixel-art exploration RPG set in an underground containment facility. Walk the site, talk with staff, and run live consciousness experiments on six contained anomalies.
 
 ## Play
 
@@ -20,13 +20,16 @@ The local server must allow browser requests from the game origin (for Ollama, s
 
 ## Anomaly experiments
 
-Each Heavy Containment chamber runs a ticking computational model:
+Each Heavy Containment chamber runs a simplified, theory-inspired computational model (HC-06 advances on explicit trials). These models are not tests that establish subjective consciousness:
 
 1. HC-01 Pale Statue — observer-effect / Orch-OR inspired collapse
 2. HC-02 Dimensional Rift — Kuramoto phase-coupling and tunable carrier frequency
-3. HC-03 Abyssal Tank — Integrated Information (Φ)
+3. HC-03 Abyssal Tank — simplified integration proxy inspired by Integrated Information Theory
 4. HC-04 Living Tree — predictive processing / free energy
 5. HC-05 Wheel-Lock Vault — Global Workspace competition
+6. HC-06 Counterfactual Mirror — action/outcome learning, actuator reversal and matched frozen-model control
+
+See [laboratory protocol](docs/lab-protocol.md) for the HC-06 experiment, reproducibility, limitations and the proposed LLM operator. The console can export paired trials as JSON.
 
 ## Keycards
 
