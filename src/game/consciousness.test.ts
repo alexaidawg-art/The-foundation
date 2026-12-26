@@ -1,23 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { createActiveInferenceState, observeStimulus, tickActiveInference } from './consciousness/activeInference'
 import { createGwtState, tickGwt } from './consciousness/gwt'
 import { applyAnomalyMessage, createConsciousnessHub, snapshotAnomaly, tickConsciousness } from './consciousness/hub'
 import { createIitState, tickIit } from './consciousness/iit'
 import { createKuramotoState, setKuramotoControls, tickKuramoto } from './consciousness/kuramoto'
-import { createOrchOrState, tickOrchOr } from './consciousness/orchOr'
 
 describe('consciousness engines', () => {
-  it('collapses the statue superposition when observed and recoheres when unseen', () => {
-    let state = createOrchOrState()
-    for (let i = 0; i < 20; i++) state = tickOrchOr(state, 0.1, true, () => 0.01)
-    expect(state.collapsed).toBe(true)
-    expect(state.observedIndex).not.toBeNull()
-    expect(state.coherence).toBeLessThan(0.3)
-    for (let i = 0; i < 20; i++) state = tickOrchOr(state, 0.1, false)
-    expect(state.collapsed).toBe(false)
-    expect(state.coherence).toBeGreaterThan(0.5)
-  })
-
   it('raises Kuramoto order when coupling is strong', () => {
     let weak = setKuramotoControls(createKuramotoState(), 0.05, 8)
     let strong = setKuramotoControls(createKuramotoState(), 2.2, 8)
@@ -38,19 +25,6 @@ describe('consciousness engines', () => {
     }
     expect(driven.integration).toBeGreaterThan(calm.integration * 2)
     expect(driven.nodes.some((n, i) => n !== calm.nodes[i])).toBe(true)
-  })
-
-  it('spikes tree prediction error on unexpected stimuli and then adapts', () => {
-    let state = createActiveInferenceState()
-    const expected = observeStimulus({ light: 0.2, proximity: 0.2, speech: 0.1, novelty: 0.1, watering: 0.2 })
-    for (let i = 0; i < 12; i++) state = tickActiveInference(state, 0.1, expected)
-    const settled = state.surprise
-    const shock = observeStimulus({ light: 1, proximity: 1, speech: 1, novelty: 1, watering: 0 })
-    state = tickActiveInference(state, 0.1, shock)
-    expect(state.surprise).toBeGreaterThan(settled)
-    const spiked = state.surprise
-    for (let i = 0; i < 16; i++) state = tickActiveInference(state, 0.1, shock)
-    expect(state.surprise).toBeLessThan(spiked)
   })
 
   it('lets a GWT module win the workspace', () => {

@@ -11,19 +11,24 @@ Never program an anomaly to pretend that it is conscious. Build a mechanism, mea
 - A typed message gets a plain description of what it physically did (`messageEffect`). No chamber understands language.
 - All chambers advance in fixed 1/60 s steps, and every input drifts back to rest, so frame rate and old messages cannot change a result.
 
-## HC-01 to HC-05 — placeholders (protocol v2)
+## HC-01 and HC-04 — experiments (protocol v1)
 
-These five are demonstrations, not experiments. None yet has the hypothesis, matched arms, seeds and export that HC-06 has.
+- **HC-01 Statue:** does rhythm help a grid of light cells separate two overlapping shapes, and is one frequency special? Inspired by Crick and Koch (1990). Controls: scrambled spike timing, the same wiring with steady signals, reading the light directly, and covered eyes. Live, it sees people in front of it, groups them by spike timing and turns toward the brightest group.
+- **HC-04 Tree:** can the pea-maze design tell a learner from a non-learner? Modeled loosely on Gagliano et al. (2016), with Markel's failed replication (2020) in mind. Controls: trees that cannot learn, and trees trained with a random fan.
+
+Predictions were committed before the first run. See [predictions and results](predictions-hc01-hc04.md).
+
+## HC-02, HC-03 and HC-05 — placeholders (protocol v2)
+
+These three are demonstrations, not experiments. None yet has the hypothesis, matched arms, seeds and export that HC-06 has.
 
 | Chamber | What it computes | Control | Main limit |
 |---|---|---|---|
-| HC-01 | A weighted random pick among 8 states when observed | none | Seeded arithmetic; nothing quantum |
 | HC-02 | Synchrony of 15 coupled oscillators | coupling 0 (chance is about 0.23) | "Bands" are only speeds |
 | HC-03 | Smallest input loss over all 31 two-way cuts of 6 units | halves disconnected: always 0 | Not Φ; no cause-effect repertoires or exclusion |
-| HC-04 | Error between a learned model and 5 inputs | none | It cannot act on its inputs, so this is not active inference |
 | HC-05 | Competition, threshold, broadcast to the other modules | broadcast cut: others receive nothing | Inputs come from message length and a word list; modules do nothing with what they receive |
 
-What v2 corrected: HC-03's old score rose from 0.25 to 0.85 in an untouched tank because links were coded to grow, and was above zero for disconnected halves. HC-05 never broadcast its winner, and a single message changed it permanently. HC-01 and HC-05 depended on frame rate. HC-02's carrier slider set a fixed phase, not a frequency. All five spoke scripted first-person lines.
+What v2 corrected: HC-03's old score rose from 0.25 to 0.85 in an untouched tank because links were coded to grow, and was above zero for disconnected halves. HC-05 never broadcast its winner, and a single message changed it permanently. HC-05 depended on frame rate. HC-02's carrier slider set a fixed phase, not a frequency. All five early chambers spoke scripted first-person lines.
 
 ## HC-06 — Counterfactual Mirror (protocol v1)
 

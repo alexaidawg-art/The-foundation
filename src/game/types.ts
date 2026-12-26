@@ -134,6 +134,8 @@ export interface ConsciousnessSnapshot {
   labels: Record<string, string>
   waveform: number[]
   nodes?: number[]
+  /** What a seeing chamber sees: brightness and group number per cell. */
+  grid?: { size: number; light: number[]; groups: number[] }
   modules?: { name: string; activation: number; winner: boolean }[]
   /** Plain statement of measured values. Never first person, never a claim of experience. */
   report: string

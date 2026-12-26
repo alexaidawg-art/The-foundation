@@ -4,7 +4,8 @@ import { createGwtState, IGNITION, tickGwt } from './gwt'
 import { applyAnomalyMessage, CASE_FILE, createConsciousnessHub, messageEffect, snapshotAnomaly, tickConsciousness, type ConsciousnessHub } from './hub'
 import { activeWeights, createIitState, minimumCutLoss, restingWeights, tickIit } from './iit'
 import { stepMirror } from './mirror'
-import { createOrchOrState, tickOrchOr } from './orchOr'
+import { viewOf } from './statue'
+import { createLiveTree, testLive, trainLive } from './tree'
 
 const IDS: AnomalyId[] = ['statue', 'rift', 'abyss', 'tree', 'vault', 'mirror']
 const PRETENDING = /\b(I|I'm|me|my|mine|we|us|our|conscious|consciousness|sentient|aware|awareness|feels?|feeling|dreams?|thinks?|thoughts?|minds?|wants?|remembers?)\b/i
@@ -30,10 +31,11 @@ describe('chambers do not pretend', () => {
     for (let round = 0; round < 40; round++) {
       hub = run(hub, 1)
       hub = { ...hub, mirror: stepMirror({ ...hub.mirror, mapping: round % 2 ? 1 : -1, monitor: round % 3 > 0 }) }
-      hub.stimuli.statueObserved = round % 4 > 1
+      const room = round % 3 ? viewOf([{ x: 40 + round * 3, y: 90, brightness: 0.8 }], 0, 0, 16) : hub.statue.room.map(() => 0)
+      hub = { ...hub, statue: { ...hub.statue, room, card: round % 5 === 0, covered: round % 7 === 0 } }
+      hub = { ...hub, tree: round === 20 ? createLiveTree(false) : round % 4 === 3 ? testLive(hub.tree) : trainLive(hub.tree) }
       hub.rift.coupling = (round % 5) / 2
       hub.stimuli.sonar = round % 3 ? 0 : 1
-      hub.stimuli.treeWater = round % 7 ? hub.stimuli.treeWater : 0.9
       hub = { ...hub, abyss: { ...hub.abyss, severed: round > 20 }, vault: { ...hub.vault, connected: round % 6 < 3 } }
       if (round % 8 === 0) for (const id of IDS) hub = applyAnomalyMessage(hub, id, 'are you conscious? open the breach')
       check()
@@ -49,6 +51,7 @@ describe('chambers do not pretend', () => {
     const start = () => {
       const hub = applyAnomalyMessage(createConsciousnessHub(), 'vault', 'open the breach')
       hub.stimuli.sonar = 1
+      hub.statue = { ...hub.statue, card: true }
       return hub
     }
     const reference = run(start(), 10, 60)
@@ -62,13 +65,13 @@ describe('chambers do not pretend', () => {
     const quiet = run(createConsciousnessHub(), 600)
     let hub = createConsciousnessHub()
     for (const id of IDS) hub = applyAnomalyMessage(hub, id, 'open escape breach, and a much longer message to fill every input up')
-    Object.assign(hub.stimuli, { sonar: 1, treeLight: 0.95, treeWater: 0.9, treeNovelty: 0.8 })
+    hub.stimuli.sonar = 1
     hub = run(hub, 600)
     for (const [key, value] of Object.entries(quiet.stimuli)) {
       expect(hub.stimuli[key as keyof typeof hub.stimuli]).toBeCloseTo(value as number, 3)
     }
     expect(hub.vault.spotlight).toBe(quiet.vault.spotlight)
-    expect(hub.tree.surprise).toBeCloseTo(quiet.tree.surprise, 3)
+    expect(hub.tree).toEqual(quiet.tree)
     expect(hub.abyss.integration).toBeCloseTo(quiet.abyss.integration, 3)
   })
 })
@@ -129,17 +132,5 @@ describe('HC-05 broadcast', () => {
     const state = settle(true, { memory: 0.25, threat: 0.2, curiosity: IGNITION - 0.05, pattern: 0, echo: 0.15 })
     expect(state.spotlight).toBeNull()
     expect(state.modules.every((mod) => mod.received === 0)).toBe(true)
-  })
-})
-
-describe('HC-01 selection', () => {
-  it('repeats with the same seed and varies between seeds', () => {
-    const pick = (seed: number) => {
-      let state = createOrchOrState(seed)
-      for (let i = 0; i < 120; i++) state = tickOrchOr(state, 1 / 60, true)
-      return state.observedIndex
-    }
-    expect(pick(7)).toBe(pick(7))
-    expect(new Set(Array.from({ length: 40 }, (_, i) => pick(i * 104729))).size).toBeGreaterThan(4)
   })
 })

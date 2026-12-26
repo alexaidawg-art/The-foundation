@@ -1,10 +1,14 @@
 import { TILE_SIZE, VIEW_H, VIEW_W } from '../constants'
 import { collisionMask, isWalkableTile, worldToTile } from '../map/collision'
+import { GRID } from '../consciousness/statue'
 import { roomAt } from '../map/facilityMap'
 import type { ConsciousnessHub } from '../consciousness/hub'
 import type { NpcActor } from '../sim/npcSim'
 import { TILE, type Direction, type Door, type FacilityMap } from '../types'
 import { PAL } from './palette'
+
+/** Colors only separate neighboring groups; they carry no other meaning. */
+export const GROUP_COLORS = ['#338ced', '#e0b43a', '#3ad0c8', '#e07a2f', '#c5ced8']
 
 export interface Camera {
   x: number
@@ -125,16 +129,22 @@ function drawProp(
     return
   }
   if (kind === 'statue') {
-    const collapse = hub.statue.collapsed
+    const { statue } = hub
+    const look = statue.turn === 'left' ? -3 : statue.turn === 'right' ? 3 : 0
     px(ctx, x + 12, y + 18, 16, 6, '#3a3a38')
-    px(ctx, x + 14, y + 8, 12, 18, collapse ? '#e4ddd2' : '#d5cec3')
-    px(ctx, x + 16, y + 2, 8, 8, '#f2ebe1')
-    px(ctx, x + 17, y + 5, 2, 2, '#2a2a28')
-    px(ctx, x + 21, y + 5, 2, 2, '#2a2a28')
-    if (!collapse) {
-      px(ctx, x + 8, y + 10, 5, 12, '#c2bbb0')
-      px(ctx, x + 27, y + 12, 5, 12, '#c2bbb0')
+    px(ctx, x + 14, y + 8, 12, 18, '#d5cec3')
+    px(ctx, x + 16 + look / 3, y + 2, 8, 8, '#f2ebe1')
+    if (statue.covered) px(ctx, x + 15, y + 4, 10, 4, '#1a1e24')
+    else {
+      px(ctx, x + 17 + look, y + 5, 2, 2, '#2a2a28')
+      px(ctx, x + 21 + look, y + 5, 2, 2, '#2a2a28')
     }
+    // The screen beside it shows the groups found in the last glance.
+    px(ctx, x + 40, y + 2, 24, 24, '#4d5662')
+    px(ctx, x + 42, y + 4, 20, 20, '#0b0f14')
+    statue.groups.forEach((g, i) => {
+      if (g >= 0) px(ctx, x + 42 + (i % GRID) * 2, y + 4 + Math.floor(i / GRID) * 2, 2, 2, GROUP_COLORS[g % GROUP_COLORS.length])
+    })
     return
   }
   if (kind === 'rift') {
@@ -162,16 +172,24 @@ function drawProp(
     return
   }
   if (kind === 'tree') {
+    const { tree } = hub
+    const lean = Math.max(-6, Math.min(6, tree.lean * 4))
+    if (tree.light) px(ctx, tree.light < 0 ? x - 8 : x + pw + 2, y + 6, 6, 10, '#ffe9a0')
+    if (tree.fan) {
+      const fx = tree.fan < 0 ? x - 8 : x + pw + 2
+      px(ctx, fx, y + 22, 6, 6, '#8b95a1')
+      px(ctx, fx + (Math.sin(time * 20) > 0 ? 1 : 3), y + 23, 2, 4, '#e8edf2')
+    }
     px(ctx, x + pw / 2 - 4, y + 22, 8, ph - 22, '#5a3a22')
-    px(ctx, x + pw / 2 - 2, y + 24, 3, ph - 26, '#7a5230')
-    ctx.fillStyle = hub.tree.surprise > 0.35 ? '#78c850' : '#2f7a3c'
+    px(ctx, x + pw / 2 - 2 + lean / 2, y + 24, 3, ph - 26, '#7a5230')
+    ctx.fillStyle = tree.canLearn ? '#2f7a3c' : '#6f7a3c'
     ctx.beginPath()
-    ctx.arc(x + pw / 2, y + 16, 14 + hub.tree.freeEnergy * 3, 0, Math.PI * 2)
+    ctx.arc(x + pw / 2 + lean, y + 16, 15, 0, Math.PI * 2)
     ctx.fill()
     ctx.fillStyle = '#1f5a2c'
     ctx.beginPath()
-    ctx.arc(x + pw / 2 - 8, y + 20, 8, 0, Math.PI * 2)
-    ctx.arc(x + pw / 2 + 8, y + 18, 8, 0, Math.PI * 2)
+    ctx.arc(x + pw / 2 - 8 + lean, y + 20, 8, 0, Math.PI * 2)
+    ctx.arc(x + pw / 2 + 8 + lean, y + 18, 8, 0, Math.PI * 2)
     ctx.fill()
     return
   }
@@ -339,7 +357,7 @@ function drawPerson(
   }
 }
 
-const ROLE_COLORS: Record<string, { body: string; head: string; accent: string }> = {
+export const ROLE_COLORS: Record<string, { body: string; head: string; accent: string }> = {
   guard: { body: '#2a313c', head: PAL.skin, accent: '#8b1e1e' },
   scientist: { body: '#e4e9ef', head: PAL.skin, accent: '#3ad0c8' },
   doctor: { body: '#f4f7fa', head: PAL.skin, accent: '#e23b3b' },

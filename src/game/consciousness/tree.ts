@@ -1,6 +1,6 @@
 // HC-04: can a pea-maze experiment tell a tree that learns from one that does not?
 // Modeled loosely on Gagliano et al. (2016): a fan announces where light will appear, then the fan runs alone.
-import { gaussian, seededRandom } from './random'
+import { deriveSeed, gaussian, seededRandom } from './random'
 
 export type Side = -1 | 1
 export type Arm = 'learner' | 'reflex' | 'randomFan'
@@ -80,4 +80,76 @@ export function runMaze(n: number, fanSide: 'opposite' | 'same', seed: number): 
   const random = seededRandom(seed)
   const count = (arm: Arm) => Array.from({ length: n }, () => growTree(arm, fanSide, random)).filter(Boolean).length
   return { learner: count('learner'), reflex: count('reflex'), randomFan: count('randomFan') }
+}
+
+/** How often each comparison announces learning (p < 0.05) over many repeats of the whole experiment. */
+export interface MazeRates {
+  protocol: string
+  seed: number
+  trees: number
+  fanSide: 'opposite' | 'same'
+  repeats: number
+  learnerVsCoin: number
+  reflexVsCoin: number
+  learnerVsGroup: number
+  reflexVsGroup: number
+}
+
+export function repeatMaze(trees: number, fanSide: 'opposite' | 'same', seed: number, repeats = 1000): MazeRates {
+  const found = { learnerVsCoin: 0, reflexVsCoin: 0, learnerVsGroup: 0, reflexVsGroup: 0 }
+  for (let i = 0; i < repeats; i++) {
+    const r = runMaze(trees, fanSide, deriveSeed(seed, trees, i))
+    if (coinTest(r.learner, trees) < 0.05) found.learnerVsCoin++
+    if (coinTest(r.reflex, trees) < 0.05) found.reflexVsCoin++
+    if (groupTest(r.learner, r.randomFan, trees) < 0.05) found.learnerVsGroup++
+    if (groupTest(r.reflex, r.randomFan, trees) < 0.05) found.reflexVsGroup++
+  }
+  const rate = (n: number) => n / repeats
+  return {
+    protocol: 'HC-04-v1', seed, trees, fanSide, repeats,
+    learnerVsCoin: rate(found.learnerVsCoin), reflexVsCoin: rate(found.reflexVsCoin),
+    learnerVsGroup: rate(found.learnerVsGroup), reflexVsGroup: rate(found.reflexVsGroup),
+  }
+}
+
+// --- The live tree ---
+
+export interface LiveTree {
+  canLearn: boolean
+  tree: TreeState
+  fan: Side | 0
+  light: Side | 0
+  /** Growth in the last fan-only test, or 0. */
+  lean: number
+  links: number[]
+  steps: number
+}
+
+export function createLiveTree(canLearn = true): LiveTree {
+  return { canLearn, tree: createTree(), fan: 0, light: 0, lean: 0, links: [0], steps: 0 }
+}
+
+export function trainLive(state: LiveTree): LiveTree {
+  const fan = side(seededRandom(deriveSeed(11, state.steps)))
+  const tree = train(state.tree, fan, fan, state.canLearn ? LEARNING_RATE : 0)
+  return { ...state, tree, fan, light: fan, lean: 0, links: [...state.links, tree.link].slice(-24), steps: state.steps + 1 }
+}
+
+/** The fan runs alone, on the side opposite the last light. */
+export function testLive(state: LiveTree): LiveTree {
+  if (!state.tree.lastLight) return state
+  const fan = -state.tree.lastLight as Side
+  const lean = growthInTest(state.tree, fan, seededRandom(deriveSeed(12, state.steps)))
+  return { ...state, fan, light: 0, lean, steps: state.steps + 1 }
+}
+
+const sideName = (s: number) => (s < 0 ? 'left' : 'right')
+
+export function treeReport(state: LiveTree): string {
+  if (state.lean) {
+    const toward = state.lean * state.fan > 0
+    return `Fan-only test: fan on the ${sideName(state.fan)}, growth to the ${sideName(state.lean)}, ${toward ? 'toward' : 'away from'} the fan. One tree proves nothing, because growth includes chance.`
+  }
+  if (!state.tree.session) return 'No training yet. The link between fan and light is 0.'
+  return `Training ${state.tree.session}: fan and light both on the ${sideName(state.fan)}. Learned link between fan and light: ${state.tree.link.toFixed(2)}.`
 }

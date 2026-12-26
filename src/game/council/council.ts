@@ -1,8 +1,9 @@
 // The O5 council: language models that propose, vote and predict. The simulation decides what happened.
 // There is no scripted stand-in. Without a language model the council does not meet.
 import type { LlmSettings } from '../types'
+import { seededRandom } from '../consciousness/random'
 import { chat, EMPTY_REPLY, type ChatMessage } from '../npc/localLlm'
-import { describeCommand, EXPERIMENT_IDS, EXPERIMENTS, runCommand, seededRandom, toNumber, validateCommand, type Command } from './experiments'
+import { describeCommand, EXPERIMENT_IDS, EXPERIMENTS, runCommand, toNumber, validateCommand, type Command } from './experiments'
 
 export const COUNCIL_PROTOCOL = 'O5-v1'
 export const QUORUM = 3
