@@ -56,14 +56,13 @@ export function tickActiveInference(state: ActiveInferenceState, dt: number, obs
   }
 }
 
-export function activeInferenceUtterance(state: ActiveInferenceState): string {
-  if (state.surprise > 0.35) {
-    return `Prediction error ${state.surprise.toFixed(2)}. That was not in the canopy model. I am rewriting the season.`
-  }
-  if (state.freeEnergy < 0.12) {
-    return 'The chamber matches what I expected. Roots rest. Free energy is low.'
-  }
-  return `I expected ${state.prediction.map((v) => v.toFixed(2)).join(', ')}. Surprise is settling at ${state.surprise.toFixed(2)}.`
+const CHANNELS = ['light', 'proximity', 'speech', 'novelty', 'water']
+
+export function activeInferenceReport(state: ActiveInferenceState): string {
+  const errors = state.prediction.map((p, i) => Math.abs(state.lastObservation[i] - p))
+  const worst = errors.indexOf(Math.max(...errors))
+  if (state.surprise < 0.02) return `Prediction error ${state.surprise.toFixed(2)}: the inputs match the model.`
+  return `Prediction error ${state.surprise.toFixed(2)}, largest for ${CHANNELS[worst]}. The model is adjusting toward its inputs.`
 }
 
 export function activeInferenceWaveform(state: ActiveInferenceState): number[] {

@@ -34,7 +34,7 @@ canvas.game {
   z-index: 4;
 }
 
-.topbar button, .panel button, .touch button, .modal button {
+.topbar button, .dialogue button, .console button, .panel button, .touch button, .modal button {
   pointer-events: auto;
   border: 1px solid #3d4652;
   background: #151a22;
@@ -155,6 +155,7 @@ canvas.game {
 .bar > span { display: block; height: 100%; background: #3ad0c8; }
 .wave { width: 100%; height: 72px; background: #0b0f14; border: 1px solid #2a333e; }
 .sliders { display: grid; gap: 8px; margin: 8px 0; }
+.fiction { font-style: italic; margin: 4px 0; }
 .hint { color: #9aa6b2; font-size: 12px; }
 
 .modal {

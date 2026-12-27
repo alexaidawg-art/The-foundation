@@ -157,7 +157,7 @@ function drawProp(
     const tent = Math.sin(time * 2.2) * 3
     px(ctx, x + 14, y + 16 + tent, 10, 22, '#06151a')
     px(ctx, x + 26, y + 22 - tent, 14, 7, '#082028')
-    px(ctx, x + 20, y + 12, 8, 8, hub.abyss.fragmented ? '#1a3038' : '#2a6a78')
+    px(ctx, x + 20, y + 12, 8, 8, hub.abyss.severed ? '#1a3038' : '#2a6a78')
     px(ctx, x + 22, y + 14, 2, 2, '#9fe7ef')
     return
   }

@@ -135,6 +135,7 @@ export interface ConsciousnessSnapshot {
   waveform: number[]
   nodes?: number[]
   modules?: { name: string; activation: number; winner: boolean }[]
-  utterance: string
+  /** Plain statement of measured values. Never first person, never a claim of experience. */
+  report: string
   status: string
 }
