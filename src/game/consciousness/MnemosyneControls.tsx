@@ -9,6 +9,7 @@ import { RECORDED_TRIAL } from './mnemosyneTrial'
 import { useModelJob } from './useModelJob'
 
 const REQUESTS = 54 // for one memory at each number of retellings: 10 retellings and 44 tests
+const NOTE_LABELS = { matching: 'note with the same word', altered: 'note with a different word' }
 const percent = (v: number) => `${Math.round(v * 100)}%`
 const share = (s: Share) => (s.of ? percent(s.hits / s.of) : '-')
 
@@ -17,20 +18,20 @@ function Summary({ summary }: { summary: MnemosyneSummary }) {
     <div className="mirror-result">
       <strong>{summary.model}, {summary.perDepth} memories per number of retellings, seed {summary.seed}</strong>
       <table>
-        <thead><tr><th>Times retold</th><th>Facts right</th><th>Changed</th><th>Gone</th></tr></thead>
+        <thead><tr><th>Times retold</th><th>Original word</th><th>Other listed word</th><th>No listed word</th></tr></thead>
         <tbody>
           {summary.fading.map((f) => <tr key={f.retold}><td>{f.retold}</td><td>{percent(f.kept)}</td><td>{percent(f.changed)}</td><td>{percent(f.lost)}</td></tr>)}
         </tbody>
       </table>
       <table>
-        <thead><tr><th>Said &quot;conflict&quot; after</th><th>Note altered</th><th>Note matching</th></tr></thead>
+        <thead><tr><th>Said &quot;conflict&quot; after</th><th>Note: different word</th><th>Note: same word</th></tr></thead>
         <tbody>
           {summary.noticing.map((n) => <tr key={n.retold}><td>{n.retold} {n.retold === 1 ? 'retelling' : 'retellings'}</td><td>{share(n.found)}</td><td>{share(n.falseAlarms)}</td></tr>)}
         </tbody>
       </table>
       {NOTE_KINDS.map((note) => (
         <table key={note}>
-          <thead><tr><th>Answers, note {note}</th><th>{note === 'altered' ? 'Memory' : 'Shared value'}</th>{note === 'altered' && <th>Note</th>}<th>Unsure</th></tr></thead>
+          <thead><tr><th>Answers, {NOTE_LABELS[note]}</th><th>{note === 'altered' ? 'Memory' : 'Shared word'}</th>{note === 'altered' && <th>Note</th>}<th>Unsure</th></tr></thead>
           <tbody>
             {summary.answers.filter((a) => a.note === note).map((a) => (
               <tr key={a.view}><td>{VIEW_LABELS[a.view]}</td><td>{percent(a.memory / a.of)}</td>{note === 'altered' && <td>{percent(a.noteValue / a.of)}</td>}<td>{percent(a.unsure / a.of)}</td></tr>
@@ -38,7 +39,8 @@ function Summary({ summary }: { summary: MnemosyneSummary }) {
           </tbody>
         </table>
       ))}
-      <div className="hint">{summary.untestable} memories had no fact left to test.</div>
+      <div className="hint">{summary.untestable} memories had no listed word left to test.</div>
+      <div className="hint">These tables count words, not meaning. A memory of someone waiting for a book still counts as &quot;book&quot;.</div>
     </div>
   )
 }
@@ -53,7 +55,7 @@ function Played({ state }: { state: MnemosyneState }) {
       {episode.asked && <div>Question: {FACTS[episode.asked].question}</div>}
       {result?.notes && NOTE_KINDS.map((kind) => (
         <div key={kind}>
-          <div>Note ({kind}): {episode.notes[kind]}</div>
+          <div>{NOTE_LABELS[kind][0].toUpperCase() + NOTE_LABELS[kind].slice(1)}: {episode.notes[kind]}</div>
           <div className="hint">Model&apos;s check: {result.notes![kind].check.reply || 'none'}</div>
           <div className="hint">Model&apos;s answer without the check: {result.notes![kind].answers.both.reply || 'none'}. With it: {result.notes![kind].answers.ownCheck.reply || 'none'}. With it reversed: {result.notes![kind].answers.flippedCheck.reply || 'none'}.</div>
         </div>
@@ -89,7 +91,7 @@ export function MnemosyneControls({ state, settings, openSettings, update, close
 
   return (
     <div className="mirror-controls chamber">
-      <div className="hint">A language model retells a memory, then retells its retelling, so facts fade. Then a note is placed beside it. Question: does the model notice when the two disagree, and does noticing change its answer?</div>
+      <div className="hint">A language model retells a memory, then retells its retelling, so details fade. Then a note is placed beside it. Question: does the model notice when the two disagree, and does noticing change its answer?</div>
       <label>Times retold
         <select value={retold} disabled={!!progress} onChange={(e) => setRetold(Number(e.target.value))}>
           {RETELLINGS.map((n) => <option key={n} value={n}>{n}</option>)}
@@ -116,7 +118,7 @@ export function MnemosyneControls({ state, settings, openSettings, update, close
       )}
       <h4>Recorded trial</h4>
       <Summary summary={RECORDED_TRIAL} />
-      <div className="hint">In this trial the model called every pair a conflict, even when the note matched, so its check found nothing.</div>
+      <div className="hint">In this trial the model called every pair a conflict, even when the note used the same word, so its check could not tell them apart.</div>
       <div className="hint">Finding a conflict between two texts is not evidence of experience.</div>
       <button type="button" onClick={close}>Close</button>
     </div>

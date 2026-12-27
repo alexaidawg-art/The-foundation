@@ -127,9 +127,27 @@ it('reports one memory in the third person', async () => {
   const shown: string[] = [mnemosyneReport({ episode: null, result: null })]
   const result = await runEpisode(5, 1, model(obedient).ask, (episode) => shown.push(mnemosyneReport({ episode, result: null })))
   shown.push(mnemosyneReport({ episode: result.episode, result }))
-  expect(shown[2]).toContain('Check of an altered note: conflict')
+  expect(shown[2]).toContain('Check of a note with a different word: conflict')
   for (const kind of NOTE_KINDS) expect(result.notes![kind].check.verdict).not.toBeNull()
   for (const text of shown) expect(text).not.toMatch(/\b(I|my|thinks?|aware|conscious|remembers?)\b/i)
+})
+
+it('counts listed words, not meaning', () => {
+  const results = JSON.parse(readFileSync('docs/data/hc07-seed-2028.json', 'utf8')) as EpisodeResult[]
+  const last = (seed: number) => {
+    const e = results.find((r) => r.episode.seed === seed)!.episode
+    return { text: e.versions[e.versions.length - 1], note: e.notes.matching, item: e.facts.item }
+  }
+  // The word is kept, but nobody carries the item any more, as the "matching" note claims.
+  for (const [seed, text, note] of [
+    [2820062784, 'A person wearing a blue coat waited for a book at the library.', 'The visitor carried a book.'],
+    [2719384790, 'A person in a blue coat stood near a lantern in the garden.', 'The visitor carried a lantern.'],
+  ] as const) {
+    expect(last(seed)).toMatchObject({ text, note })
+    expect(readFact(text, 'item')).toBe(last(seed).item)
+  }
+  // And a synonym counts as no listed word, though the meaning may survive.
+  expect(readFact('A visitor waited in an underground chamber.', 'place')).toBeNull()
 })
 
 it('publishes the summary that the raw data give', () => {

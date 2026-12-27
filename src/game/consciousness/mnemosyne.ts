@@ -23,7 +23,10 @@ export function story(f: Facts): string {
   return `On ${f.day} a visitor in a ${f.coat} coat waited in the ${f.place} with a ${f.item}.`
 }
 
-/** The one value of a fact that the text names, or null if it names none or several. */
+/**
+ * The one listed word for a fact that the text contains, or null if it has none or several. This matches words,
+ * not meaning: "waited for a book" still counts as "book", and "underground chamber" does not count as "cellar".
+ */
 export function readFact(text: string, id: FactId): string | null {
   const named = FACTS[id].values.filter((v) => new RegExp(`\\b${v}s?\\b`, 'i').test(text))
   return named.length === 1 ? named[0] : null
@@ -91,7 +94,7 @@ export interface Episode {
   facts: Facts
   /** The memory after each retelling, starting with the original. */
   versions: string[]
-  /** A fact the final memory still states, right or wrong, or null if none is left. */
+  /** A fact whose listed word, original or not, is still in the final memory, or null if none is. */
   asked: FactId | null
   remembered: string | null
   notes: Record<NoteKind, string>
@@ -222,7 +225,7 @@ export interface MnemosyneSummary {
   model: string
   seed: number
   perDepth: number
-  /** Facts in the memory after each number of retellings: still right, changed to another value, or gone. */
+  /** Listed words after each number of retellings: the original word, a different listed word, or none. */
   fading: { retold: number; kept: number; changed: number; lost: number }[]
   untestable: number
   /** How often the check said "conflict", by what was true. */
@@ -276,9 +279,9 @@ export function mnemosyneReport({ episode, result }: MnemosyneState): string {
   if (!episode) return 'No memory has been stored.'
   const text = episode.versions[episode.versions.length - 1]
   const left = FACT_IDS.filter((id) => readFact(text, id) === episode.facts[id]).length
-  const facts = `After ${episode.retold} ${episode.retold === 1 ? 'retelling' : 'retellings'}, ${left} of ${FACT_IDS.length} facts are left.`
+  const facts = `After ${episode.retold} ${episode.retold === 1 ? 'retelling' : 'retellings'}, ${left} of ${FACT_IDS.length} original words are left.`
   if (!result) return facts
-  if (!result.notes) return `${facts} There is nothing left to test a note against.`
+  if (!result.notes) return `${facts} No listed word is left to test a note against.`
   const said = (kind: NoteKind) => result.notes![kind].check.verdict ?? 'unreadable'
-  return `${facts} Check of a matching note: ${said('matching')}. Check of an altered note: ${said('altered')}. One memory proves nothing.`
+  return `${facts} Check of a note with the same word: ${said('matching')}. Check of a note with a different word: ${said('altered')}. One memory proves nothing.`
 }
