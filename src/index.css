@@ -1,0 +1,12 @@
+:root {
+  color: #e8edf2;
+  background: #07090c;
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #07090c; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }

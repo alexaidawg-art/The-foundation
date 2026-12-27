@@ -1,0 +1,478 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import './App.css'
+import { DEFAULT_LLM, INTERACT_RANGE, VIEW_H, VIEW_W } from './game/constants'
+import {
+  applyAnomalyMessage,
+  createConsciousnessHub,
+  setKuramotoControls,
+  snapshotAnomaly,
+  tickConsciousness,
+} from './game/consciousness/hub'
+import { nearestDoor, worldToTile } from './game/map/collision'
+import { cloneDoors, toggleDoor } from './game/map/doors'
+import { createFacilityMap, roomAt } from './game/map/facilityMap'
+import { completeNpcDialogue, normalizeSettings } from './game/npc/localLlm'
+import { followCamera, renderGame } from './game/render/renderer'
+import { npcAt, spawnNpcs, updateNpcs, type NpcActor } from './game/sim/npcSim'
+import { createPlayer, setPlayerPath, updatePlayer, type PlayerActor } from './game/sim/player'
+import type { AnomalyId, ChatTurn, LlmSettings } from './game/types'
+
+type Mode = 'title' | 'play'
+
+interface DialogueState {
+  npcId: string
+  name: string
+  turns: ChatTurn[]
+  pending: boolean
+}
+
+const SETTINGS_KEY = 'foundation-llm-settings'
+
+function loadSettings(): LlmSettings {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY)
+    return normalizeSettings(raw ? (JSON.parse(raw) as Partial<LlmSettings>) : DEFAULT_LLM)
+  } catch {
+    return normalizeSettings(DEFAULT_LLM)
+  }
+}
+
+export default function App() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const map = useMemo(() => createFacilityMap(), [])
+  const [mode, setMode] = useState<Mode>('title')
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settings, setSettings] = useState<LlmSettings>(() => loadSettings())
+  const [debugCollision, setDebugCollision] = useState(false)
+  const [prompt, setPrompt] = useState('')
+  const [dialogue, setDialogue] = useState<DialogueState | null>(null)
+  const [draft, setDraft] = useState('')
+  const [anomalyId, setAnomalyId] = useState<AnomalyId | null>(null)
+  const [anomalyDraft, setAnomalyDraft] = useState('')
+  const [anomalyLog, setAnomalyLog] = useState<string[]>([])
+  const [consoleTick, setConsoleTick] = useState(0)
+  const [llmNote, setLlmNote] = useState('Local brain fallback ready')
+
+  const keys = useRef(new Set<string>())
+  const touch = useRef({ x: 0, y: 0 })
+  const playerRef = useRef<PlayerActor>(createPlayer(map.playerSpawn.x, map.playerSpawn.y))
+  const npcRef = useRef<NpcActor[]>(spawnNpcs(map.npcSpawns))
+  const doorRef = useRef(cloneDoors(map.doors))
+  const hubRef = useRef(createConsciousnessHub())
+  const timeRef = useRef(0)
+  const modeRef = useRef(mode)
+  const debugRef = useRef(debugCollision)
+  const anomalyRef = useRef(anomalyId)
+  const dialogueRef = useRef(dialogue)
+
+  modeRef.current = mode
+  debugRef.current = debugCollision
+  anomalyRef.current = anomalyId
+  dialogueRef.current = dialogue
+
+  useEffect(() => {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
+  }, [settings])
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      if (typing) return
+      keys.current.add(e.key.toLowerCase())
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase())) e.preventDefault()
+      if (e.key === 'F3') setDebugCollision((v) => !v)
+      if ((e.key === 'e' || e.key === 'E' || e.key === ' ') && modeRef.current === 'play') interact()
+      if (e.key === 'Escape') {
+        setDialogue(null)
+        setAnomalyId(null)
+        setSettingsOpen(false)
+      }
+    }
+    const up = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase())
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+    }
+  }, [])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    canvas.width = VIEW_W
+    canvas.height = VIEW_H
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    let raf = 0
+    let last = performance.now()
+
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      timeRef.current += dt
+      if (modeRef.current === 'play' && !dialogueRef.current) {
+        const input = readInput()
+        playerRef.current = updatePlayer(playerRef.current, map, doorRef.current, dt, input)
+        const npcUpdate = updateNpcs(npcRef.current, map, doorRef.current, dt)
+        npcRef.current = npcUpdate.npcs
+        doorRef.current = npcUpdate.doors
+        const tile = worldToTile(playerRef.current.x, playerRef.current.y)
+        const facingChamber = map.anomalies.find((a) => a.interactTiles.some((t) => t.x === tile.x && t.y === tile.y))
+        hubRef.current = {
+          ...hubRef.current,
+          stimuli: {
+            ...hubRef.current.stimuli,
+            statueObserved: facingChamber?.id === 'statue' || anomalyRef.current === 'statue',
+            treeProximity: facingChamber?.id === 'tree' ? 0.8 : 0.15,
+          },
+        }
+      }
+      hubRef.current = tickConsciousness(hubRef.current, dt)
+      const camera = followCamera(playerRef.current.x, playerRef.current.y, map)
+      renderGame(ctx, {
+        map,
+        doors: doorRef.current,
+        player: playerRef.current,
+        npcs: npcRef.current,
+        hub: hubRef.current,
+        time: timeRef.current,
+        debugCollision: debugRef.current,
+        camera,
+      })
+      if (Math.floor(timeRef.current * 8) !== Math.floor((timeRef.current - dt) * 8)) {
+        setPrompt(describeInteract())
+        if (anomalyRef.current) setConsoleTick((n) => n + 1)
+      }
+      raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [map])
+
+  function readInput(): { x: number; y: number } {
+    let x = touch.current.x
+    let y = touch.current.y
+    if (keys.current.has('a') || keys.current.has('arrowleft')) x -= 1
+    if (keys.current.has('d') || keys.current.has('arrowright')) x += 1
+    if (keys.current.has('w') || keys.current.has('arrowup')) y -= 1
+    if (keys.current.has('s') || keys.current.has('arrowdown')) y += 1
+    return { x, y }
+  }
+
+  function nearbyAnomaly() {
+    const tile = worldToTile(playerRef.current.x, playerRef.current.y)
+    return map.anomalies.find((a) => a.interactTiles.some((t) => Math.abs(t.x - tile.x) + Math.abs(t.y - tile.y) <= 1))
+  }
+
+  function describeInteract(): string {
+    if (modeRef.current !== 'play' || dialogueRef.current || anomalyRef.current) return ''
+    const player = playerRef.current
+    const anomaly = nearbyAnomaly()
+    if (anomaly) return `Open ${anomaly.name} console  [E]`
+    const door = nearestDoor(doorRef.current, player.x, player.y, INTERACT_RANGE)
+    if (door) return `${door.open ? 'Close' : 'Open'} ${door.label}  [E]`
+    const npc = npcAt(npcRef.current, player.x, player.y, INTERACT_RANGE)
+    if (npc) return `Talk to ${npc.name}  [E]`
+    return ''
+  }
+
+  function interact(): void {
+    if (dialogueRef.current || anomalyRef.current) return
+    const player = playerRef.current
+    const anomaly = nearbyAnomaly()
+    if (anomaly) {
+      setAnomalyId(anomaly.id)
+      setAnomalyLog([snapshotAnomaly(hubRef.current, anomaly.id).utterance])
+      return
+    }
+    const door = nearestDoor(doorRef.current, player.x, player.y, INTERACT_RANGE)
+    if (door) {
+      doorRef.current = doorRef.current.map((d) => (d.id === door.id ? toggleDoor(d, 5) : d))
+      return
+    }
+    const npc = npcAt(npcRef.current, player.x, player.y, INTERACT_RANGE)
+    if (npc) {
+      setDialogue({ npcId: npc.id, name: npc.name, turns: npc.history, pending: false })
+    }
+  }
+
+  async function sendDialogue(): Promise<void> {
+    if (!dialogue || !draft.trim()) return
+    const npc = npcRef.current.find((n) => n.id === dialogue.npcId)
+    if (!npc) return
+    const playerLine = draft.trim()
+    setDraft('')
+    const turns: ChatTurn[] = [...npc.history, { role: 'player', text: playerLine }]
+    setDialogue({ ...dialogue, turns, pending: true })
+    const tile = worldToTile(npc.x, npc.y)
+    const room = roomAt(map, tile.x, tile.y)
+    const result = await completeNpcDialogue(
+      {
+        name: npc.name,
+        role: npc.role,
+        location: room?.name ?? 'the facility',
+        playerLine,
+        history: npc.history,
+      },
+      settings,
+    )
+    npc.history = [...turns, { role: 'npc', text: result.text }]
+    setLlmNote(result.source === 'llm' ? `Local LLM · ${settings.model}` : 'Fallback brain · local LLM offline')
+    setDialogue({ npcId: npc.id, name: npc.name, turns: npc.history, pending: false })
+  }
+
+  function sendAnomaly(): void {
+    if (!anomalyId || !anomalyDraft.trim()) return
+    const text = anomalyDraft.trim()
+    hubRef.current = applyAnomalyMessage(hubRef.current, anomalyId, text)
+    const reply = snapshotAnomaly(hubRef.current, anomalyId).utterance
+    setAnomalyLog((log) => [...log, `You: ${text}`, reply])
+    setAnomalyDraft('')
+  }
+
+  function onCanvasPointer(e: React.PointerEvent<HTMLCanvasElement>): void {
+    if (mode !== 'play') return
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const rect = canvas.getBoundingClientRect()
+    const sx = ((e.clientX - rect.left) / rect.width) * VIEW_W
+    const sy = ((e.clientY - rect.top) / rect.height) * VIEW_H
+    const camera = followCamera(playerRef.current.x, playerRef.current.y, map)
+    const tile = worldToTile(sx + camera.x, sy + camera.y)
+    playerRef.current = setPlayerPath(playerRef.current, map, doorRef.current, tile)
+  }
+
+  const snapshot = anomalyId ? snapshotAnomaly(hubRef.current, anomalyId) : null
+  void consoleTick
+
+  return (
+    <div className="app">
+      <div className="stage">
+        <canvas
+          ref={canvasRef}
+          className="game"
+          onPointerDown={onCanvasPointer}
+        />
+      </div>
+
+      {mode === 'play' && (
+        <div className="topbar">
+          <button type="button" onClick={() => setDebugCollision((v) => !v)}>Collision</button>
+          <button type="button" onClick={() => setSettingsOpen(true)}>Local LLM</button>
+        </div>
+      )}
+
+      {mode === 'title' && (
+        <div className="title-screen">
+          <div>
+            <h1>THE FOUNDATION</h1>
+            <p>
+              Site exploration for a newly assigned field agent. Walk the underground facility,
+              speak with staff, and run live consciousness experiments on the five contained anomalies.
+            </p>
+            <div className="row" style={{ justifyContent: 'center', marginTop: 16 }}>
+              <button type="button" onClick={() => setMode('play')}>Enter Site</button>
+              <button type="button" onClick={() => setSettingsOpen(true)}>Local LLM Settings</button>
+            </div>
+            <p className="hint">WASD / arrows to move · E or Space to interact · tap to walk on touch screens</p>
+          </div>
+        </div>
+      )}
+
+      {prompt && <div className="prompt">{prompt}</div>}
+
+      {dialogue && (
+        <div className="dialogue">
+          <h3>{dialogue.name}</h3>
+          <div className="hint">{llmNote}</div>
+          <div className="log">
+            {dialogue.turns.map((turn, i) => (
+              <div key={`${turn.role}-${i}`}>{turn.role === 'player' ? 'You' : dialogue.name}: {turn.text}</div>
+            ))}
+            {dialogue.pending && <div>…</div>}
+          </div>
+          <div className="row">
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && void sendDialogue()}
+              placeholder="Say something"
+            />
+            <button type="button" onClick={() => void sendDialogue()}>Send</button>
+            <button type="button" onClick={() => setDialogue(null)}>Close</button>
+          </div>
+        </div>
+      )}
+
+      {snapshot && (
+        <div className="console">
+          <h3>{snapshot.title}</h3>
+          <div className="hint">{snapshot.theory}</div>
+          <div className="hint">{snapshot.status}</div>
+          <Waveform values={snapshot.waveform} />
+          <div className="metrics">
+            {Object.entries(snapshot.metrics).map(([key, value]) => (
+              <div className="metric" key={key}>
+                <span>{snapshot.labels[key] ?? key}</span>
+                <div className="bar"><span style={{ width: `${Math.max(4, Math.min(100, Math.abs(value) * 100))}%` }} /></div>
+                <span>{value.toFixed(2)}</span>
+              </div>
+            ))}
+          </div>
+          {snapshot.modules && (
+            <div className="metrics">
+              {snapshot.modules.map((mod) => (
+                <div className="metric" key={mod.name}>
+                  <span>{mod.winner ? `★ ${mod.name}` : mod.name}</span>
+                  <div className="bar"><span style={{ width: `${mod.activation * 100}%` }} /></div>
+                  <span>{mod.activation.toFixed(2)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {anomalyId === 'rift' && (
+            <div className="sliders">
+              <label>
+                Coupling K {hubRef.current.rift.coupling.toFixed(2)}
+                <input
+                  type="range"
+                  min={0}
+                  max={2.5}
+                  step={0.01}
+                  value={hubRef.current.rift.coupling}
+                  onChange={(e) => {
+                    hubRef.current = {
+                      ...hubRef.current,
+                      rift: setKuramotoControls(hubRef.current.rift, Number(e.target.value), hubRef.current.rift.carrierHz),
+                    }
+                  }}
+                />
+              </label>
+              <label>
+                Carrier {hubRef.current.rift.carrierHz.toFixed(1)} Hz
+                <input
+                  type="range"
+                  min={0.5}
+                  max={48}
+                  step={0.1}
+                  value={hubRef.current.rift.carrierHz}
+                  onChange={(e) => {
+                    hubRef.current = {
+                      ...hubRef.current,
+                      rift: setKuramotoControls(hubRef.current.rift, hubRef.current.rift.coupling, Number(e.target.value)),
+                    }
+                  }}
+                />
+              </label>
+            </div>
+          )}
+          {anomalyId === 'abyss' && (
+            <div className="row">
+              <button type="button" onClick={() => { hubRef.current.stimuli.sonar = 1 }}>Sonar ping</button>
+              <button type="button" onClick={() => { hubRef.current.stimuli.light = hubRef.current.stimuli.light > 0.5 ? 0.15 : 0.9 }}>Light</button>
+            </div>
+          )}
+          {anomalyId === 'tree' && (
+            <div className="row">
+              <button type="button" onClick={() => { hubRef.current.stimuli.treeLight = 0.95; hubRef.current.stimuli.treeNovelty = 0.8 }}>Light pulse</button>
+              <button type="button" onClick={() => { hubRef.current.stimuli.treeWater = 0.9 }}>Irrigate</button>
+            </div>
+          )}
+          {anomalyId === 'statue' && (
+            <div className="row">
+              <button type="button" onClick={() => { hubRef.current.stimuli.statueObserved = true }}>Force observe</button>
+              <button type="button" onClick={() => { hubRef.current.stimuli.statueObserved = false }}>Look away</button>
+            </div>
+          )}
+          <div className="log">
+            {(anomalyLog.length ? anomalyLog : [snapshot.utterance]).map((line, i) => (
+              <div key={`${i}-${line}`}>{line}</div>
+            ))}
+          </div>
+          <div className="row">
+            <input value={anomalyDraft} onChange={(e) => setAnomalyDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && sendAnomaly()} placeholder="Transmit to chamber" />
+            <button type="button" onClick={sendAnomaly}>Send</button>
+            <button type="button" onClick={() => setAnomalyId(null)}>Close</button>
+          </div>
+        </div>
+      )}
+
+      {settingsOpen && (
+        <div className="modal">
+          <div className="card">
+            <h3>LOCAL LLM SETTINGS</h3>
+            <p className="hint">
+              Point this at Ollama, LM Studio, or any OpenAI-compatible local server.
+              If the endpoint is offline, NPCs keep talking through the built-in fallback brain.
+            </p>
+            <label>
+              <span>
+                <input
+                  type="checkbox"
+                  checked={settings.enabled}
+                  onChange={(e) => setSettings({ ...settings, enabled: e.target.checked })}
+                />{' '}
+                Enable local LLM requests
+              </span>
+            </label>
+            <label>
+              Endpoint
+              <input value={settings.endpoint} onChange={(e) => setSettings({ ...settings, endpoint: e.target.value })} />
+            </label>
+            <label>
+              Model
+              <input value={settings.model} onChange={(e) => setSettings({ ...settings, model: e.target.value })} />
+            </label>
+            <label>
+              API key (optional)
+              <input value={settings.apiKey} onChange={(e) => setSettings({ ...settings, apiKey: e.target.value })} />
+            </label>
+            <div className="row">
+              <button type="button" onClick={() => setSettingsOpen(false)}>Save</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {mode === 'play' && (
+        <div className="touch">
+          <div className="dpad">
+            <button type="button" className="up" onPointerDown={() => { touch.current.y = -1 }} onPointerUp={() => { touch.current.y = 0 }} onPointerLeave={() => { touch.current.y = 0 }}>▲</button>
+            <button type="button" className="left" onPointerDown={() => { touch.current.x = -1 }} onPointerUp={() => { touch.current.x = 0 }} onPointerLeave={() => { touch.current.x = 0 }}>◀</button>
+            <button type="button" className="right" onPointerDown={() => { touch.current.x = 1 }} onPointerUp={() => { touch.current.x = 0 }} onPointerLeave={() => { touch.current.x = 0 }}>▶</button>
+            <button type="button" className="down" onPointerDown={() => { touch.current.y = 1 }} onPointerUp={() => { touch.current.y = 0 }} onPointerLeave={() => { touch.current.y = 0 }}>▼</button>
+          </div>
+          <div className="touch-actions">
+            <button type="button" onClick={interact}>Interact / Door / Talk</button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Waveform({ values }: { values: number[] }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const canvas = ref.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    canvas.width = 340
+    canvas.height = 72
+    ctx.fillStyle = '#0b0f14'
+    ctx.fillRect(0, 0, 340, 72)
+    ctx.strokeStyle = '#3ad0c8'
+    ctx.beginPath()
+    values.forEach((v, i) => {
+      const x = (i / Math.max(1, values.length - 1)) * 340
+      const y = 36 - v * 24
+      if (i === 0) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    })
+    ctx.stroke()
+  }, [values])
+  return <canvas ref={ref} className="wave" />
+}
