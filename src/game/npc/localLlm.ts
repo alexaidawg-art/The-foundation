@@ -28,9 +28,9 @@ export interface ChatMessage {
 export async function chat(
   messages: ChatMessage[],
   settings: LlmSettings,
-  options: { fetchImpl?: typeof fetch; signal?: AbortSignal; timeoutMs?: number; maxTokens?: number; temperature?: number } = {},
+  options: { fetchImpl?: typeof fetch; signal?: AbortSignal; timeoutMs?: number; maxTokens?: number; temperature?: number; seed?: number } = {},
 ): Promise<string> {
-  const { fetchImpl = fetch, signal, timeoutMs = 8000, maxTokens = 180, temperature = 0.7 } = options
+  const { fetchImpl = fetch, signal, timeoutMs = 8000, maxTokens = 180, temperature = 0.7, seed } = options
   const controller = new AbortController()
   const abort = () => controller.abort()
   if (signal?.aborted) abort()
@@ -42,7 +42,7 @@ export async function chat(
     const response = await fetchImpl(settings.endpoint, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ model: settings.model, messages, temperature, max_tokens: maxTokens }),
+      body: JSON.stringify({ model: settings.model, messages, temperature, max_tokens: maxTokens, seed }),
       signal: controller.signal,
     })
     if (!response.ok) throw new Error(`LLM HTTP ${response.status}`)
