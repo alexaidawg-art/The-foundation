@@ -34,7 +34,9 @@ export const RULES = {
 }
 
 export const TWINS = ['full', 'memoryOnly', 'driveOnly', 'neither', 'scrambled', 'otherBody'] as const
-export type Twin = (typeof TWINS)[number]
+/** Added after the first trial, because scrambled memories still showed food getting closer. */
+export const FOLLOW_UP = ['full', 'scrambled', 'noise'] as const
+export type Twin = (typeof TWINS)[number] | 'noise'
 export const TWIN_LABELS: Record<Twin, string> = {
   full: 'Memory and drive',
   memoryOnly: 'Memory, no drive',
@@ -42,8 +44,9 @@ export const TWIN_LABELS: Record<Twin, string> = {
   neither: 'Neither',
   scrambled: 'Scrambled memory and drive',
   otherBody: 'Memory from a differently wired body, and drive',
+  noise: 'Meaningless memory and drive',
 }
-const HAS_DRIVE: Record<Twin, boolean> = { full: true, memoryOnly: false, driveOnly: true, neither: false, scrambled: true, otherBody: true }
+const HAS_DRIVE: Record<Twin, boolean> = { full: true, memoryOnly: false, driveOnly: true, neither: false, scrambled: true, otherBody: true, noise: true }
 
 type Vec = [number, number]
 /** Right, down, left, up. */
@@ -184,6 +187,15 @@ export function scramble(memories: Memory[], seed: number): Memory[] {
   return memories.map((m, i) => ({ view: m.view, change: changes[i] }))
 }
 
+/** Same numbers, but each change is spread over random senses with random signs, so no direction is left in it. */
+export function meaningless(memories: Memory[], seed: number): Memory[] {
+  const random = seededRandom(deriveSeed(seed, 8))
+  return memories.map(({ view, change }) => {
+    const order = change.map((v) => ({ v, key: random() })).sort((a, b) => a.key - b.key)
+    return { view, change: order.map(({ v }) => (random() < 0.5 ? -v : v)) }
+  })
+}
+
 /** What the most similar memories say happens next to a view like this one. */
 export function recall(memories: Memory[], view: number[]): number[] {
   const distance = (m: Memory) => m.view.reduce((sum, v, s) => sum + (v - view[s]) ** 2, 0)
@@ -219,6 +231,7 @@ export function memoriesFor(seed: number, twin: Twin): Memory[] {
   if (twin === 'driveOnly' || twin === 'neither') return []
   if (twin === 'otherBody') return recordDonor(seed, 200, 1)
   const memories = recordDonor(seed)
+  if (twin === 'noise') return meaningless(memories, seed)
   return twin === 'scrambled' ? scramble(memories, seed) : memories
 }
 

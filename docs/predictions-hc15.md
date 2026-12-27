@@ -53,3 +53,13 @@ Alex's idea predicts that only the full version learns. If P4 holds, the idea is
 
 The network has no goals beyond a number that falls when it eats, and "memory" here is a teaching signal. Success would show that
 such signals can guide self-wiring. It would not show will, desire or experience.
+
+## Follow-up, planned after seeing the first trial and before running this
+
+Scrambled memories worked far better than predicted (22 of 40, against 30 of 40 for the full version). A likely reason: every donor memory
+shows food getting closer, so wrongly paired memories still teach "closer is good". The control was weaker than intended.
+
+**Follow-up:** full, scrambled and a new "meaningless" version, whose changes are spread over random senses with random signs. Fresh seeds 2001 to 2040.
+
+- **F1:** meaningless memory learns in under 10%.
+- **F2:** scrambled again learns in more than 35%.
