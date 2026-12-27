@@ -5,6 +5,7 @@ import { createKuramotoState, kuramotoReport, kuramotoWaveform, setKuramotoContr
 
 import { createStatueState, GRID, statueReport, tickStatue, type StatueState } from './statue'
 import { createLiveTree, treeReport, type LiveTree } from './tree'
+import { createObserverState, EVENTS, observerReport, type ObserverState } from './observer'
 import { createMirrorState, mirrorUtterance, type MirrorState } from './mirror'
 
 /** Every chamber advances in steps of this length, whatever the display's frame rate. */
@@ -29,6 +30,7 @@ export interface ConsciousnessHub {
   tree: LiveTree
   vault: GwtState
   mirror: MirrorState
+  observer: ObserverState
   stimuli: {
     sonar: number
     light: number
@@ -50,6 +52,7 @@ export function createConsciousnessHub(): ConsciousnessHub {
     tree: createLiveTree(),
     vault: createGwtState(),
     mirror: createMirrorState(),
+    observer: createObserverState(),
     stimuli: {
       sonar: 0.1,
       light: 0.2,
@@ -190,6 +193,19 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
       status: m.monitor ? 'ADAPTIVE MODEL' : 'FROZEN MODEL (CONTROL)',
     }
   }
+  if (id === 'observer') {
+    const { observer } = hub
+    return {
+      id,
+      title: 'HC-09 The Observer',
+      theory: 'Inner-text feedback loop (does a language model gain from its own last sentence?)',
+      metrics: { step: observer.step / EVENTS },
+      labels: { step: 'Episode progress' },
+      waveform: [],
+      report: observerReport(observer),
+      status: observer.arm === 'own' ? 'LOOP CLOSED' : 'LOOP CHANGED OR CUT (CONTROL)',
+    }
+  }
   return {
     id,
     title: 'HC-05 Wheel-Lock Vault',
@@ -222,6 +238,7 @@ export const CASE_FILE: Record<AnomalyId, string> = {
   tree: 'A tree found growing in a sealed bunker, with no light and no soil record.',
   vault: 'A wheel-lock door with no room behind it on any blueprint.',
   mirror: 'A mirror whose reflection was once logged moving the wrong way.',
+  observer: 'A sealed booth with one window. The visitor log has entries in the same handwriting for every night shift.',
 }
 
 export { setKuramotoControls }

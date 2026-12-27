@@ -27,7 +27,7 @@ export type NpcRole =
   | 'technician'
   | 'classd'
 
-export type AnomalyId = 'statue' | 'rift' | 'abyss' | 'tree' | 'vault' | 'mirror'
+export type AnomalyId = 'statue' | 'rift' | 'abyss' | 'tree' | 'vault' | 'mirror' | 'observer'
 
 export interface Vec2 {
   x: number

@@ -16,6 +16,7 @@ import { nearestDoor, worldToTile } from './game/map/collision'
 import { cloneDoors, toggleDoor } from './game/map/doors'
 import { createFacilityMap, roomAt } from './game/map/facilityMap'
 import { completeNpcDialogue, normalizeSettings } from './game/npc/localLlm'
+import { ObserverControls } from './game/consciousness/ObserverControls'
 import { StatueControls, TreeControls } from './game/consciousness/ChamberExperiments'
 import { viewOf } from './game/consciousness/statue'
 import { followCamera, renderGame, ROLE_COLORS } from './game/render/renderer'
@@ -293,7 +294,7 @@ export default function App() {
             <h1>THE FOUNDATION</h1>
             <p>
               Site exploration for a newly assigned field agent. Walk the underground facility,
-              speak with staff, and run live machine-cognition experiments in six containment chambers.
+              speak with staff, and run live machine-cognition experiments in seven containment chambers.
             </p>
             <div className="row" style={{ justifyContent: 'center', marginTop: 16 }}>
               <button type="button" onClick={() => setMode('play')}>Enter Site</button>
@@ -336,7 +337,7 @@ export default function App() {
           <div className="hint">{snapshot.status}</div>
           {anomalyId && <div className="hint fiction">Fiction: {CASE_FILE[anomalyId]}</div>}
           {anomalyId !== 'mirror' && <div className="mirror-readout measured">Measured: {snapshot.report}</div>}
-          <Waveform values={snapshot.waveform} />
+          {snapshot.waveform.length > 0 && <Waveform values={snapshot.waveform} />}
           <div className="metrics">
             {Object.entries(snapshot.metrics).map(([key, value]) => (
               <div className="metric" key={key}>
@@ -420,6 +421,17 @@ export default function App() {
               state={hubRef.current.tree}
               update={(tree) => {
                 hubRef.current = { ...hubRef.current, tree }
+                setConsoleTick((n) => n + 1)
+              }}
+              close={() => setAnomalyId(null)}
+            />
+          ) : anomalyId === 'observer' ? (
+            <ObserverControls
+              state={hubRef.current.observer}
+              settings={settings}
+              openSettings={() => setSettingsOpen(true)}
+              update={(observer) => {
+                hubRef.current = { ...hubRef.current, observer }
                 setConsoleTick((n) => n + 1)
               }}
               close={() => setAnomalyId(null)}

@@ -1,3 +1,4 @@
+import { BOXES, keyBox } from '../consciousness/observer'
 import { TILE_SIZE, VIEW_H, VIEW_W } from '../constants'
 import { collisionMask, isWalkableTile, worldToTile } from '../map/collision'
 import { GRID } from '../consciousness/statue'
@@ -221,6 +222,19 @@ function drawProp(
       px(ctx, sx + 12 + heading * 8, y + 22, 8, 8, panel === 0 ? '#64b8df' : trial && !trial.success ? '#f1a75d' : PAL.teal)
     }
     px(ctx, x + 8, y + ph - 8, pw - 16, 3, hub.mirror.monitor ? PAL.teal : PAL.yellow)
+    return
+  }
+  if (kind === 'observer') {
+    // Four boxes show where the key really is. The wire above them is lit while text is fed back.
+    const { observer } = hub
+    const box = keyBox(observer)
+    px(ctx, x + 2, y + 2, pw - 4, ph - 4, '#2b3440')
+    px(ctx, x + 8, y + 8, pw - 16, 18, '#0b2029')
+    px(ctx, x + 12, y + 16, pw - 24, 2, observer.arm === 'silent' || !observer.inner ? '#33404d' : observer.arm === 'own' ? PAL.teal : PAL.yellow)
+    BOXES.forEach((name, i) => {
+      px(ctx, x + 8 + i * 17, y + 36, 13, 13, { red: '#c8504a', blue: '#4a86d0', green: '#4fa463', yellow: '#d8b94a' }[name])
+      if (name === box) px(ctx, x + 12 + i * 17, y + 40, 5, 5, '#ffffff')
+    })
     return
   }
   if (kind === 'server') {
