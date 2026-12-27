@@ -8,6 +8,7 @@ import {
   snapshotAnomaly,
   tickConsciousness,
 } from './game/consciousness/hub'
+import { createMirrorState, MIRROR_BASELINE, MIRROR_REVERSAL, runMirrorExperiment, stepMirror, type MirrorExperiment, type MirrorState } from './game/consciousness/mirror'
 import { nearestDoor, worldToTile } from './game/map/collision'
 import { cloneDoors, toggleDoor } from './game/map/doors'
 import { createFacilityMap, roomAt } from './game/map/facilityMap'
@@ -50,6 +51,7 @@ export default function App() {
   const [anomalyId, setAnomalyId] = useState<AnomalyId | null>(null)
   const [anomalyDraft, setAnomalyDraft] = useState('')
   const [anomalyLog, setAnomalyLog] = useState<string[]>([])
+  const [mirrorComparison, setMirrorComparison] = useState<MirrorExperiment | null>(null)
   const [consoleTick, setConsoleTick] = useState(0)
   const [llmNote, setLlmNote] = useState('Local brain fallback ready')
 
@@ -63,6 +65,7 @@ export default function App() {
   const modeRef = useRef(mode)
   const debugRef = useRef(debugCollision)
   const anomalyRef = useRef(anomalyId)
+  const statueObserveOverride = useRef<boolean | null>(null)
   const dialogueRef = useRef(dialogue)
 
   modeRef.current = mode
@@ -124,7 +127,7 @@ export default function App() {
           ...hubRef.current,
           stimuli: {
             ...hubRef.current.stimuli,
-            statueObserved: facingChamber?.id === 'statue' || anomalyRef.current === 'statue',
+            statueObserved: anomalyRef.current === 'statue' ? (statueObserveOverride.current ?? true) : facingChamber?.id === 'statue',
             treeProximity: facingChamber?.id === 'tree' ? 0.8 : 0.15,
           },
         }
@@ -183,6 +186,8 @@ export default function App() {
     const player = playerRef.current
     const anomaly = nearbyAnomaly()
     if (anomaly) {
+      statueObserveOverride.current = null
+      setAnomalyDraft('')
       setAnomalyId(anomaly.id)
       setAnomalyLog([snapshotAnomaly(hubRef.current, anomaly.id).utterance])
       return
@@ -270,7 +275,7 @@ export default function App() {
             <h1>THE FOUNDATION</h1>
             <p>
               Site exploration for a newly assigned field agent. Walk the underground facility,
-              speak with staff, and run live consciousness experiments on the five contained anomalies.
+              speak with staff, and run live consciousness experiments on the six contained anomalies.
             </p>
             <div className="row" style={{ justifyContent: 'center', marginTop: 16 }}>
               <button type="button" onClick={() => setMode('play')}>Enter Site</button>
@@ -382,10 +387,28 @@ export default function App() {
           )}
           {anomalyId === 'statue' && (
             <div className="row">
-              <button type="button" onClick={() => { hubRef.current.stimuli.statueObserved = true }}>Force observe</button>
-              <button type="button" onClick={() => { hubRef.current.stimuli.statueObserved = false }}>Look away</button>
+              <button type="button" onClick={() => { statueObserveOverride.current = true; hubRef.current.stimuli.statueObserved = true }}>Force observe</button>
+              <button type="button" onClick={() => { statueObserveOverride.current = false; hubRef.current.stimuli.statueObserved = false }}>Look away</button>
             </div>
           )}
+          {anomalyId === 'mirror' ? (
+            <MirrorControls
+              state={hubRef.current.mirror}
+              comparison={mirrorComparison}
+              report={snapshot.utterance}
+              update={(next) => {
+                hubRef.current = { ...hubRef.current, mirror: next }
+                setConsoleTick((n) => n + 1)
+              }}
+              compare={(seed) => setMirrorComparison(runMirrorExperiment(seed))}
+              reset={(seed) => {
+                hubRef.current = { ...hubRef.current, mirror: createMirrorState(seed) }
+                setMirrorComparison(null)
+                setConsoleTick((n) => n + 1)
+              }}
+              close={() => setAnomalyId(null)}
+            />
+          ) : <>
           <div className="log">
             {(anomalyLog.length ? anomalyLog : [snapshot.utterance]).map((line, i) => (
               <div key={`${i}-${line}`}>{line}</div>
@@ -396,6 +419,7 @@ export default function App() {
             <button type="button" onClick={sendAnomaly}>Send</button>
             <button type="button" onClick={() => setAnomalyId(null)}>Close</button>
           </div>
+          </>}
         </div>
       )}
 
@@ -449,6 +473,60 @@ export default function App() {
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+function MirrorControls({ state, comparison, report, update, compare, reset, close }: {
+  state: MirrorState
+  comparison: MirrorExperiment | null
+  report: string
+  update: (state: MirrorState) => void
+  compare: (seed: number) => void
+  reset: (seed: number) => void
+  close: () => void
+}) {
+  const [seedInput, setSeedInput] = useState(String(state.seed))
+  const seed = Number(seedInput)
+  const validSeed = seedInput.trim() !== '' && Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff
+  function exportComparison() {
+    if (!comparison) return
+    const blob = new Blob([JSON.stringify({ protocol: 'HC-06-v1', ...comparison }, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `HC-06-seed-${comparison.seed}.json`
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+  return (
+    <div className="mirror-controls">
+      <div className="hint">Actuator task: match the target. Reverse the actuator to test adaptation.</div>
+      <div className="mirror-readout">Seed {state.seed} · {state.successes}/{state.count} hits · {state.mapping === 1 ? 'Normal mapping' : 'Reversed mapping'}</div>
+      <div className="row">
+        <button type="button" onClick={() => update(stepMirror(state))}>Step trial</button>
+        <button type="button" onClick={() => update({ ...state, mapping: state.mapping === 1 ? -1 : 1 })}>Reverse mapping</button>
+        <button type="button" onClick={() => update({ ...state, monitor: !state.monitor })}>{state.monitor ? 'Freeze model' : 'Enable learning'}</button>
+      </div>
+      <div className="mirror-readout" role="status">{report}</div>
+      <label className="mirror-seed">Experiment seed
+        <input type="number" min={0} max={0xffffffff} step={1} value={seedInput} onChange={(e) => setSeedInput(e.target.value)} />
+      </label>
+      <div className="row">
+        <button type="button" disabled={!validSeed} onClick={() => reset(seed)}>Reset live trial</button>
+        <button type="button" disabled={!validSeed} onClick={() => compare(seed)}>Run paired reversal</button>
+      </div>
+      {comparison && (
+        <div className="mirror-result" role="status">
+          <strong>Paired result · seed {comparison.seed}</strong>
+          <div className="hint">{MIRROR_BASELINE} normal trials, then {MIRROR_REVERSAL} reversed trials per arm.</div>
+          <div>Adaptive: {comparison.adaptiveHits}/{MIRROR_REVERSAL} reversal hits</div>
+          <div>Frozen: {comparison.frozenHits}/{MIRROR_REVERSAL} reversal hits</div>
+          <button type="button" onClick={exportComparison}>Export trial data</button>
+        </div>
+      )}
+      <div className="hint">Learning performance is not a measure of subjective experience.</div>
+      <button type="button" onClick={close}>Close</button>
     </div>
   )
 }

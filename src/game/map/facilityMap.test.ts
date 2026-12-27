@@ -16,7 +16,7 @@ describe('facility map', () => {
       expect(isWalkableTile(map, doors, npc.x, npc.y), `${npc.id} spawn blocked`).toBe(true)
     }
     expect(roomAt(map, spawn.x, spawn.y)?.id).toBe('lobby')
-    expect(map.anomalies).toHaveLength(5)
+    expect(map.anomalies).toHaveLength(6)
     expect(mapToAscii(map).includes('#')).toBe(true)
   })
 
@@ -43,6 +43,7 @@ describe('facility map', () => {
       { id: 'chamber3', x: 38, y: 8 },
       { id: 'chamber4', x: 50, y: 8 },
       { id: 'chamber5', x: 61, y: 8 },
+      { id: 'chamber6', x: 81, y: 8 },
     ]
     const failures: string[] = []
     for (const t of targets) {
@@ -57,6 +58,16 @@ describe('facility map', () => {
       console.log(mapToAscii(map, true))
     }
     expect(failures).toEqual([])
+  })
+
+  it('keeps every anomaly console reachable from the lobby', () => {
+    const map = createFacilityMap()
+    const doors = cloneDoors(map.doors).map((d) => ({ ...d, open: true }))
+    for (const anomaly of map.anomalies) {
+      for (const t of anomaly.interactTiles) {
+        expect(findPath(map, doors, map.playerSpawn, t).length, anomaly.id).toBeGreaterThan(0)
+      }
+    }
   })
 
   it('converts world pixels to tiles consistently', () => {

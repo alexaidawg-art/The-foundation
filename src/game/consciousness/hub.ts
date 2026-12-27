@@ -5,17 +5,21 @@ import { createIitState, iitUtterance, iitWaveform, tickIit, type IitState } fro
 import { createKuramotoState, kuramotoUtterance, kuramotoWaveform, setKuramotoControls, tickKuramoto, type KuramotoState } from './kuramoto'
 import { createOrchOrState, orchOrUtterance, orchOrWaveform, tickOrchOr, type OrchOrState } from './orchOr'
 
+import { createMirrorState, mirrorUtterance, type MirrorState } from './mirror'
+
 export interface ConsciousnessHub {
   statue: OrchOrState
   rift: KuramotoState
   abyss: IitState
   tree: ActiveInferenceState
   vault: GwtState
+  mirror: MirrorState
   stimuli: {
     statueObserved: boolean
     sonar: number
     light: number
-    dialogue: number
+    abyssDialogue: number
+    vaultDialogue: number
     treeLight: number
     treeProximity: number
     treeSpeech: number
@@ -23,7 +27,8 @@ export interface ConsciousnessHub {
     treeWater: number
     vaultThreat: number
     vaultCuriosity: number
-    lastPlayerText: string
+    abyssLastPlayerText: string
+    vaultLastPlayerText: string
   }
 }
 
@@ -34,11 +39,13 @@ export function createConsciousnessHub(): ConsciousnessHub {
     abyss: createIitState(),
     tree: createActiveInferenceState(),
     vault: createGwtState(),
+    mirror: createMirrorState(),
     stimuli: {
       statueObserved: false,
       sonar: 0.1,
       light: 0.2,
-      dialogue: 0,
+      abyssDialogue: 0,
+      vaultDialogue: 0,
       treeLight: 0.3,
       treeProximity: 0,
       treeSpeech: 0,
@@ -46,7 +53,8 @@ export function createConsciousnessHub(): ConsciousnessHub {
       treeWater: 0.2,
       vaultThreat: 0.2,
       vaultCuriosity: 0.3,
-      lastPlayerText: '',
+      abyssLastPlayerText: '',
+      vaultLastPlayerText: '',
     },
   }
 }
@@ -57,7 +65,7 @@ export function tickConsciousness(hub: ConsciousnessHub, dt: number): Consciousn
   const abyss = tickIit(hub.abyss, dt, {
     sonar: hub.stimuli.sonar,
     light: hub.stimuli.light,
-    dialogue: hub.stimuli.dialogue,
+    dialogue: hub.stimuli.abyssDialogue,
   })
   const tree = tickActiveInference(
     hub.tree,
@@ -71,11 +79,11 @@ export function tickConsciousness(hub: ConsciousnessHub, dt: number): Consciousn
     }),
   )
   const vault = tickGwt(hub.vault, dt, {
-    memory: 0.25 + Math.min(0.6, hub.stimuli.lastPlayerText.length / 80),
+    memory: 0.25 + Math.min(0.6, hub.stimuli.vaultLastPlayerText.length / 80),
     threat: hub.stimuli.vaultThreat,
     curiosity: hub.stimuli.vaultCuriosity,
-    pattern: hub.stimuli.dialogue,
-    echo: hub.stimuli.lastPlayerText ? 0.55 : 0.15,
+    pattern: hub.stimuli.vaultDialogue,
+    echo: hub.stimuli.vaultLastPlayerText ? 0.55 : 0.15,
   })
   return {
     ...hub,
@@ -87,7 +95,8 @@ export function tickConsciousness(hub: ConsciousnessHub, dt: number): Consciousn
     stimuli: {
       ...hub.stimuli,
       sonar: Math.max(0.05, hub.stimuli.sonar * (1 - dt * 0.8)),
-      dialogue: Math.max(0, hub.stimuli.dialogue * (1 - dt * 0.5)),
+      abyssDialogue: Math.max(0, hub.stimuli.abyssDialogue * (1 - dt * 0.5)),
+      vaultDialogue: Math.max(0, hub.stimuli.vaultDialogue * (1 - dt * 0.5)),
       treeSpeech: Math.max(0, hub.stimuli.treeSpeech * (1 - dt * 0.6)),
       treeNovelty: Math.max(0.05, hub.stimuli.treeNovelty * (1 - dt * 0.4)),
     },
@@ -95,17 +104,20 @@ export function tickConsciousness(hub: ConsciousnessHub, dt: number): Consciousn
 }
 
 export function applyAnomalyMessage(hub: ConsciousnessHub, id: AnomalyId, text: string): ConsciousnessHub {
-  const next = { ...hub, stimuli: { ...hub.stimuli, lastPlayerText: text, dialogue: Math.min(1, 0.25 + text.length / 60) } }
+  const next = { ...hub, stimuli: { ...hub.stimuli } }
   if (id === 'tree') {
     next.stimuli.treeSpeech = Math.min(1, text.length / 40)
     next.stimuli.treeNovelty = Math.min(1, 0.2 + new Set(text.toLowerCase()).size / 20)
   }
   if (id === 'vault') {
+    next.stimuli.vaultLastPlayerText = text
+    next.stimuli.vaultDialogue = Math.min(1, 0.25 + text.length / 60)
     next.stimuli.vaultCuriosity = Math.min(1, 0.3 + text.length / 50)
     next.stimuli.vaultThreat = /breach|open|escape|force/i.test(text) ? 0.9 : 0.25
   }
   if (id === 'abyss') {
-    next.stimuli.dialogue = Math.min(1, text.split(/\s+/).length / 12)
+    next.stimuli.abyssLastPlayerText = text
+    next.stimuli.abyssDialogue = Math.min(1, text.split(/\s+/).length / 12)
   }
   return next
 }
@@ -152,8 +164,8 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
       labels: { phi: 'Φ integration', fragmented: 'Fragmented' },
       waveform: iitWaveform(hub.abyss),
       nodes: hub.abyss.nodes,
-      utterance: hub.stimuli.lastPlayerText
-        ? `${iitUtterance(hub.abyss)} You asked: "${hub.stimuli.lastPlayerText.slice(0, 80)}".`
+      utterance: hub.stimuli.abyssLastPlayerText
+        ? `${iitUtterance(hub.abyss)} You asked: "${hub.stimuli.abyssLastPlayerText.slice(0, 80)}".`
         : iitUtterance(hub.abyss),
       status: hub.abyss.fragmented ? 'DREAM-SHARDS' : 'UNIFIED DEEP MIND',
     }
@@ -171,6 +183,19 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
       waveform: activeInferenceWaveform(hub.tree),
       utterance: activeInferenceUtterance(hub.tree),
       status: hub.tree.surprise > 0.35 ? 'MODEL UPDATE' : 'PREDICTION STABLE',
+    }
+  }
+  if (id === 'mirror') {
+    const m = hub.mirror
+    return {
+      id,
+      title: 'HC-06 Counterfactual Mirror',
+      theory: 'Sensorimotor forward model / agency-inspired experiment',
+      metrics: { accuracy: m.count ? m.successes / m.count : 0, estimate: m.estimate },
+      labels: { accuracy: 'Hit rate', estimate: 'Mapping estimate' },
+      waveform: m.history.length >= 3 ? m.history.map((t) => t.estimateAfter) : [1, ...m.history.map((t) => t.estimateAfter), m.estimate, m.estimate],
+      utterance: mirrorUtterance(m),
+      status: m.monitor ? 'ADAPTIVE MODEL' : 'FROZEN MODEL (CONTROL)',
     }
   }
   return {

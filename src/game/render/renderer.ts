@@ -190,6 +190,21 @@ function drawProp(
     px(ctx, x + pw / 2 - 3, y + ph / 2 - 3, 6, 6, hub.vault.spotlight ? PAL.teal : PAL.yellow)
     return
   }
+  if (kind === 'mirror') {
+    // Two panels show the commanded and actual movement of the test actuator.
+    const trial = hub.mirror.history.at(-1)
+    px(ctx, x + 2, y + 2, pw - 4, ph - 4, '#35424e')
+    for (let panel = 0; panel < 2; panel++) {
+      const sx = x + 6 + panel * 36
+      const heading = trial ? (panel === 0 ? trial.action : trial.outcome) : 1
+      px(ctx, sx, y + 7, 32, ph - 18, '#0b2029')
+      px(ctx, sx + 4, y + 12, 24, 2, '#466477')
+      px(ctx, sx + 4, y + 34, 24, 2, '#466477')
+      px(ctx, sx + 12 + heading * 8, y + 22, 8, 8, panel === 0 ? '#64b8df' : trial && !trial.success ? '#f1a75d' : PAL.teal)
+    }
+    px(ctx, x + 8, y + ph - 8, pw - 16, 3, hub.mirror.monitor ? PAL.teal : PAL.yellow)
+    return
+  }
   if (kind === 'server') {
     px(ctx, x + 1, y, pw - 2, ph, '#101820')
     for (let i = 3; i < ph - 3; i += 5) {
