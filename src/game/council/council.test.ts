@@ -28,7 +28,7 @@ const propose = (noise: number) => JSON.stringify({ experiment: 'mirror', settin
 
 function motionWith(council: number, neutral: number, name = 'test-model'): Motion {
   return {
-    command, proposals: [{ command, hypothesis: '', by: ['O5-1'] }], votes: {}, drawn: false, model: name,
+    command, proposals: [{ command, hypothesis: '', by: ['O5-1'] }], votes: {}, selection: 'only proposal', model: name,
     predictions: Object.fromEntries(MEMBERS.map((m) => [m.id, council])), neutral: MEMBERS.map(() => neutral),
   }
 }
@@ -101,6 +101,32 @@ describe('deliberation', () => {
     await expect(deliberate([], 1, { settings, fetchImpl: rejected })).resolves.toMatchObject({ command: { settings: { noise: 0.2 } } })
   })
 
+  it('records no votes when there is only one proposal, because nobody was asked', async () => {
+    const prompts: string[] = []
+    const fetchImpl = model((brief, prompt) => {
+      prompts.push(prompt)
+      if (prompt.includes('"prediction"')) return '{"prediction": 0.5}'
+      return brief.includes('O5-1') ? propose(0.1) : 'no idea'
+    })
+    const motion = await deliberate([], 1, { settings, fetchImpl })
+    expect(prompts.some((p) => p.includes('"vote"'))).toBe(false)
+    expect(motion).toMatchObject({ selection: 'only proposal', votes: {} })
+    expect(execute(motion, null, []).motion).toMatchObject({ selection: 'only proposal', votes: {} })
+  })
+
+  it('tells a vote, a tie and no valid votes apart', async () => {
+    const hold = (cast: (brief: string) => string) => deliberate([], 3, { settings, fetchImpl: model((brief, prompt) => {
+      if (prompt.includes('Propose one')) return propose(brief.includes('O5-1') ? 0.4 : 0.1)
+      return prompt.includes('"prediction"') ? '{"prediction": 0.5}' : cast(brief)
+    }) })
+    expect((await hold(() => '{"vote": 1}')).selection).toBe('vote')
+    const none = await hold(() => 'pass')
+    expect(none.selection).toBe('no valid votes')
+    expect(Object.values(none.votes)).toEqual([null, null, null, null, null])
+    const tie = await hold((b) => (/O5-[12]/.test(b) ? '{"vote": 1}' : /O5-[34]/.test(b) ? '{"vote": 2}' : 'pass'))
+    expect(tie.selection).toBe('tied vote')
+  })
+
   it('never meets without a language model', async () => {
     const offline = vi.fn(async () => { throw new Error('ECONNREFUSED') }) as unknown as typeof fetch
     await expect(deliberate([], 1, { settings, fetchImpl: offline })).rejects.toThrow('ECONNREFUSED')
@@ -168,6 +194,17 @@ describe('scoring', () => {
     const broken = [{ ...records[0], outcome: 7 }, { ...records[0], seed: 1 }, { ...records[0], command: { experiment: 'x' } }, null, records[1]]
     expect(restoreRecords(JSON.stringify(broken))).toEqual([records[1]])
     expect(restoreRecords('{oops')).toEqual([])
+    const motion = records[0].motion!
+    for (const change of [{ votes: { 'O5-1': 0 } }, { votes: { 'O5-1': 4 } }, { selection: 'vote' }, { proposals: [null] }, { proposals: [] }, { predictions: { Stranger: 0.5 } }]) {
+      expect(restoreRecords(JSON.stringify([{ ...records[0], motion: { ...motion, ...change } }])), JSON.stringify(change)).toEqual([])
+    }
+  })
+
+  it('removes votes that the first version recorded without asking anyone', () => {
+    const record = rounds(1, (y) => y, () => 0.5)[0]
+    const { selection: _, ...motion } = record.motion!
+    const old = { ...record, protocol: 'O5-v1', motion: { ...motion, drawn: false, votes: Object.fromEntries(MEMBERS.map((m) => [m.id, 0])) } }
+    expect(restoreRecords(JSON.stringify([old]))).toEqual([{ ...record, protocol: 'O5-v1' }])
   })
 })
 

@@ -4,7 +4,7 @@ import type { LlmSettings } from '../types'
 import { chat, EMPTY_REPLY, type ChatMessage } from '../npc/localLlm'
 import { describeCommand, EXPERIMENT_IDS, EXPERIMENTS, runCommand, seededRandom, toNumber, validateCommand, type Command } from './experiments'
 
-export const COUNCIL_PROTOCOL = 'O5-v1'
+export const COUNCIL_PROTOCOL = 'O5-v2'
 export const QUORUM = 3
 export const NO_PROPOSAL = 'No member made a valid proposal, so nothing was run.'
 export const MIN_ROUNDS = 10
@@ -31,11 +31,16 @@ export interface Proposal {
   by: string[]
 }
 
+/** How the run was chosen. Only 'vote' and 'tied vote' mean that members' votes decided it. */
+export const SELECTIONS = ['vote', 'tied vote', 'only proposal', 'no valid votes'] as const
+export type Selection = (typeof SELECTIONS)[number]
+
 export interface Motion {
   command: Command
   proposals: Proposal[]
+  /** Only members who were asked appear here. Null means asked, but no usable answer. */
   votes: Record<string, number | null>
-  drawn: boolean
+  selection: Selection
   predictions: Record<string, number | null>
   /** Control: the same model, asked as many times as there are members, without roles. */
   neutral: (number | null)[]
@@ -132,6 +137,17 @@ function readPrediction(json: Record<string, unknown>): { value: number } | stri
   return value !== null && value >= 0 && value <= 1 ? { value } : 'prediction must be a number from 0 to 1'
 }
 
+function leading(proposals: Proposal[], votes: Motion['votes']): Proposal[] {
+  const tally = proposals.map((_, i) => Object.values(votes).filter((v) => v === i).length)
+  return proposals.filter((_, i) => tally[i] === Math.max(...tally))
+}
+
+function selectionOf(proposals: Proposal[], votes: Motion['votes']): Selection {
+  if (proposals.length === 1) return 'only proposal'
+  if (Object.values(votes).every((v) => v === null)) return 'no valid votes'
+  return leading(proposals, votes).length > 1 ? 'tied vote' : 'vote'
+}
+
 const sameCommand = (a: Command, b: Command) => describeCommand(a) === describeCommand(b)
 
 /** Members propose, vote and predict. Nothing is run here, so no prediction can have seen the outcome. */
@@ -154,11 +170,8 @@ export async function deliberate(records: CouncilRecord[], seed: number, ask: As
   if (!proposals.length) throw new Error(NO_PROPOSAL)
 
   const votes: Motion['votes'] = {}
-  for (const m of MEMBERS) {
-    if (proposals.length === 1) {
-      votes[m.id] = 0
-      continue
-    }
+  // With one proposal there is nothing to vote on, so nobody is asked and no vote is recorded.
+  for (const m of proposals.length > 1 ? MEMBERS : []) {
     progress(`${m.id} (${m.role}) is voting`)
     const vote = await askFor(ask, brief(m), votePrompt(proposals, records), (json) => {
       const n = toNumber(json.vote)
@@ -166,9 +179,8 @@ export async function deliberate(records: CouncilRecord[], seed: number, ask: As
     })
     votes[m.id] = vote ? vote.index : null
   }
-  const tally = proposals.map((_, i) => Object.values(votes).filter((v) => v === i).length)
-  const leaders = proposals.filter((_, i) => tally[i] === Math.max(...tally))
-  // Ties are settled by a seeded draw rather than by who spoke first.
+  const leaders = leading(proposals, votes)
+  // Ties, and rounds without a valid vote, are settled by a seeded draw rather than by who spoke first.
   const chosen = leaders[Math.floor(seededRandom(seed)() * leaders.length)]
 
   const prompt = predictionPrompt(chosen.command, records)
@@ -182,7 +194,7 @@ export async function deliberate(records: CouncilRecord[], seed: number, ask: As
     progress(`Control without roles, ${i + 1} of ${MEMBERS.length}`)
     neutral.push((await askFor(ask, NEUTRAL, prompt, readPrediction))?.value ?? null)
   }
-  return { command: chosen.command, proposals, votes, drawn: leaders.length > 1, predictions, neutral, model: ask.settings.model }
+  return { command: chosen.command, proposals, votes, selection: selectionOf(proposals, votes), predictions, neutral, model: ask.settings.model }
 }
 
 export function nextRun(records: CouncilRecord[]): number {
@@ -201,8 +213,8 @@ export function execute(order: Motion | Command, player: number | null, records:
   if (typeof checked === 'string') throw new Error(checked)
   let motion: CouncilRecord['motion'] = null
   if ('command' in order) {
-    const { proposals, votes, drawn, predictions, neutral, model } = order
-    motion = structuredClone({ proposals, votes, drawn, predictions, neutral, model })
+    const { proposals, votes, selection, predictions, neutral, model } = order
+    motion = structuredClone({ proposals, votes, selection, predictions, neutral, model })
   }
   const earlier = records.filter((r) => r.command.experiment === checked.experiment).map((r) => r.outcome)
   return {
@@ -229,6 +241,7 @@ export interface Scoreboard {
   rounds: number
   council: number
   neutral: number
+  /** Average error of the control's single answers. */
   solo: number
   random: number
   history: number
@@ -275,20 +288,48 @@ export function playerScore(records: CouncilRecord[]): { rounds: number; error: 
   return { rounds: errors.length, error: average(errors) }
 }
 
-/** Reads saved records and drops any that are malformed. */
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+const isAnswer = (v: unknown) => v === null || (typeof v === 'number' && v >= 0 && v <= 1)
+
+/** Checks a saved motion's shape. Returns null if anything is off. */
+function restoreMotion(raw: unknown, protocol: string, ran: Command): CouncilRecord['motion'] {
+  if (!isObject(raw) || typeof raw.model !== 'string' || !isObject(raw.votes) || !isObject(raw.predictions)) return null
+  if (!Array.isArray(raw.neutral) || raw.neutral.length > MEMBERS.length || !raw.neutral.every(isAnswer)) return null
+  const known = (id: unknown) => MEMBERS.some((m) => m.id === id)
+  if (!Object.entries(raw.predictions).every(([id, v]) => known(id) && isAnswer(v))) return null
+  if (!Array.isArray(raw.proposals) || !raw.proposals.length) return null
+  const proposals: Proposal[] = []
+  for (const p of raw.proposals as unknown[]) {
+    if (!isObject(p) || typeof p.hypothesis !== 'string' || !Array.isArray(p.by) || !p.by.length || !p.by.every(known)) return null
+    const command = validateCommand(p.command)
+    if (typeof command === 'string') return null
+    proposals.push({ command, hypothesis: p.hypothesis, by: p.by as string[] })
+  }
+  if (!proposals.some((p) => sameCommand(p.command, ran))) return null
+  const valid = (v: unknown) => v === null || (Number.isInteger(v) && (v as number) >= 0 && (v as number) < proposals.length)
+  if (!Object.entries(raw.votes).every(([id, v]) => known(id) && valid(v))) return null
+  // O5-v1 recorded votes nobody was asked for when there was one proposal. They are removed here.
+  const votes = proposals.length === 1 ? {} : (raw.votes as Motion['votes'])
+  const selection = selectionOf(proposals, votes)
+  if (protocol === COUNCIL_PROTOCOL && (raw.selection !== selection || Object.keys(raw.votes).length !== Object.keys(votes).length)) return null
+  return { proposals, votes, selection, predictions: raw.predictions as Motion['predictions'], neutral: raw.neutral as Motion['neutral'], model: raw.model }
+}
+
+/** Reads saved records, drops any that are malformed, and corrects the votes in older ones. */
 export function restoreRecords(raw: string | null): CouncilRecord[] {
   if (!raw) return []
   try {
     const list: unknown = JSON.parse(raw)
     if (!Array.isArray(list)) return []
-    const valid = (v: unknown) => v === null || (typeof v === 'number' && v >= 0 && v <= 1)
-    return (list as CouncilRecord[]).slice(-HISTORY_LIMIT).filter((r) => {
-      if (r?.protocol !== COUNCIL_PROTOCOL || !Number.isInteger(r.run) || r.seed !== seedFor(r.run)) return false
+    return (list as CouncilRecord[]).slice(-HISTORY_LIMIT).flatMap((r) => {
+      if (!isObject(r) || !['O5-v1', COUNCIL_PROTOCOL].includes(r.protocol) || !Number.isInteger(r.run) || r.seed !== seedFor(r.run)) return []
       const command = validateCommand(r.command)
-      if (typeof command === 'string' || !valid(r.player) || r.history === null || !valid(r.history)) return false
-      if (r.motion && !(Array.isArray(r.motion.neutral) && r.motion.neutral.every(valid) && Array.isArray(r.motion.proposals)
-        && r.motion.predictions && Object.values(r.motion.predictions).every(valid) && r.motion.votes)) return false
-      return r.outcome !== null && valid(r.outcome)
+      if (typeof command === 'string' || !isAnswer(r.player) || r.history === null || !isAnswer(r.history)) return []
+      if (r.outcome === null || !isAnswer(r.outcome)) return []
+      const motion = r.motion === null ? null : restoreMotion(r.motion, r.protocol, command)
+      if (r.motion !== null && !motion) return []
+      const { protocol, run, seed, player, history, outcome } = r
+      return [{ protocol, run, seed, command, motion, player, history, outcome }]
     })
   } catch {
     return []

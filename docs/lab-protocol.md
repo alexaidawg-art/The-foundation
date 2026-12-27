@@ -54,24 +54,26 @@ Expected and locally tested result: 6/6 initial hits in each arm, then 10/12 ada
 - Proposed next experiment: an episodic continuity chamber with delayed cue retrieval, memory ablation, and context-matched controls. Measure retrieval and goal consistency, not subjective identity.
 - Proposed LLM facility operation: a scientist/director reads observations and proposes validated, typed, bounded experiment commands (e.g. step trial, reset, change one permitted stimulus or run a predefined protocol). A deterministic simulation validates and executes commands, records seed, parameters, actual outcomes and provenance. The model cannot edit measurements, run arbitrary code or issue unrestricted network calls. Keep proposals, experiment execution and interpretations separate. Manual mode must remain available. The O5 council below is the first version of this.
 
-## O5 council (protocol O5-v1)
+## O5 council (protocol O5-v2)
 
 **Question:** Does a council of roles predict experiments better than the same language model without roles? This tests prediction, not consciousness.
 
 **Procedure**
 
 1. Five members (skeptic, statistician, safety officer, theorist, explorer) each propose one typed, bounded run with a hypothesis. They see the experiment menu and up to eight recorded results.
-2. They vote. A tie is settled by a seeded draw.
+2. They vote. A tie is settled by a seeded draw. If there is only one valid proposal, it is run without a vote: nobody is asked, no votes are recorded, and the record says "only proposal". A round where nobody gives a valid vote is also settled by a draw and is recorded as such, not as a tie.
 3. Each member predicts the result from 0 to 1. All get the same prompt; only the role differs. They do not see each other's predictions.
 4. **Control:** the same model answers the same prompt five more times without a role. This separates the effect of roles from the effect of averaging five answers.
 5. Predictions are sealed. Only then can the run be started, and the simulation computes the outcome from a recorded seed.
 
-**Scoring:** absolute error of the median of five, against the no-roles median, one answer alone, the average of earlier results, and a uniform random guess. A comparison appears after 10 rounds, with an approximate 95% interval of the paired difference. Models are scored separately.
+**Scoring:** absolute error of the median of five, against the no-roles median, the average error of a single no-roles answer, the average of earlier results, and a uniform random guess. A comparison appears after 10 rounds, with an approximate 95% interval of the paired difference. Models are scored separately.
 
 **Rules**
 
 - No scripted stand-in: without a model, the council does not meet. An unusable answer gets one retry with the reason, then counts as an abstention. A median needs three answers.
-- Out-of-range settings are refused, not adjusted. Repeating a recorded run is refused.
+- Out-of-range settings are refused. Settings in range are rounded to the nearest step before they are recorded.
+- Members may not repeat recorded settings. The player may, and that is a replication: each run gets a new seed. An exact replay needs the same settings and the recorded seed.
+- Sessions that end without a run (no valid proposal, stopped, discarded) are counted, shown and exported.
 - The council cannot write outcomes, run code or call anything else. Its hypotheses are labeled as model output.
 - Records stay on the device and can be exported. API keys are never included.
 
@@ -81,6 +83,10 @@ Expected and locally tested result: 6/6 initial hits in each arm, then 10/12 ada
 - Members do not debate beyond reading each other's hypotheses before voting.
 - The council picks its own experiments, so rounds are neither independent nor a random sample, and each round's prompt includes earlier results. Treat the interval as a guide.
 - Checking the verdict after every round raises the chance of a false difference. Decide the number of rounds in advance.
+- "Hz" in the oscillator experiment refers to the model's own scaled time, not to a physical signal.
+- Only the model's name is recorded, as typed in the settings. Its version, quantization and server are not verified.
+- Before treating a comparison as confirmed, fix the experiments and the number of rounds in advance.
+- Protocol O5-v1 recorded a vote for every member when there was only one proposal, although nobody was asked. Loading such a record removes those votes. In the first real trial this affected rounds 5, 7 and 9 of 9. Predictions and errors were not affected.
 - The record on a device can be edited by its owner. To check one, replay its command and seed.
 
 ## Handoff
