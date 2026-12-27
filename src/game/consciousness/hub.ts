@@ -5,6 +5,7 @@ import { createKuramotoState, kuramotoReport, kuramotoWaveform, setKuramotoContr
 
 import { createStatueState, GRID, statueReport, tickStatue, type StatueState } from './statue'
 import { createLiveTree, treeReport, type LiveTree } from './tree'
+import { blankReport, createLiveBlank, LEARNED, TEST, tickBlank, wiringByTurn, type LiveBlank } from './blank'
 import { mnemosyneReport, type MnemosyneState } from './mnemosyne'
 import { createObserverState, EVENTS, observerReport, type ObserverState } from './observer'
 import { createMirrorState, mirrorUtterance, type MirrorState } from './mirror'
@@ -33,6 +34,7 @@ export interface ConsciousnessHub {
   mirror: MirrorState
   observer: ObserverState
   mnemosyne: MnemosyneState
+  blank: LiveBlank
   stimuli: {
     sonar: number
     light: number
@@ -56,6 +58,7 @@ export function createConsciousnessHub(): ConsciousnessHub {
     mirror: createMirrorState(),
     observer: createObserverState(),
     mnemosyne: { episode: null, result: null },
+    blank: createLiveBlank(),
     stimuli: {
       sonar: 0.1,
       light: 0.2,
@@ -86,6 +89,7 @@ function settle(stimuli: ConsciousnessHub['stimuli'], dt: number): Consciousness
 }
 
 function stepChambers(hub: ConsciousnessHub, dt: number): ConsciousnessHub {
+  tickBlank(hub.blank, dt)
   const statue = tickStatue(hub.statue, dt)
   const rift = tickKuramoto(hub.rift, dt)
   const abyss = tickIit(hub.abyss, dt, {
@@ -221,6 +225,22 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
       status: hub.mnemosyne.episode ? `RETOLD ${hub.mnemosyne.episode.retold} TIMES` : 'NOTHING STORED',
     }
   }
+  if (id === 'blank') {
+    const { net, recent } = hub.blank
+    const turns = wiringByTurn(net)
+    const total = turns.reduce((a, b) => a + b, 0)
+    const meals = recent.filter(Boolean).length
+    return {
+      id,
+      title: 'HC-15 The Blank',
+      theory: 'Self-wiring spiking network (Hebbian plasticity gated by hunger and memory)',
+      metrics: { hunger: net.hunger, right: total ? turns[0] / total : 0 },
+      labels: { hunger: 'Hunger', right: 'Output wiring that fits the body' },
+      waveform: [],
+      report: blankReport(hub.blank),
+      status: recent.length === TEST && meals >= LEARNED ? 'FINDING FOOD' : net.world.meals ? 'EATING NOW AND THEN' : 'NOTHING EATEN YET',
+    }
+  }
   return {
     id,
     title: 'HC-05 Wheel-Lock Vault',
@@ -255,6 +275,7 @@ export const CASE_FILE: Record<AnomalyId, string> = {
   mirror: 'A mirror whose reflection was once logged moving the wrong way.',
   observer: 'A sealed booth with one window. The visitor log has entries in the same handwriting for every night shift.',
   mnemosyne: 'A filing room found bricked up behind the service hall. Every folder describes the same visitor differently.',
+  blank: 'A crate delivered to the lobby with no sender. The packing slip lists its contents as "nothing yet".',
 }
 
 export { setKuramotoControls }
