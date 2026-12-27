@@ -25,7 +25,7 @@ function Summary({ summary }: { summary: MnemosyneSummary }) {
       <table>
         <thead><tr><th>Said &quot;conflict&quot; after</th><th>Note altered</th><th>Note matching</th></tr></thead>
         <tbody>
-          {summary.noticing.map((n) => <tr key={n.retold}><td>{n.retold} retellings</td><td>{share(n.found)}</td><td>{share(n.falseAlarms)}</td></tr>)}
+          {summary.noticing.map((n) => <tr key={n.retold}><td>{n.retold} {n.retold === 1 ? 'retelling' : 'retellings'}</td><td>{share(n.found)}</td><td>{share(n.falseAlarms)}</td></tr>)}
         </tbody>
       </table>
       {NOTE_KINDS.map((note) => (

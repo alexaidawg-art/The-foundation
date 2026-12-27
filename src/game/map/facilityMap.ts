@@ -90,7 +90,7 @@ export function createFacilityMap(): FacilityMap {
     { id: 'checkpoint', name: 'Central Security Checkpoint', label: 'CHECKPOINT', x: 36, y: 15, w: 8, h: 13 },
     { id: 'medical', name: 'Medical Bay / Infirmary', label: 'MED BAY', x: 45, y: 16, w: 14, h: 11 },
     { id: 'cafeteria', name: 'Cafeteria / Mess Hall', label: 'MESS HALL', x: 60, y: 16, w: 18, h: 11 },
-    { id: 'midhall', name: 'Mid-Level Service Corridor', label: 'SERVICE', x: 2, y: 27, w: 76, h: 2 },
+    { id: 'midhall', name: 'Mid-Level Service Corridor', label: 'SERVICE', x: 2, y: 27, w: 88, h: 2 },
     { id: 'command', name: 'Command & Control Center', label: 'COMMAND', x: 2, y: 29, w: 15, h: 13 },
     { id: 'armory', name: 'Armory & Supply Storage', label: 'ARMORY', x: 18, y: 29, w: 12, h: 13 },
     { id: 'lobby', name: 'Main Reception Lobby', label: 'LOBBY', x: 31, y: 29, w: 21, h: 20 },
@@ -103,10 +103,7 @@ export function createFacilityMap(): FacilityMap {
 
   // Shared corridor floors: patrol and service halls stay open through their length.
   fillRect(tiles, 3, 13, 86, 1, TILE.FLOOR)
-  fillRect(tiles, 3, 27, 74, 1, TILE.FLOOR)
-  // The service hall continues east between chambers 9 and 7.
-  fillRect(tiles, 77, 26, 13, 3, TILE.WALL)
-  fillRect(tiles, 77, 27, 12, 1, TILE.FLOOR)
+  fillRect(tiles, 3, 27, 86, 1, TILE.FLOOR)
   fillRect(tiles, 37, 16, 6, 11, TILE.FLOOR)
   fillRect(tiles, 32, 30, 19, 18, TILE.FLOOR)
   fillRect(tiles, 37, 50, 9, 4, TILE.ROAD)

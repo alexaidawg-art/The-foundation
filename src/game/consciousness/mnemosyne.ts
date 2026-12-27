@@ -276,7 +276,7 @@ export function mnemosyneReport({ episode, result }: MnemosyneState): string {
   if (!episode) return 'No memory has been stored.'
   const text = episode.versions[episode.versions.length - 1]
   const left = FACT_IDS.filter((id) => readFact(text, id) === episode.facts[id]).length
-  const facts = `After ${episode.retold} retellings, ${left} of ${FACT_IDS.length} facts are left.`
+  const facts = `After ${episode.retold} ${episode.retold === 1 ? 'retelling' : 'retellings'}, ${left} of ${FACT_IDS.length} facts are left.`
   if (!result) return facts
   if (!result.notes) return `${facts} There is nothing left to test a note against.`
   const said = (kind: NoteKind) => result.notes![kind].check.verdict ?? 'unreadable'

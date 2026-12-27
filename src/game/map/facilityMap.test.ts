@@ -62,6 +62,10 @@ describe('facility map', () => {
     expect(failures).toEqual([])
   })
 
+  it('names the service hall along its whole length', () => {
+    for (const x of [10, 70, 78, 88]) expect(roomAt(createFacilityMap(), x, 27)?.id).toBe('midhall')
+  })
+
   it('keeps every anomaly console reachable from the lobby', () => {
     const map = createFacilityMap()
     const doors = cloneDoors(map.doors).map((d) => ({ ...d, open: true }))
