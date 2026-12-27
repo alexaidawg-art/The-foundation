@@ -1,0 +1,55 @@
+# HC-15 The Blank: design and predictions
+
+Written and committed before the memory-only, drive-only, scrambled and other-body twins, or any lesion, had been run.
+Idea by Alex: can memory plus motivation push a mind to wire itself to outputs it is not connected to?
+
+## Design (protocol HC-15-v1)
+
+- **Network:** 24 spiking cells and 8 output channels. The senses reach the cells. Nothing reaches the channels at birth.
+  Four channels move the body one step and four do nothing. Which is which is shuffled for every body.
+- **Rewiring:** connections appear between random places. Outputs are not marked in any way. All connections fade;
+  a connection that was active just before its target fired grows when the signal is positive and shrinks when it is negative.
+- **Drive:** hunger rises until the network eats. Eating gives a signal as large as the hunger it ends. Hunger also speeds up growth.
+- **Memory:** 200 moments from a donor, a separate network already connected to its own, differently shuffled body. Each holds a view and how
+  the view then changed. It never says which channel fired. The signal is how closely what just happened resembles the most similar memories.
+- **Cost:** every movement gives a small negative signal.
+
+| Twin | Memory | Drive |
+|---|---|---|
+| Full | donor | yes |
+| Memory only | donor | no |
+| Drive only | none | yes |
+| Neither | none | no |
+| Scrambled | the same views and changes, wrongly paired | yes |
+| Other body | from a donor whose body steps a quarter turn away from where its network aims | yes |
+
+Twins share the body, starting network and world seed. Twins without drive copy the full version's pace of growth, moment by moment.
+Lesions: the full version loses its memory, or its drive, halfway through life. Its wiring is not touched.
+
+**Run once:** seeds 1001 to 1040, 5,000 moments each, then 500 moments with frozen wiring.
+"Learned" means at least 25 meals in that frozen test. A network wired by hand gets about 80.
+
+## What tuning looked at
+
+About 30 settings were tried on seeds 1 to 8, looking only at the donor, the full version and the version with neither.
+The settings were chosen because the full version learned (7 of 8). **So its success is partly by design and is not itself a finding.** The findings are the comparisons.
+Two flaws were removed on the way: a world without walls let the network collect "progress" by stepping over the edge,
+and a running average punished quick meals.
+
+## Predictions
+
+- **P1:** the full version learns in at least 70% of seeds.
+- **P2:** neither: at most 5%.
+- **P3:** drive only learns in fewer than 20%. Food is too rarely found by accident.
+- **P4:** memory only learns in at least 50%. The memory signal alone already says which movements were right, so hunger should matter less than Alex's idea suggests.
+- **P5:** scrambled learns in fewer than 20%.
+- **P6:** the other-body version eats little (learns in under 10%), but its wiring copies the donor: most of its strength from senses to working channels goes to the channel a quarter turn away.
+- **P7:** after losing its memory halfway, a network that had learned mostly keeps eating, because eating now maintains the wiring.
+- **P8:** after losing its drive halfway, it also mostly keeps eating.
+
+Alex's idea predicts that only the full version learns. If P4 holds, the idea is wrong in this form: memory would be enough.
+
+## What this cannot show
+
+The network has no goals beyond a number that falls when it eats, and "memory" here is a teaching signal. Success would show that
+such signals can guide self-wiring. It would not show will, desire or experience.
