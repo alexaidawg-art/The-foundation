@@ -63,3 +63,49 @@ shows food getting closer, so wrongly paired memories still teach "closer is goo
 
 - **F1:** meaningless memory learns in under 10%.
 - **F2:** scrambled again learns in more than 35%.
+
+## Results
+
+Run once, as planned. Raw data: [data/hc15-lives.json](data/hc15-lives.json). A test replays recorded lives exactly.
+
+| Version (seeds 1001 to 1040) | Learned | Meals in the frozen test |
+|---|---|---|
+| Full: memory and drive | **30 of 40** | 54.2 |
+| Scrambled memory and drive | 22 of 40 | 38.6 |
+| Memory only | 6 of 40 | 11.4 |
+| Drive only | 0 of 40 | 0.0 |
+| Neither | 0 of 40 | 0.0 |
+| Memory from a differently wired body, and drive | 0 of 40 | 0.1 |
+| Full, memory removed halfway | 0 of 40 | 0.0 |
+| Full, drive removed halfway | 20 of 40 | 36.2 |
+
+| Follow-up (seeds 2001 to 2040) | Learned | Meals |
+|---|---|---|
+| Full | 25 of 40 | 46.2 |
+| Scrambled | 21 of 40 | 39.1 |
+| Meaningless memory and drive | **0 of 40** | 0.0 |
+
+| Prediction | Outcome |
+|---|---|
+| P1 full at least 70% | Held in the trial (75%). In the follow-up it was 63%. |
+| P2 neither at most 5% | Held (0%) |
+| P3 drive only under 20% | Held (0%) |
+| P4 memory only at least 50% | **Wrong** (15%). Paired against full: 27 seeds to 3, exact p < 0.0001 |
+| P5 scrambled under 20% | **Wrong** (55%). Against full: 13 seeds to 5, p = 0.10, so no clear difference |
+| P6 other body eats little but copies the donor's wiring | Half wrong. It never learned, and its weak output wiring did not copy the donor: 67% of it fitted its own body, 15% was a quarter turn off |
+| P7 keeps eating without memory | **Wrong.** Of 22 networks eating well at the halfway point, none still did at the end, against 20 of 22 left alone |
+| P8 keeps eating without drive | Weak: 12 of those 22 |
+| F1 meaningless under 10% | Held (0%) |
+| F2 scrambled over 35% | Held (53%) |
+
+**What it says about Alex's idea.** In this network, memory and drive together worked far better than either alone, as Alex predicted and Claude did not.
+Two parts did not hold. Learning did not depend on detailed memories: shuffled ones, which keep only the regularity that food gets closer, did about as well.
+And the wiring did not last by itself: it fell apart when the memory was taken away.
+
+## Limits
+
+- The settings were chosen so that the full version would learn. The gaps between versions may differ under other settings; that was not tested.
+- "Memory" is used as a teaching signal and "drive" as a reward and a growth rate. Other ways to build them could give other results.
+- Every successful memory came from a donor that seeks food. The network was, in effect, told that getting closer is good.
+- The follow-up was designed after seeing the first results.
+- 24 cells, one task, one world. No claim about will, desire or experience.

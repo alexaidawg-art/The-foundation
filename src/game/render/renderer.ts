@@ -1,3 +1,4 @@
+import { ROOM } from '../consciousness/blank'
 import { FACT_IDS, readFact } from '../consciousness/mnemosyne'
 import { BOXES, keyBox } from '../consciousness/observer'
 import { TILE_SIZE, VIEW_H, VIEW_W } from '../constants'
@@ -236,6 +237,17 @@ function drawProp(
       px(ctx, x + 8 + i * 17, y + 36, 13, 13, { red: '#c8504a', blue: '#4a86d0', green: '#4fa463', yellow: '#d8b94a' }[name])
       if (name === box) px(ctx, x + 12 + i * 17, y + 40, 5, 5, '#ffffff')
     })
+    return
+  }
+  if (kind === 'blank') {
+    // The network's own small room, seen from above: its body and the food.
+    const { at, food } = hub.blank.net.world
+    const size = Math.floor((pw - 8) / ROOM)
+    const cell = ([cx, cy]: [number, number], color: string) => px(ctx, x + 4 + cx * size + 1, y + 4 + cy * size + 1, size - 2, size - 2, color)
+    px(ctx, x + 1, y + 1, pw - 2, ph - 2, '#5a6673')
+    px(ctx, x + 4, y + 4, size * ROOM, size * ROOM, '#10161c')
+    cell(food, PAL.yellow)
+    cell(at, '#eef2f5')
     return
   }
   if (kind === 'mnemosyne') {

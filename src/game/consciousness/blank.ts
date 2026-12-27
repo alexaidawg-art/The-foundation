@@ -325,12 +325,15 @@ export function wiringByTurn(b: Blank): number[] {
   return sums
 }
 
+interface Life { result: BlankResult; pace: number[] }
+
 /** One life, then a test with frozen wiring. A lesion removes one mechanism halfway and leaves the wiring as it is. */
-export function runLife(seed: number, twin: Twin, pace?: number[], lesion: Lesion = 'none'): { result: BlankResult; pace: number[] } {
+export function* lifeInSteps(seed: number, twin: Twin, pace?: number[], lesion: Lesion = 'none'): Generator<number, Life> {
   const b = createBlank(seed, twin, pace)
   const used: number[] = []
   const meals: number[] = []
   for (let i = 0; i < LIFE; i++) {
+    if (i % 50 === 49) yield i / (LIFE + TEST)
     if (i === LIFE / 2 && lesion === 'memory') b.memories = []
     if (i === LIFE / 2 && lesion === 'drive') b.drive = false
     if (i % TEST === 0) meals.push(0)
@@ -347,11 +350,67 @@ export function runLife(seed: number, twin: Twin, pace?: number[], lesion: Lesio
   }
 }
 
+function finish<T>(work: Generator<number, T>): T {
+  let step = work.next()
+  while (!step.done) step = work.next()
+  return step.value
+}
+
+export const runLife = (seed: number, twin: Twin, pace?: number[], lesion?: Lesion) => finish(lifeInSteps(seed, twin, pace, lesion))
+
 /** Every twin gets the same body, starting network and world seed. Only what it remembers and wants differs. */
-export function runSeed(seed: number, lesions = true): BlankResult[] {
-  const full = runLife(seed, 'full')
-  const results = [full.result]
-  for (const twin of TWINS) if (twin !== 'full') results.push(runLife(seed, twin, full.pace).result)
-  if (lesions) for (const lesion of ['memory', 'drive'] as const) results.push(runLife(seed, 'full', full.pace, lesion).result)
+export function* blankExperiment(first: number, seeds: number, lesions = true): Generator<number, BlankResult[]> {
+  const others = [...TWINS.slice(1), 'noise'] as Twin[]
+  const total = seeds * (1 + others.length + (lesions ? 2 : 0))
+  const results: BlankResult[] = []
+  function* live(...args: Parameters<typeof lifeInSteps>): Generator<number, Life> {
+    const work = lifeInSteps(...args)
+    let step = work.next()
+    for (; !step.done; step = work.next()) yield (results.length + step.value) / total
+    results.push(step.value.result)
+    return step.value
+  }
+  for (let i = 0; i < seeds; i++) {
+    const seed = (first + i) >>> 0
+    const { pace } = yield* live(seed, 'full')
+    for (const twin of others) yield* live(seed, twin, pace)
+    if (lesions) for (const lesion of ['memory', 'drive'] as const) yield* live(seed, 'full', pace, lesion)
+  }
   return results
+}
+
+export interface BlankRow { twin: Twin; lesion: Lesion; lives: number; learned: number; meals: number }
+
+export function summarizeBlank(results: BlankResult[]): BlankRow[] {
+  const rows: BlankRow[] = []
+  for (const r of results) {
+    let row = rows.find((x) => x.twin === r.twin && x.lesion === r.lesion)
+    if (!row) rows.push(row = { twin: r.twin, lesion: r.lesion, lives: 0, learned: 0, meals: 0 })
+    row.lives++
+    row.learned += Number(r.frozen >= LEARNED)
+    row.meals += r.frozen
+  }
+  return rows.map((row) => ({ ...row, meals: row.meals / row.lives }))
+}
+
+/** The network living in the chamber. */
+export interface LiveBlank { net: Blank; speed: number; owed: number; recent: boolean[] }
+export const SPEEDS = [10, 100, 600]
+
+export function createLiveBlank(seed = 2026, twin: Twin = 'full', speed = SPEEDS[0]): LiveBlank {
+  return { net: createBlank(seed, twin), speed, owed: 0, recent: [] }
+}
+
+/** Advances the network in place. */
+export function tickBlank(live: LiveBlank, dt: number): void {
+  live.owed += dt * live.speed
+  for (; live.owed >= 1; live.owed--) {
+    live.recent.push(stepBlank(live.net).ate)
+    if (live.recent.length > TEST) live.recent.shift()
+  }
+}
+
+export function blankReport({ net, recent }: LiveBlank): string {
+  const links = net.net.weights.slice(CELLS).flat().filter((w) => w > 0).length
+  return `Moment ${net.moment}: ${links} ${links === 1 ? 'connection' : 'connections'} to the outputs. ${recent.filter(Boolean).length} meals in the last ${recent.length} moments.`
 }

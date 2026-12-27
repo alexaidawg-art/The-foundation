@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { ConsciousnessSnapshot } from '../types'
 import { GROUP_COLORS } from '../render/renderer'
 import { visionExperiment, type Estimate, type StatueState, type VisionResult } from './statue'
 import { createLiveTree, repeatMaze, testLive, trainLive, TRAINING, type LiveTree, type MazeRates } from './tree'
+import { useSlicedWork } from './useSlicedWork'
 
 const MAX_SEED = 0xffffffff
 export const isSeed = (text: string) => /^\d+$/.test(text) && Number(text) <= MAX_SEED
@@ -115,29 +116,7 @@ export function StatueControls({ state, grid, update, close }: {
   close: () => void
 }) {
   const [seed, setSeed] = useState('2026')
-  const [progress, setProgress] = useState<number | null>(null)
-  const [result, setResult] = useState<VisionResult | null>(null)
-  const timer = useRef(0)
-  useEffect(() => () => clearTimeout(timer.current), [])
-
-  function start(): void {
-    const work = visionExperiment(Number(seed), 20, state.delay)
-    setResult(null)
-    setProgress(0)
-    const slice = () => {
-      const until = performance.now() + 12
-      let step = work.next()
-      while (!step.done && performance.now() < until) step = work.next()
-      if (step.done) {
-        setResult(step.value)
-        setProgress(null)
-      } else {
-        setProgress(step.value)
-        timer.current = window.setTimeout(slice, 0)
-      }
-    }
-    slice()
-  }
+  const { progress, result, start } = useSlicedWork<VisionResult>()
 
   return (
     <div className="mirror-controls chamber">
@@ -156,7 +135,7 @@ export function StatueControls({ state, grid, update, close }: {
       <div className="hint">Question: does any rhythm help separate two shapes, and is one frequency special? Change the delay and run again to see whether the best frequency moves.</div>
       <SeedInput value={seed} onChange={setSeed} />
       <div className="row">
-        <button type="button" disabled={!isSeed(seed) || progress !== null} onClick={start}>
+        <button type="button" disabled={!isSeed(seed) || progress !== null} onClick={() => start(visionExperiment(Number(seed), 20, state.delay))}>
           {progress === null ? 'Run vision experiment' : `Running ${Math.round(progress * 100)}%`}
         </button>
         {result && <button type="button" onClick={() => exportJson(`HC-01-seed-${result.seed}.json`, result)}>Export</button>}

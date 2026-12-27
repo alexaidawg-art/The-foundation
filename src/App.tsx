@@ -16,6 +16,7 @@ import { nearestDoor, worldToTile } from './game/map/collision'
 import { cloneDoors, toggleDoor } from './game/map/doors'
 import { createFacilityMap, roomAt } from './game/map/facilityMap'
 import { completeNpcDialogue, normalizeSettings } from './game/npc/localLlm'
+import { BlankControls } from './game/consciousness/BlankControls'
 import { MnemosyneControls } from './game/consciousness/MnemosyneControls'
 import { ObserverControls } from './game/consciousness/ObserverControls'
 import { StatueControls, TreeControls } from './game/consciousness/ChamberExperiments'
@@ -77,7 +78,8 @@ export default function App() {
   const playerRef = useRef<PlayerActor>(createPlayer(map.playerSpawn.x, map.playerSpawn.y))
   const npcRef = useRef<NpcActor[]>(spawnNpcs(map.npcSpawns))
   const doorRef = useRef(cloneDoors(map.doors))
-  const hubRef = useRef(createConsciousnessHub())
+  const [firstHub] = useState(createConsciousnessHub)
+  const hubRef = useRef(firstHub)
   const timeRef = useRef(0)
   const modeRef = useRef(mode)
   const debugRef = useRef(debugCollision)
@@ -295,7 +297,7 @@ export default function App() {
             <h1>THE FOUNDATION</h1>
             <p>
               Site exploration for a newly assigned field agent. Walk the underground facility,
-              speak with staff, and run live machine-cognition experiments in eight containment chambers.
+              speak with staff, and run live machine-cognition experiments in nine containment chambers.
             </p>
             <div className="row" style={{ justifyContent: 'center', marginTop: 16 }}>
               <button type="button" onClick={() => setMode('play')}>Enter Site</button>
@@ -444,6 +446,15 @@ export default function App() {
               openSettings={() => setSettingsOpen(true)}
               update={(mnemosyne) => {
                 hubRef.current = { ...hubRef.current, mnemosyne }
+                setConsoleTick((n) => n + 1)
+              }}
+              close={() => setAnomalyId(null)}
+            />
+          ) : anomalyId === 'blank' ? (
+            <BlankControls
+              state={hubRef.current.blank}
+              update={(blank) => {
+                hubRef.current = { ...hubRef.current, blank }
                 setConsoleTick((n) => n + 1)
               }}
               close={() => setAnomalyId(null)}

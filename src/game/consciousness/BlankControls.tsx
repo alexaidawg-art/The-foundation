@@ -1,0 +1,71 @@
+import { useState } from 'react'
+import {
+  blankExperiment, createLiveBlank, LEARNED, LIFE, SPEEDS, summarizeBlank, TEST, TWIN_LABELS, wiringByTurn,
+  type BlankResult, type BlankRow, type LiveBlank, type Twin,
+} from './blank'
+import { RECORDED_LIVES } from './blankTrial'
+import { exportJson, isSeed, SeedInput } from './ChamberExperiments'
+import { useSlicedWork } from './useSlicedWork'
+
+const LESION_LABELS = { none: '', memory: ', memory removed halfway', drive: ', drive removed halfway' }
+const TURNS = ['the right way', 'a quarter turn off', 'backwards', 'three quarter turns off', 'nowhere (dead output)']
+
+function Lives({ title, rows }: { title: string; rows: BlankRow[] }) {
+  return (
+    <div className="mirror-result">
+      <strong>{title}</strong>
+      <table>
+        <thead><tr><th>Version</th><th>Learned</th><th>Meals</th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.twin + r.lesion}><td>{TWIN_LABELS[r.twin]}{LESION_LABELS[r.lesion]}</td><td>{r.learned} of {r.lives}</td><td>{r.meals.toFixed(1)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export function BlankControls({ state, update, close }: { state: LiveBlank; update: (next: LiveBlank) => void; close: () => void }) {
+  const [seed, setSeed] = useState('2026')
+  const [seeds, setSeeds] = useState(3)
+  const { progress, result, start } = useSlicedWork<BlankResult[]>()
+  const wiring = wiringByTurn(state.net)
+  const restart = (twin: Twin) => update(createLiveBlank(isSeed(seed) ? Number(seed) : 2026, twin, state.speed))
+  return (
+    <div className="mirror-controls chamber">
+      <div className="hint">This network can sense where food is, but nothing connects it to its body. Connections sprout at random. Question: can hunger, and memories recorded from another network, decide which ones last?</div>
+      <label>Living in the chamber
+        <select value={state.net.twin} onChange={(e) => restart(e.target.value as Twin)}>
+          {(Object.keys(TWIN_LABELS) as Twin[]).map((t) => <option key={t} value={t}>{TWIN_LABELS[t]}</option>)}
+        </select>
+      </label>
+      <label>Speed
+        <select value={state.speed} onChange={(e) => update({ ...state, speed: Number(e.target.value) })}>
+          {SPEEDS.map((v) => <option key={v} value={v}>{v} moments per second</option>)}
+        </select>
+      </label>
+      <table>
+        <thead><tr><th>Output wiring moves the body</th><th>Strength</th></tr></thead>
+        <tbody>{TURNS.map((name, i) => <tr key={name}><td>{name}</td><td>{wiring[i].toFixed(1)}</td></tr>)}</tbody>
+      </table>
+      <SeedInput value={seed} onChange={setSeed} />
+      <label>Networks per version {seeds}
+        <input type="range" min={1} max={20} step={1} value={seeds} disabled={progress !== null} onChange={(e) => setSeeds(Number(e.target.value))} />
+      </label>
+      <div className="row">
+        <button type="button" onClick={() => restart(state.net.twin)}>Start over with this seed</button>
+        <button type="button" disabled={!isSeed(seed) || progress !== null} onClick={() => start(blankExperiment(Number(seed), seeds))}>
+          {progress === null ? 'Run experiment' : `Running ${Math.round(progress * 100)}%`}
+        </button>
+        {result && <button type="button" onClick={() => exportJson(`HC-15-seed-${result[0].seed}.json`, result)}>Export</button>}
+      </div>
+      {result && <Lives title={`This run, from seed ${result[0].seed}`} rows={summarizeBlank(result)} />}
+      <Lives title="Recorded trial, seeds 1001 to 1040" rows={RECORDED_LIVES.trial} />
+      <Lives title="Recorded follow-up, seeds 2001 to 2040" rows={RECORDED_LIVES.followUp} />
+      <div className="hint">Each life has {LIFE.toLocaleString('en')} moments. &quot;Learned&quot; means at least {LEARNED} meals in {TEST} more moments with the wiring frozen; a network wired by hand gets about 80.</div>
+      <div className="hint">Hunger here is a number and memory is a training signal. Learning to move is not evidence of will or experience.</div>
+      <button type="button" onClick={close}>Close</button>
+    </div>
+  )
+}

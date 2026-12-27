@@ -81,9 +81,7 @@ Suggested by Maya, and mapped here to the chambers they would improve or add:
 - **Attention schema (HC-14):** a simplified model of its own attention. Does it steer attention better, and detect a hijack, compared with a twin without the model?
 - **Betting on its own answers (HC-16):** does a layer that reads internal state predict its own errors better than one that reads only the question?
 
-Suggested by Alex:
-
-- **The Blank (HC-15):** a plastic spiking network, not a language model, with memories and a drive but no connection to its outputs. Can it wire itself to them? Twins: memory without drive, drive without memory, neither, and scrambled memories. Measures: time to find the outputs, whether the new wiring mirrors the memories, and whether it lasts. Outputs and tools carry no names that hint at their use.
+Suggested by Alex: The Blank, now built as HC-15. See [the design, predictions and results](predictions-hc15.md).
 
 For all of them: a twin without the mechanism, a lesion during the run, and judges who do not know which is which.
 
