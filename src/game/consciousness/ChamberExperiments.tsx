@@ -72,7 +72,7 @@ function VisionChart({ result }: { result: VisionResult }) {
           </g>
         ))}
         {result.frequencies.map((f, i) => <text key={f} x={x(i)} y={h - 18} textAnchor="middle">{f}</text>)}
-        <text x={(w + 20) / 2} y={h - 4} textAnchor="middle">Rhythm frequency (Hz)</text>
+        <text x={(w + 20) / 2} y={h - 4} textAnchor="middle">Rhythm tested (Hz, spacing not to scale)</text>
         {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={8} y2={h - 32} stroke="#5a6673" />}
         {SERIES.map((s) => (
           <polyline key={s.key} fill="none" stroke={s.color} strokeWidth={2} strokeDasharray={s.dash}

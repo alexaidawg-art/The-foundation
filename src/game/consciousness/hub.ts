@@ -194,8 +194,8 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
     id,
     title: 'HC-05 Wheel-Lock Vault',
     theory: 'Workspace competition (inspired by Global Workspace Theory)',
-    metrics: { broadcast: hub.vault.broadcast },
-    labels: { broadcast: 'Broadcast level' },
+    metrics: { winner: hub.vault.broadcast, delivered: hub.vault.connected ? hub.vault.broadcast : 0 },
+    labels: { winner: 'Winner activation', delivered: 'Delivered to others' },
     waveform: gwtWaveform(hub.vault),
     modules: hub.vault.modules.map((mod) => ({
       name: mod.name,

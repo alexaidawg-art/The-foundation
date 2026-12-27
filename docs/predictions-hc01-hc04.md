@@ -51,6 +51,9 @@ Scrambled timing: 0.49 to 0.50 everywhere. Reading the light directly: 0.75. Sam
 ## Limits
 
 - These results describe these models. The best frequency depends on constants chosen here (delay, 4 ms reading window, noise, pull), so nothing here measures brains.
-- P3 depends on how the steady version was built, and a different rhythm network might do better.
+- The steady version shares the wiring and viewing time, but also differs in its dynamics, noise and lack of delay. It is an alternative baseline, not a test that changes timing alone.
+- The separation score compares pairs of cells. It is not the accuracy of the groups the live statue shows.
+- Some neighboring frequencies differ by less than the sampling error, so "best frequency" describes these runs only.
+- The statue's view of the room is a grid of brightness readings. It does not account for one person standing behind another.
 - HC-04 is a simulation of an experiment, with an invented learning rate and growth noise. It does not say whether real peas learn, or that Gagliano's or Markel's study had this flaw.
 - Neither experiment measures consciousness.

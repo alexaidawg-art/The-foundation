@@ -20,6 +20,8 @@ Predictions were committed before the first run. See [predictions and results](p
 
 ## HC-02, HC-03 and HC-05 — placeholders (protocol v2)
 
+Runs match across frame rates for equal simulated time and identical inputs. The game skips time when a frame is very slow. In HC-03, weights between the halves keep changing while they are disconnected, so a reconnected network is not the one that was cut.
+
 These three are demonstrations, not experiments. None yet has the hypothesis, matched arms, seeds and export that HC-06 has.
 
 | Chamber | What it computes | Control | Main limit |
