@@ -16,7 +16,7 @@ describe('facility map', () => {
       expect(isWalkableTile(map, doors, npc.x, npc.y), `${npc.id} spawn blocked`).toBe(true)
     }
     expect(roomAt(map, spawn.x, spawn.y)?.id).toBe('lobby')
-    expect(map.anomalies).toHaveLength(6)
+    expect(map.anomalies).toHaveLength(7)
     expect(mapToAscii(map).includes('#')).toBe(true)
   })
 
@@ -44,6 +44,7 @@ describe('facility map', () => {
       { id: 'chamber4', x: 50, y: 8 },
       { id: 'chamber5', x: 61, y: 8 },
       { id: 'chamber6', x: 81, y: 8 },
+      { id: 'chamber9', x: 84, y: 24 },
     ]
     const failures: string[] = []
     for (const t of targets) {

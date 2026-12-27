@@ -5,10 +5,10 @@ import { visionExperiment, type Estimate, type StatueState, type VisionResult } 
 import { createLiveTree, repeatMaze, testLive, trainLive, TRAINING, type LiveTree, type MazeRates } from './tree'
 
 const MAX_SEED = 0xffffffff
-const isSeed = (text: string) => /^\d+$/.test(text) && Number(text) <= MAX_SEED
+export const isSeed = (text: string) => /^\d+$/.test(text) && Number(text) <= MAX_SEED
 const percent = (v: number) => `${(v * 100).toFixed(1)}%`
 
-function exportJson(name: string, data: unknown): void {
+export function exportJson(name: string, data: unknown): void {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
   const link = document.createElement('a')
   link.href = url
@@ -17,7 +17,7 @@ function exportJson(name: string, data: unknown): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-function SeedInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function SeedInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <label className="mirror-seed">Experiment seed
       <input type="number" min={0} max={MAX_SEED} step={1} value={value} onChange={(e) => onChange(e.target.value)} />

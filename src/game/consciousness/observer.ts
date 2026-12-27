@@ -211,3 +211,79 @@ export function repeats(results: EpisodeResult[], arm: 'own' | 'silent' | 'scram
   const pairs = results.flatMap((r) => r.thoughts[arm].slice(1).map((t, i) => same(t, r.thoughts[arm][i])))
   return pairs.filter(Boolean).length / pairs.length
 }
+
+export interface ObserverSummary {
+  protocol: string
+  model: string
+  seed: number
+  perDelay: number
+  accuracy: Record<Arm, number[]>
+  /** Own thoughts minus each other version, over delays 1 to 4, with an approximate 95% margin. */
+  ownMinus: Record<Exclude<Arm, 'own'>, { mean: number; margin: number }>
+  repeats: { own: number; silent: number; scrambled: number }
+}
+
+export function summarize(results: EpisodeResult[], model: string, seed: number, perDelay: number): ObserverSummary {
+  return {
+    protocol: OBSERVER_PROTOCOL, model, seed, perDelay,
+    accuracy: Object.fromEntries(ARMS.map((arm) => [arm, DELAYS.map((d) => accuracy(results, arm, d))])) as ObserverSummary['accuracy'],
+    ownMinus: Object.fromEntries(ARMS.filter((a) => a !== 'own').map((a) => [a, compare(results, 'own', a)])) as ObserverSummary['ownMinus'],
+    repeats: { own: repeats(results, 'own'), silent: repeats(results, 'silent'), scrambled: repeats(results, 'scrambled') },
+  }
+}
+
+/** What the chamber shows: one episode, played one event at a time. */
+export interface ObserverState {
+  arm: Arm
+  episode: Episode | null
+  /** Number of events shown so far. */
+  step: number
+  inner: string
+  thoughts: string[]
+  result: ArmResult | null
+}
+
+export function createObserverState(arm: Arm = 'own'): ObserverState {
+  return { arm, episode: null, step: 0, inner: '', thoughts: [], result: null }
+}
+
+/** Where the key really is after the events shown so far. The model is never told this. */
+export function keyBox(state: ObserverState): Box | null {
+  if (!state.episode) return null
+  const last = state.episode.events.slice(0, state.step).findLast((event) => event.includes('the key'))
+  return last ? readBox(last) : null
+}
+
+/** Plays one episode for viewing. A stranger's text comes from a second episode, run first and not shown. */
+export async function playEpisode(seed: number, arm: Arm, ask: ObserverAsk, show: (state: ObserverState) => void): Promise<ObserverState> {
+  const delay = DELAYS[1 + (seed % 3)]
+  const episode = makeEpisode(seed, delay)
+  let state: ObserverState = { ...createObserverState(arm), episode }
+  const update = (change: Partial<ObserverState>) => show((state = { ...state, ...change }))
+  update({ step: 1 })
+  const donor = arm === 'stranger' ? await loop(ask, makeEpisode(deriveSeed(seed, 1), delay), (thought) => thought) : null
+  const random = seededRandom(deriveSeed(seed, 7))
+  for (let i = 0; i < EVENTS - 1; i++) {
+    const seen = episode.events.slice(0, i + 1)
+    let inner = ''
+    if (arm === 'log' || arm === 'fullLog') inner = logText(seen, arm === 'log' ? WORD_LIMIT : Infinity)
+    else {
+      const thought = await think(ask, episode.events[i], state.inner)
+      if (arm === 'own') inner = thought
+      if (arm === 'scrambled') inner = shuffle(thought.split(' '), random).join(' ')
+      if (arm === 'stranger') inner = donor!.thoughts[i]
+      update({ thoughts: [...state.thoughts, thought] })
+    }
+    update({ inner, step: i + 2 })
+  }
+  update({ result: await answer(ask, episode, state.inner) })
+  return state
+}
+
+export function observerReport(state: ObserverState): string {
+  if (!state.episode) return 'No episode has been played.'
+  const where = `Event ${state.step} of ${EVENTS}. The key is in the ${keyBox(state)} box.`
+  if (!state.result) return where
+  const named = readBox(state.result.reply)
+  return `${where} The answer was ${named ?? 'unreadable'}: ${state.result.correct ? 'right' : 'wrong'}. One episode proves nothing, because a guess is right one time in four.`
+}
