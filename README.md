@@ -1,6 +1,6 @@
 # The Foundation
 
-A top-down 16-bit pixel-art exploration RPG set in an underground containment facility. Walk the site, talk with staff, and run live machine-cognition experiments in six containment chambers.
+A top-down 16-bit pixel-art exploration RPG set in an underground containment facility. Walk the site, talk with staff, and run live machine-cognition experiments in seven containment chambers.
 
 ## Play
 
@@ -30,6 +30,8 @@ Chambers report measurements only. They never speak in the first person or claim
 4. HC-04 Living Tree — a learning maze that tests the test itself
 5. HC-05 Wheel-Lock Vault — workspace competition with a real broadcast, and a cut-broadcast control
 6. HC-06 Counterfactual Mirror — action/outcome learning, actuator reversal and matched frozen-model control
+
+HC-09 The Observer, south of the patrol corridor, tests whether a language model gains from its own last thought. It needs a local language model to run, and shows a recorded trial without one.
 
 See [laboratory protocol](docs/lab-protocol.md) for the HC-06 experiment, reproducibility, limitations and the proposed LLM operator. The console can export paired trials as JSON.
 

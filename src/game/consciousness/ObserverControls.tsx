@@ -123,7 +123,8 @@ export function ObserverControls({ state, settings, openSettings, update, close 
           <button type="button" onClick={() => exportJson(`HC-09-seed-${result.summary.seed}.json`, result)}>Export</button>
         </>
       )}
-      {RECORDED_TRIAL && <><h4>Recorded trial</h4><Summary summary={RECORDED_TRIAL} /></>}
+      <h4>Recorded trial</h4>
+      <Summary summary={RECORDED_TRIAL} />
       <div className="hint">Doing better with its own text would show that a feedback loop carries information. It would not show experience.</div>
       <button type="button" onClick={close}>Close</button>
     </div>

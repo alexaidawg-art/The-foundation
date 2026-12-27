@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
+import recorded from '../../../docs/data/hc09-seed-2027.json'
 import { normalizeSettings } from '../npc/localLlm'
 import {
   accuracy, ARMS, clip, compare, createObserverState, DELAYS, EVENTS, keyBox, logText, makeEpisode, makeEpisodes, observerReport, playEpisode,
-  questionPrompt, readBox, repeats, runObserver, summarize, thoughtPrompt, WORD_LIMIT, type Arm, type ObserverState,
+  questionPrompt, readBox, repeats, runObserver, summarize, thoughtPrompt, WORD_LIMIT, type Arm, type EpisodeResult, type ObserverState,
 } from './observer'
+import { RECORDED_TRIAL } from './observerTrial'
 
 const settings = normalizeSettings({ model: 'test-model' })
 
@@ -108,6 +110,13 @@ describe('HC-09 experiment', () => {
     const empty = await runObserver(1, 2, model(() => '').ask)
     for (const arm of ARMS) expect(accuracy(empty, arm, 0)).toBe(0)
   })
+})
+
+it('the recorded trial matches its raw episodes, which match the committed seed', () => {
+  const episodes = recorded as unknown as EpisodeResult[]
+  expect(episodes.map((r) => r.episode)).toEqual(makeEpisodes(2027, 24))
+  for (const { episode, arms } of episodes) for (const arm of ARMS) expect(arms[arm]!.correct).toBe(readBox(arms[arm]!.reply) === episode.answer)
+  expect(summarize(episodes, RECORDED_TRIAL.model, 2027, 24)).toEqual(RECORDED_TRIAL)
 })
 
 describe('HC-09 chamber', () => {

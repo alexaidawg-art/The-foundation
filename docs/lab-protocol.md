@@ -52,6 +52,16 @@ Expected and locally tested result: 6/6 initial hits in each arm, then 10/12 ada
 
 **Live console:** Walk east along the containment patrol corridor past the mainframe, and interact at HC-06. Step a trial, toggle the actuator mapping or freeze/unfreeze learning. The waveform is the estimated mapping over recent trials, not neural activity. Reset accepts an unsigned 32-bit seed. Paired runs use fresh independent states and never modify the live chamber. Trial history is bounded to 48 entries; the paired export contains all 18 trials per arm. State is session-only.
 
+## HC-09 — The Observer (protocol HC-09-v1)
+
+- **Question:** does a language model do better when its own last thought is fed back to it?
+- **Task:** follow a key between four boxes, seeing one event at a time and keeping only one line of inner text.
+- **Versions:** nothing, own thought, a stranger's thought, own thought scrambled, a short log, the whole log. The log versions show what plain copying achieves.
+- **Wording:** a "thought" is one sentence written by the model. The model is not told that it comes back, and no prompt mentions experience, memory or self-observation.
+- **No stand-in:** without a language model nothing runs. The console then shows only the recorded trial.
+
+Predictions were committed before the first run with feedback. See [predictions and results](predictions-hc09.md).
+
 ## Research proposals and collaboration
 
 - Every chamber should declare its hypothesis, signals, intervention, control, predicted outcome, limitations, and reproducibility plan.
