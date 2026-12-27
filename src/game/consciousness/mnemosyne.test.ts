@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { normalizeSettings } from '../npc/localLlm'
 import {
   answerPrompt, checkPrompt, clipWords, FACT_IDS, FACTS, fade, makeFacts, MEMORY_WORDS, mnemosyneReport, NOTE_KINDS, prepare, readAnswer, readFact,
-  readVerdict, RETELLINGS, retellPrompt, runEpisode, runMnemosyne, story, summarize, type FactId, type View,
+  readVerdict, RETELLINGS, retellPrompt, runEpisode, runMnemosyne, story, summarize, type EpisodeResult, type FactId, type View,
 } from './mnemosyne'
+import { RECORDED_TRIAL } from './mnemosyneTrial'
 
 const settings = normalizeSettings({ model: 'test-model' })
 
@@ -128,4 +130,9 @@ it('reports one memory in the third person', async () => {
   expect(shown[2]).toContain('Check of an altered note: conflict')
   for (const kind of NOTE_KINDS) expect(result.notes![kind].check.verdict).not.toBeNull()
   for (const text of shown) expect(text).not.toMatch(/\b(I|my|thinks?|aware|conscious|remembers?)\b/i)
+})
+
+it('publishes the summary that the raw data give', () => {
+  const results = JSON.parse(readFileSync('docs/data/hc07-seed-2028.json', 'utf8')) as EpisodeResult[]
+  expect(summarize(results, RECORDED_TRIAL.model, 2028, 24)).toEqual(RECORDED_TRIAL)
 })
