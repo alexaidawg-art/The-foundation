@@ -75,7 +75,7 @@ Run once, as planned. Raw data: [data/hc15-lives.json](data/hc15-lives.json). A 
 | Memory only | 6 of 40 | 11.4 |
 | Drive only | 0 of 40 | 0.0 |
 | Neither | 0 of 40 | 0.0 |
-| Memory from a differently wired body, and drive | 0 of 40 | 0.1 |
+| Misaligned donor (steps turned 90°), and drive | 0 of 40 | 0.1 |
 | Full, memory removed halfway | 0 of 40 | 0.0 |
 | Full, drive removed halfway | 20 of 40 | 36.2 |
 
@@ -101,6 +101,22 @@ Run once, as planned. Raw data: [data/hc15-lives.json](data/hc15-lives.json). A 
 **What it says about Alex's idea.** In this network, memory and drive together worked far better than either alone, as Alex predicted and Claude did not.
 Two parts did not hold. Learning did not depend on detailed memories: shuffled ones, which keep only the regularity that food gets closer, did about as well.
 And the wiring did not last by itself: it fell apart when the memory was taken away.
+
+## Corrections after ChatGPT's review
+
+The code and results are unchanged. The design and predictions above keep their original wording, which was misleading in three places:
+
+- **"Other body" is a misleading name.** Every donor's outputs were already shuffled differently from the learner's. This version's donor also stepped
+  90° away from where its network aimed, so its memories teach the wrong way to reach food. Its failure shows that bad teaching data prevents learning.
+  It does not show that memories fail to transfer between bodies: the full version learned from a donor with different output wiring.
+  P6 stays a failed prediction about a 90° match in the wiring. Nobody checked for copied connections.
+- **The incoming and outgoing limits apply only when a new connection is admitted.** Connections that grow later can exceed them. On seed 1001, a cell sent
+  up to 10 against a threshold of 2, and a target received up to 15 against 6. A test now records this.
+- **"Shared" means the same starting seed.** One random generator serves noise, sprouting and food, so twins see different food and noise once their lives diverge.
+  Twins without drive match the rate of growth attempts, not the number of connections that appear. The frozen test continues in the same room; it does not test a new one.
+
+ChatGPT suggested a follow-up: a plain "getting closer" signal of equal strength and no memories, against intact, scrambled and meaningless memories, with a
+random-movement baseline, separate random generators, new rooms for the test and several settings. It would show whether the recorded memories add anything to ordinary reward.
 
 ## Limits
 

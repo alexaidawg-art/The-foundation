@@ -29,8 +29,8 @@ export const RULES = {
   reward: 4, // strength of a fall in hunger, compared with a perfect memory match
   hungerRate: 0.01,
   effort: 0.1, // every movement costs this much, so useless ones are not free
-  incoming: 6, // most total weight a target can receive
-  outgoing: 2, // most total weight a cell can send
+  incoming: 6, // a new connection is refused if its target would then receive more than this
+  outgoing: 2, // or if its cell would then send more than this. Neither limits how strong connections grow later
 }
 
 export const TWINS = ['full', 'memoryOnly', 'driveOnly', 'neither', 'scrambled', 'otherBody'] as const
@@ -43,7 +43,7 @@ export const TWIN_LABELS: Record<Twin, string> = {
   driveOnly: 'Drive, no memory',
   neither: 'Neither',
   scrambled: 'Scrambled memory and drive',
-  otherBody: 'Memory from a differently wired body, and drive',
+  otherBody: 'Misaligned donor (steps turned 90°), and drive',
   noise: 'Meaningless memory and drive',
 }
 const HAS_DRIVE: Record<Twin, boolean> = { full: true, memoryOnly: false, driveOnly: true, neither: false, scrambled: true, otherBody: true, noise: true }
@@ -153,7 +153,8 @@ function move(world: World, direction: number | null, random: () => number): { w
 
 /**
  * Records a donor: a network of the same kind that is already connected to its outputs.
- * With `turn` 1, the donor's body steps a quarter turn away from where its network aims.
+ * Its body is always shuffled differently from the learner's.
+ * With `turn` 1, its steps are also turned 90° from where its network aims, so its memories show the wrong way to reach food.
  * A memory holds only what was seen before and how the view then changed. It does not say which channel fired.
  */
 export function recordDonor(seed: number, count = 200, turn = 0): Memory[] {
@@ -243,7 +244,7 @@ export function createBlank(seed: number, twin: Twin, pace: number[] = []): Blan
   }
 }
 
-/** Every neuron has a budget. A new connection needs room in it at both ends, so proven connections crowd out new ones. */
+/** Admission test for new connections only. Strengthened connections can exceed both thresholds, and then they crowd out new ones. */
 function room({ weights }: Net, target: number, cell: number): boolean {
   const incoming = weights[target].reduce((sum, w) => sum + w, 0)
   const outgoing = weights.reduce((sum, row) => sum + row[cell], 0)
@@ -358,7 +359,10 @@ function finish<T>(work: Generator<number, T>): T {
 
 export const runLife = (seed: number, twin: Twin, pace?: number[], lesion?: Lesion) => finish(lifeInSteps(seed, twin, pace, lesion))
 
-/** Every twin gets the same body, starting network and world seed. Only what it remembers and wants differs. */
+/**
+ * Every twin gets the same body, starting network and random seed. One generator serves noise, sprouting and food,
+ * so twins see different food and noise once their lives diverge.
+ */
 export function* blankExperiment(first: number, seeds: number, lesions = true): Generator<number, BlankResult[]> {
   const others = [...TWINS.slice(1), 'noise'] as Twin[]
   const total = seeds * (1 + others.length + (lesions ? 2 : 0))

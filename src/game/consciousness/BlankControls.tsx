@@ -63,7 +63,7 @@ export function BlankControls({ state, update, close }: { state: LiveBlank; upda
       {result && <Lives title={`This run, from seed ${result[0].seed}`} rows={summarizeBlank(result)} />}
       <Lives title="Recorded trial, seeds 1001 to 1040" rows={RECORDED_LIVES.trial} />
       <Lives title="Recorded follow-up, seeds 2001 to 2040" rows={RECORDED_LIVES.followUp} />
-      <div className="hint">Each life has {LIFE.toLocaleString('en')} moments. &quot;Learned&quot; means at least {LEARNED} meals in {TEST} more moments with the wiring frozen; a network wired by hand gets about 80.</div>
+      <div className="hint">Each life has {LIFE.toLocaleString('en')} moments. &quot;Learned&quot; means at least {LEARNED} meals in {TEST} more moments in the same room with the wiring frozen; a network wired by hand gets about 80.</div>
       <div className="hint">Hunger here is a number and memory is a training signal. Learning to move is not evidence of will or experience.</div>
       <button type="button" onClick={close}>Close</button>
     </div>

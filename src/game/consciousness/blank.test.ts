@@ -105,6 +105,19 @@ describe('HC-15 experiment', () => {
     expect(new Set(step.value.map((r) => r.seed))).toEqual(new Set([7]))
   }, 30000)
 
+  it('limits only the admission of new connections, not the strength they reach', () => {
+    const b = createBlank(1001, 'full')
+    let sent = 0
+    let received = 0
+    for (let i = 0; i < 5000; i++) {
+      stepBlank(b)
+      for (const row of b.net.weights) received = Math.max(received, sum(row))
+      for (let c = 0; c < CELLS; c++) sent = Math.max(sent, b.net.weights.reduce((a, row) => a + row[c], 0))
+    }
+    expect(sent).toBeGreaterThan(RULES.outgoing * 2)
+    expect(received).toBeGreaterThan(RULES.incoming * 2)
+  }, 20000)
+
   it('gives twins without a drive the growth pace of the full version', () => {
     const b = createBlank(1, 'neither', new Array<number>(200).fill(0))
     for (let i = 0; i < 200; i++) stepBlank(b)
