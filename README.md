@@ -1,6 +1,6 @@
 # The Foundation
 
-A top-down 16-bit pixel-art exploration RPG set in an underground containment facility. Walk the site, talk with staff, and run live machine-cognition experiments in seven containment chambers.
+A top-down 16-bit pixel-art exploration RPG set in an underground containment facility. Walk the site, talk with staff, and run live machine-cognition experiments in eight containment chambers.
 
 ## Play
 
@@ -32,6 +32,8 @@ Chambers report measurements only. They never speak in the first person or claim
 6. HC-06 Counterfactual Mirror — action/outcome learning, actuator reversal and matched frozen-model control
 
 HC-09 The Observer, south of the patrol corridor, tests whether a language model gains from its own last thought. It needs a local language model to run, and shows a recorded trial without one.
+
+HC-07 The Mnemosyne, at the east end of the service corridor, lets a memory fade by retelling and tests whether the model notices when a note disagrees with it. It also needs a local language model.
 
 See [laboratory protocol](docs/lab-protocol.md) for the HC-06 experiment, reproducibility, limitations and the proposed LLM operator. The console can export paired trials as JSON.
 

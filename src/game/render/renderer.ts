@@ -1,3 +1,4 @@
+import { FACT_IDS, readFact } from '../consciousness/mnemosyne'
 import { BOXES, keyBox } from '../consciousness/observer'
 import { TILE_SIZE, VIEW_H, VIEW_W } from '../constants'
 import { collisionMask, isWalkableTile, worldToTile } from '../map/collision'
@@ -235,6 +236,20 @@ function drawProp(
       px(ctx, x + 8 + i * 17, y + 36, 13, 13, { red: '#c8504a', blue: '#4a86d0', green: '#4fa463', yellow: '#d8b94a' }[name])
       if (name === box) px(ctx, x + 12 + i * 17, y + 40, 5, 5, '#ffffff')
     })
+    return
+  }
+  if (kind === 'mnemosyne') {
+    // Four drawers, one per fact: lit while the fading text still states it. The card beside them is the note.
+    const { episode, result } = hub.mnemosyne
+    const text = episode?.versions.at(-1) ?? ''
+    px(ctx, x + 2, y + 2, pw - 4, ph - 4, '#3a3128')
+    FACT_IDS.forEach((fact, i) => {
+      const value = readFact(text, fact)
+      px(ctx, x + 8, y + 7 + i * 13, 34, 10, value === null ? '#241e18' : value === episode?.facts[fact] ? PAL.teal : PAL.yellow)
+      px(ctx, x + 22, y + 11 + i * 13, 6, 2, '#0b0f14')
+    })
+    px(ctx, x + 50, y + 16, 22, 28, episode ? '#e9e2cf' : '#4a4137')
+    if (result?.notes) px(ctx, x + 54, y + 34, 14, 4, result.notes.altered.check.verdict === 'conflict' ? PAL.teal : PAL.yellow)
     return
   }
   if (kind === 'server') {
