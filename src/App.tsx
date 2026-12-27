@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 import { CouncilPanel } from './game/council/CouncilPanel'
-import { COUNCIL_TILES, DEFAULT_LLM, INTERACT_RANGE, VIEW_H, VIEW_W } from './game/constants'
+import { COUNCIL_TILES, DEFAULT_LLM, INTERACT_RANGE, TILE_SIZE, VIEW_H, VIEW_W } from './game/constants'
 import {
   applyAnomalyMessage,
   CASE_FILE,
@@ -16,7 +16,9 @@ import { nearestDoor, worldToTile } from './game/map/collision'
 import { cloneDoors, toggleDoor } from './game/map/doors'
 import { createFacilityMap, roomAt } from './game/map/facilityMap'
 import { completeNpcDialogue, normalizeSettings } from './game/npc/localLlm'
-import { followCamera, renderGame } from './game/render/renderer'
+import { StatueControls, TreeControls } from './game/consciousness/ChamberExperiments'
+import { viewOf } from './game/consciousness/statue'
+import { followCamera, renderGame, ROLE_COLORS } from './game/render/renderer'
 import { npcAt, spawnNpcs, updateNpcs, type NpcActor } from './game/sim/npcSim'
 import { createPlayer, setPlayerPath, updatePlayer, type PlayerActor } from './game/sim/player'
 import type { AnomalyId, ChatTurn, LlmSettings } from './game/types'
@@ -29,6 +31,15 @@ interface DialogueState {
   turns: ChatTurn[]
   pending: boolean
 }
+
+/** The 10 x 10 tiles in front of the statue: its chamber floor and the corridor outside the glass. */
+const STATUE_VIEW = { x: 15, y: 5 }
+
+/** How bright each person looks to the statue, from the color of their clothes. */
+const BRIGHTNESS = Object.fromEntries(Object.entries(ROLE_COLORS).map(([role, { body }]) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(body.slice(i, i + 2), 16) / 255)
+  return [role, 0.3 + 0.6 * (0.3 * r + 0.59 * g + 0.11 * b)]
+}))
 
 const SETTINGS_KEY = 'foundation-llm-settings'
 
@@ -69,7 +80,6 @@ export default function App() {
   const modeRef = useRef(mode)
   const debugRef = useRef(debugCollision)
   const anomalyRef = useRef(anomalyId)
-  const statueObserveOverride = useRef<boolean | null>(null)
   const dialogueRef = useRef(dialogue)
   const councilRef = useRef(councilOpen)
 
@@ -128,17 +138,9 @@ export default function App() {
         const npcUpdate = updateNpcs(npcRef.current, map, doorRef.current, dt)
         npcRef.current = npcUpdate.npcs
         doorRef.current = npcUpdate.doors
-        const tile = worldToTile(playerRef.current.x, playerRef.current.y)
-        const facingChamber = map.anomalies.find((a) => a.interactTiles.some((t) => t.x === tile.x && t.y === tile.y))
-        hubRef.current = {
-          ...hubRef.current,
-          stimuli: {
-            ...hubRef.current.stimuli,
-            statueObserved: anomalyRef.current === 'statue' ? (statueObserveOverride.current ?? true) : facingChamber?.id === 'statue',
-            treeProximity: facingChamber?.id === 'tree' ? 0.8 : 0.15,
-          },
-        }
       }
+      const people = [...npcRef.current.map((n) => ({ x: n.x, y: n.y, brightness: BRIGHTNESS[n.role] })), { x: playerRef.current.x, y: playerRef.current.y, brightness: BRIGHTNESS.player }]
+      hubRef.current = { ...hubRef.current, statue: { ...hubRef.current.statue, room: viewOf(people, STATUE_VIEW.x, STATUE_VIEW.y, TILE_SIZE) } }
       hubRef.current = tickConsciousness(hubRef.current, dt)
       const camera = followCamera(playerRef.current.x, playerRef.current.y, map)
       renderGame(ctx, {
@@ -203,7 +205,6 @@ export default function App() {
     const player = playerRef.current
     const anomaly = nearbyAnomaly()
     if (anomaly) {
-      statueObserveOverride.current = null
       setAnomalyDraft('')
       setAnomalyId(anomaly.id)
       setAnomalyLog([])
@@ -334,7 +335,7 @@ export default function App() {
           <div className="hint">{snapshot.theory}</div>
           <div className="hint">{snapshot.status}</div>
           {anomalyId && <div className="hint fiction">Fiction: {CASE_FILE[anomalyId]}</div>}
-          {anomalyId !== 'mirror' && <div className="mirror-readout">Measured: {snapshot.report}</div>}
+          {anomalyId !== 'mirror' && <div className="mirror-readout measured">Measured: {snapshot.report}</div>}
           <Waveform values={snapshot.waveform} />
           <div className="metrics">
             {Object.entries(snapshot.metrics).map(([key, value]) => (
@@ -404,19 +405,26 @@ export default function App() {
               <button type="button" onClick={() => { hubRef.current = { ...hubRef.current, vault: { ...hubRef.current.vault, connected: !hubRef.current.vault.connected } } }}>Cut / restore broadcast</button>
             </div>
           )}
-          {anomalyId === 'tree' && (
-            <div className="row">
-              <button type="button" onClick={() => { hubRef.current.stimuli.treeLight = 0.95; hubRef.current.stimuli.treeNovelty = 0.8 }}>Light pulse</button>
-              <button type="button" onClick={() => { hubRef.current.stimuli.treeWater = 0.9 }}>Irrigate</button>
-            </div>
-          )}
-          {anomalyId === 'statue' && (
-            <div className="row">
-              <button type="button" onClick={() => { statueObserveOverride.current = true; hubRef.current.stimuli.statueObserved = true }}>Force observe</button>
-              <button type="button" onClick={() => { statueObserveOverride.current = false; hubRef.current.stimuli.statueObserved = false }}>Look away</button>
-            </div>
-          )}
-          {anomalyId === 'mirror' ? (
+          {anomalyId === 'statue' && snapshot.grid ? (
+            <StatueControls
+              state={hubRef.current.statue}
+              grid={snapshot.grid}
+              update={(change) => {
+                hubRef.current = { ...hubRef.current, statue: { ...hubRef.current.statue, ...change, wait: 0 } }
+                setConsoleTick((n) => n + 1)
+              }}
+              close={() => setAnomalyId(null)}
+            />
+          ) : anomalyId === 'tree' ? (
+            <TreeControls
+              state={hubRef.current.tree}
+              update={(tree) => {
+                hubRef.current = { ...hubRef.current, tree }
+                setConsoleTick((n) => n + 1)
+              }}
+              close={() => setAnomalyId(null)}
+            />
+          ) : anomalyId === 'mirror' ? (
             <MirrorControls
               state={hubRef.current.mirror}
               comparison={mirrorComparison}

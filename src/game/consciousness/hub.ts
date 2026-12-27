@@ -1,10 +1,10 @@
 import type { AnomalyId, ConsciousnessSnapshot } from '../types'
-import { activeInferenceReport, activeInferenceWaveform, createActiveInferenceState, observeStimulus, tickActiveInference, type ActiveInferenceState } from './activeInference'
 import { createGwtState, gwtReport, gwtWaveform, tickGwt, type GwtState } from './gwt'
 import { createIitState, iitReport, iitWaveform, tickIit, type IitState } from './iit'
 import { createKuramotoState, kuramotoReport, kuramotoWaveform, setKuramotoControls, tickKuramoto, type KuramotoState } from './kuramoto'
-import { createOrchOrState, orchOrReport, orchOrWaveform, tickOrchOr, type OrchOrState } from './orchOr'
 
+import { createStatueState, GRID, statueReport, tickStatue, type StatueState } from './statue'
+import { createLiveTree, treeReport, type LiveTree } from './tree'
 import { createMirrorState, mirrorUtterance, type MirrorState } from './mirror'
 
 /** Every chamber advances in steps of this length, whatever the display's frame rate. */
@@ -13,33 +13,27 @@ export const SIM_STEP = 1 / 60
 /** Inputs drift back to these values, so no message or button changes a chamber for good. */
 const REST = {
   sonar: 0.05, abyssDialogue: 0, vaultDialogue: 0, vaultMemory: 0.25, vaultEcho: 0.15,
-  vaultThreat: 0.2, vaultCuriosity: 0.3, treeSpeech: 0, treeNovelty: 0.05, treeLight: 0.3, treeWater: 0.2,
+  vaultThreat: 0.2, vaultCuriosity: 0.3,
 }
 const DECAY: typeof REST = {
   sonar: 0.8, abyssDialogue: 0.5, vaultDialogue: 0.5, vaultMemory: 0.05, vaultEcho: 0.3,
-  vaultThreat: 0.4, vaultCuriosity: 0.4, treeSpeech: 0.6, treeNovelty: 0.4, treeLight: 0.4, treeWater: 0.2,
+  vaultThreat: 0.4, vaultCuriosity: 0.4,
 }
 
 export interface ConsciousnessHub {
   /** Time received but not yet simulated, always less than one step. */
   pending: number
-  statue: OrchOrState
+  statue: StatueState
   rift: KuramotoState
   abyss: IitState
-  tree: ActiveInferenceState
+  tree: LiveTree
   vault: GwtState
   mirror: MirrorState
   stimuli: {
-    statueObserved: boolean
     sonar: number
     light: number
     abyssDialogue: number
     vaultDialogue: number
-    treeLight: number
-    treeProximity: number
-    treeSpeech: number
-    treeNovelty: number
-    treeWater: number
     vaultThreat: number
     vaultCuriosity: number
     vaultMemory: number
@@ -50,23 +44,17 @@ export interface ConsciousnessHub {
 export function createConsciousnessHub(): ConsciousnessHub {
   return {
     pending: 0,
-    statue: createOrchOrState(),
+    statue: createStatueState(),
     rift: createKuramotoState(),
     abyss: createIitState(),
-    tree: createActiveInferenceState(),
+    tree: createLiveTree(),
     vault: createGwtState(),
     mirror: createMirrorState(),
     stimuli: {
-      statueObserved: false,
       sonar: 0.1,
       light: 0.2,
       abyssDialogue: 0,
       vaultDialogue: 0,
-      treeLight: 0.3,
-      treeProximity: 0,
-      treeSpeech: 0,
-      treeNovelty: 0.1,
-      treeWater: 0.2,
       vaultThreat: 0.2,
       vaultCuriosity: 0.3,
       vaultMemory: 0.25,
@@ -92,24 +80,13 @@ function settle(stimuli: ConsciousnessHub['stimuli'], dt: number): Consciousness
 }
 
 function stepChambers(hub: ConsciousnessHub, dt: number): ConsciousnessHub {
-  const statue = tickOrchOr(hub.statue, dt, hub.stimuli.statueObserved)
+  const statue = tickStatue(hub.statue, dt)
   const rift = tickKuramoto(hub.rift, dt)
   const abyss = tickIit(hub.abyss, dt, {
     sonar: hub.stimuli.sonar,
     light: hub.stimuli.light,
     dialogue: hub.stimuli.abyssDialogue,
   })
-  const tree = tickActiveInference(
-    hub.tree,
-    dt,
-    observeStimulus({
-      light: hub.stimuli.treeLight,
-      proximity: hub.stimuli.treeProximity,
-      speech: hub.stimuli.treeSpeech,
-      novelty: hub.stimuli.treeNovelty,
-      watering: hub.stimuli.treeWater,
-    }),
-  )
   const vault = tickGwt(hub.vault, dt, {
     memory: hub.stimuli.vaultMemory,
     threat: hub.stimuli.vaultThreat,
@@ -122,7 +99,6 @@ function stepChambers(hub: ConsciousnessHub, dt: number): ConsciousnessHub {
     statue,
     rift,
     abyss,
-    tree,
     vault,
     stimuli: settle(hub.stimuli, dt),
   }
@@ -130,10 +106,6 @@ function stepChambers(hub: ConsciousnessHub, dt: number): ConsciousnessHub {
 
 export function applyAnomalyMessage(hub: ConsciousnessHub, id: AnomalyId, text: string): ConsciousnessHub {
   const next = { ...hub, stimuli: { ...hub.stimuli } }
-  if (id === 'tree') {
-    next.stimuli.treeSpeech = Math.min(1, text.length / 40)
-    next.stimuli.treeNovelty = Math.min(1, 0.2 + new Set(text.toLowerCase()).size / 20)
-  }
   if (id === 'vault') {
     next.stimuli.vaultMemory = 0.25 + Math.min(0.6, text.length / 80)
     next.stimuli.vaultEcho = 0.55
@@ -149,19 +121,18 @@ export function applyAnomalyMessage(hub: ConsciousnessHub, id: AnomalyId, text: 
 
 export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): ConsciousnessSnapshot {
   if (id === 'statue') {
+    const { statue } = hub
+    const columns = Array.from({ length: GRID }, (_, x) => statue.seen.reduce((sum, v, i) => (i % GRID === x ? sum + v : sum), 0) / GRID)
     return {
       id,
       title: 'HC-01 Pale Statue',
-      theory: 'Observer-effect toy with Orch-OR vocabulary (no quantum process)',
-      metrics: {
-        coherence: hub.statue.coherence,
-        collapsed: hub.statue.collapsed ? 1 : 0,
-        observedIndex: hub.statue.observedIndex === null ? 0 : hub.statue.observedIndex + 1,
-      },
-      labels: { coherence: 'Coherence var.', collapsed: 'State selected', observedIndex: 'Selected state' },
-      waveform: orchOrWaveform(hub.statue),
-      report: orchOrReport(hub.statue),
-      status: hub.stimuli.statueObserved ? 'OBSERVED' : 'UNOBSERVED',
+      theory: 'Vision by rhythm (inspired by the 40 Hz binding hypothesis of Crick and Koch, 1990)',
+      metrics: { cells: statue.seen.filter((v) => v > 0).length / (GRID * GRID) },
+      labels: { cells: 'Share of cells lit' },
+      waveform: columns,
+      grid: { size: GRID, light: statue.seen, groups: statue.groups },
+      report: statueReport(statue),
+      status: `${statue.covered ? 'EYES COVERED (CONTROL)' : statue.card ? 'LOOKING AT A TEST PICTURE' : 'LOOKING AT THE ROOM'}, ${statue.frequency} Hz`,
     }
   }
   if (id === 'rift') {
@@ -194,18 +165,16 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
     }
   }
   if (id === 'tree') {
+    const { tree } = hub
     return {
       id,
       title: 'HC-04 Living Tree',
-      theory: 'Prediction-error learning (inspired by predictive processing)',
-      metrics: {
-        surprise: hub.tree.surprise,
-        freeEnergy: hub.tree.freeEnergy,
-      },
-      labels: { surprise: 'Prediction error', freeEnergy: 'Error + penalty' },
-      waveform: activeInferenceWaveform(hub.tree),
-      report: activeInferenceReport(hub.tree),
-      status: hub.tree.surprise > 0.35 ? 'MODEL UPDATE' : 'PREDICTION STABLE',
+      theory: 'Associative learning maze (modeled loosely on Gagliano et al., 2016)',
+      metrics: { link: tree.tree.link, lean: tree.lean },
+      labels: { link: 'Fan-light link', lean: 'Growth in test' },
+      waveform: [...Array<number>(Math.max(0, 3 - tree.links.length)).fill(0), ...tree.links],
+      report: treeReport(tree),
+      status: tree.canLearn ? 'CAN LEARN' : 'CANNOT LEARN (CONTROL)',
     }
   }
   if (id === 'mirror') {
@@ -225,8 +194,8 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
     id,
     title: 'HC-05 Wheel-Lock Vault',
     theory: 'Workspace competition (inspired by Global Workspace Theory)',
-    metrics: { broadcast: hub.vault.broadcast },
-    labels: { broadcast: 'Broadcast level' },
+    metrics: { winner: hub.vault.broadcast, delivered: hub.vault.connected ? hub.vault.broadcast : 0 },
+    labels: { winner: 'Winner activation', delivered: 'Delivered to others' },
     waveform: gwtWaveform(hub.vault),
     modules: hub.vault.modules.map((mod) => ({
       name: mod.name,
@@ -241,14 +210,13 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
 /** What a typed message physically does to a chamber. None of the chambers understand language. */
 export function messageEffect(id: AnomalyId, text: string): string {
   if (id === 'abyss') return `Input raised by the message's length (${text.split(/\s+/).length} words). Its meaning is not processed.`
-  if (id === 'tree') return 'Speech and novelty inputs raised by the message\'s length and variety of letters. Its meaning is not processed.'
   if (id === 'vault') return 'Module inputs raised by the message\'s length and a short list of alarm words. Its meaning is not processed.'
   return 'No effect. This chamber has no input for messages.'
 }
 
 /** Setting only: shown under a "Fiction" label and never derived from a measurement. */
 export const CASE_FILE: Record<AnomalyId, string> = {
-  statue: 'A pale figure recovered from a flooded quarry. Night staff disagree about which alcove it stood in.',
+  statue: 'A pale figure recovered from a flooded quarry. Night staff say its head is never where they left it.',
   rift: 'A tear in the air that hums. Technicians say the server racks run hotter when it is loud.',
   abyss: 'A tank deeper than the floor it stands on. Nobody has signed for the sonar rig.',
   tree: 'A tree found growing in a sealed bunker, with no light and no soil record.',

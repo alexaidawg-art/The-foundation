@@ -1,6 +1,7 @@
 // The only experiments the council or the player can order. Every setting is typed and bounded,
 // and every outcome is one number from 0 to 1, computed here and nowhere else.
 import { createGwtState, tickGwt } from '../consciousness/gwt'
+import { seededRandom } from '../consciousness/random'
 import { createKuramotoState, setKuramotoControls, tickKuramoto } from '../consciousness/kuramoto'
 
 export type ExperimentId = 'mirror' | 'rift' | 'vault'
@@ -24,18 +25,6 @@ interface Experiment {
   outcome: string
   settings: Setting[]
   run: (settings: Record<string, number>, seed: number) => number
-}
-
-/** Small seeded generator (mulberry32), so a recorded run can be replayed exactly. */
-export function seededRandom(seed: number): () => number {
-  let a = seed >>> 0
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0
-    let t = a
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
 }
 
 const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length

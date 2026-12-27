@@ -192,13 +192,23 @@ canvas.game {
 
 /* Settings can be opened from inside the council panel. */
 .modal { z-index: 7; }
+.measured { margin-bottom: 6px; }
+.chamber label { display: grid; gap: 2px; font-size: 12px; }
+.chamber .mirror-seed { display: flex; }
+.chamber select { background: #0b0f14; color: #e8edf2; border: 1px solid #3d4652; padding: 8px; border-radius: 6px; }
+.seen { width: 140px; height: 140px; background: #0b0f14; border: 1px solid #2a333e; margin: 8px auto 0; }
+.vision-chart { width: 100%; touch-action: pan-y; }
+.vision-chart text { fill: #9aa6b2; font-size: 11px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: #d5dde6; }
+.legend i { display: inline-block; width: 16px; margin-right: 5px; vertical-align: middle; }
+.chamber summary { font-size: 12px; cursor: pointer; }
 .council { width: min(460px, calc(100% - 20px)); }
 .council h4 { margin: 12px 0 4px; font-size: 13px; }
 .council label { display: grid; gap: 2px; font-size: 12px; margin: 6px 0; }
 .council select { background: #0b0f14; color: #e8edf2; border: 1px solid #3d4652; padding: 8px; border-radius: 6px; }
-.council table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.council td, .council th { text-align: left; padding: 3px 4px; border-bottom: 1px solid #2a333e; vertical-align: top; }
-.council td:last-child, .council th:last-child { text-align: right; }
+.council table, .chamber table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.council td, .council th, .chamber td, .chamber th { text-align: left; padding: 3px 4px; border-bottom: 1px solid #2a333e; vertical-align: top; }
+.council td:last-child, .council th:last-child, .chamber td:last-child, .chamber th:last-child { text-align: right; }
 .council button:disabled { opacity: 0.45; }
 
 .mirror-controls { display: grid; gap: 8px; }
