@@ -114,7 +114,9 @@ export function MnemosyneControls({ state, settings, openSettings, update, close
           <button type="button" onClick={() => exportJson(`HC-07-seed-${result.summary.seed}.json`, result)}>Export</button>
         </>
       )}
-      {RECORDED_TRIAL && <><h4>Recorded trial</h4><Summary summary={RECORDED_TRIAL} /></>}
+      <h4>Recorded trial</h4>
+      <Summary summary={RECORDED_TRIAL} />
+      <div className="hint">In this trial the model called every pair a conflict, even when the note matched, so its check found nothing.</div>
       <div className="hint">Finding a conflict between two texts is not evidence of experience.</div>
       <button type="button" onClick={close}>Close</button>
     </div>
