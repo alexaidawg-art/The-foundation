@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { LlmSettings } from '../types'
 import { exportJson, isSeed, SeedInput } from './ChamberExperiments'
 import {
@@ -6,6 +6,7 @@ import {
   type Arm, type EpisodeResult, type ObserverState, type ObserverSummary,
 } from './observer'
 import { RECORDED_TRIAL } from './observerTrial'
+import { useModelJob } from './useModelJob'
 
 const REQUESTS = 21 // model requests per episode: 15 thoughts and 6 answers
 
@@ -48,35 +49,15 @@ export function ObserverControls({ state, settings, openSettings, update, close 
 }) {
   const [seed, setSeed] = useState('2026')
   const [perDelay, setPerDelay] = useState(4)
-  const [progress, setProgress] = useState('')
-  const [error, setError] = useState('')
   const [result, setResult] = useState<{ summary: ObserverSummary; episodes: EpisodeResult[] } | null>(null)
-  const session = useRef<AbortController | null>(null)
-  useEffect(() => () => session.current?.abort(), [])
+  const { progress, error, start, showShare, stop } = useModelJob(settings)
 
-  async function work(label: string, job: (signal: AbortSignal) => Promise<void>): Promise<void> {
-    const controller = new AbortController()
-    session.current = controller
-    setError('')
-    setProgress(label)
-    try {
-      await job(controller.signal)
-    } catch {
-      if (!controller.signal.aborted) setError(`${settings.model} did not answer at ${settings.endpoint}. Nothing was recorded.`)
-    } finally {
-      if (session.current === controller) {
-        session.current = null
-        setProgress('')
-      }
-    }
-  }
-
-  const play = () => work('Playing one episode', async (signal) => {
+  const play = () => start('Playing one episode', async (signal) => {
     await playEpisode(Number(seed), state.arm, { settings, signal }, (next) => { if (!signal.aborted) update(next) })
     setSeed(String((Number(seed) + 1) >>> 0))
   })
-  const experiment = () => work('Starting', async (signal) => {
-    const episodes = await runObserver(Number(seed), perDelay, { settings, signal }, (done, total) => setProgress(`${Math.round((done / total) * 100)}% done`))
+  const experiment = () => start('Starting', async (signal) => {
+    const episodes = await runObserver(Number(seed), perDelay, { settings, signal }, showShare)
     if (!signal.aborted) setResult({ summary: summarize(episodes, settings.model, Number(seed), perDelay), episodes })
   })
   const ready = settings.enabled && isSeed(seed) && !progress
@@ -93,7 +74,7 @@ export function ObserverControls({ state, settings, openSettings, update, close 
       <div className="row">
         <button type="button" disabled={!ready} onClick={() => void play()}>Play one episode</button>
         <button type="button" disabled={!ready} onClick={() => void experiment()}>Run experiment</button>
-        {progress && <button type="button" onClick={() => session.current?.abort()}>Stop</button>}
+        {progress && <button type="button" onClick={stop}>Stop</button>}
         {!progress && <button type="button" onClick={openSettings}>Local LLM settings</button>}
       </div>
       <label>Episodes per delay {perDelay} ({perDelay * DELAYS.length * REQUESTS} model requests)

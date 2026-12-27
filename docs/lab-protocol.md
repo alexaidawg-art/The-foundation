@@ -71,6 +71,22 @@ Predictions were committed before the first run with feedback. See [predictions 
 - Proposed next experiment: an episodic continuity chamber with delayed cue retrieval, memory ablation, and context-matched controls. Measure retrieval and goal consistency, not subjective identity.
 - Proposed LLM facility operation: a scientist/director reads observations and proposes validated, typed, bounded experiment commands (e.g. step trial, reset, change one permitted stimulus or run a predefined protocol). A deterministic simulation validates and executes commands, records seed, parameters, actual outcomes and provenance. The model cannot edit measurements, run arbitrary code or issue unrestricted network calls. Keep proposals, experiment execution and interpretations separate. Manual mode must remain available. The O5 council below is the first version of this.
 
+### Ideas waiting to be built
+
+Suggested by Maya, and mapped here to the chambers they would improve or add:
+
+- **Workspace ignition (HC-05):** raise an input slowly. Does one module take over everything at once, or does influence grow gradually? Compare with the broadcast cut.
+- **Perturbation test (HC-03):** poke one unit and measure how far and how complex the ripple is, in a looped network and in a feedforward one matched for output.
+- **Broken body link (HC-06):** quietly break the link between action and result. Does the controller change its model of itself, or put the error down to noise?
+- **Attention schema (HC-14):** a simplified model of its own attention. Does it steer attention better, and detect a hijack, compared with a twin without the model?
+- **Betting on its own answers (HC-16):** does a layer that reads internal state predict its own errors better than one that reads only the question?
+
+Suggested by Alex:
+
+- **The Blank (HC-15):** a plastic spiking network, not a language model, with memories and a drive but no connection to its outputs. Can it wire itself to them? Twins: memory without drive, drive without memory, neither, and scrambled memories. Measures: time to find the outputs, whether the new wiring mirrors the memories, and whether it lasts. Outputs and tools carry no names that hint at their use.
+
+For all of them: a twin without the mechanism, a lesion during the run, and judges who do not know which is which.
+
 ## O5 council (protocol O5-v2)
 
 **Question:** Does a council of roles predict experiments better than the same language model without roles? This tests prediction, not consciousness.

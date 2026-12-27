@@ -16,6 +16,7 @@ import { nearestDoor, worldToTile } from './game/map/collision'
 import { cloneDoors, toggleDoor } from './game/map/doors'
 import { createFacilityMap, roomAt } from './game/map/facilityMap'
 import { completeNpcDialogue, normalizeSettings } from './game/npc/localLlm'
+import { MnemosyneControls } from './game/consciousness/MnemosyneControls'
 import { ObserverControls } from './game/consciousness/ObserverControls'
 import { StatueControls, TreeControls } from './game/consciousness/ChamberExperiments'
 import { viewOf } from './game/consciousness/statue'
@@ -294,7 +295,7 @@ export default function App() {
             <h1>THE FOUNDATION</h1>
             <p>
               Site exploration for a newly assigned field agent. Walk the underground facility,
-              speak with staff, and run live machine-cognition experiments in seven containment chambers.
+              speak with staff, and run live machine-cognition experiments in eight containment chambers.
             </p>
             <div className="row" style={{ justifyContent: 'center', marginTop: 16 }}>
               <button type="button" onClick={() => setMode('play')}>Enter Site</button>
@@ -432,6 +433,17 @@ export default function App() {
               openSettings={() => setSettingsOpen(true)}
               update={(observer) => {
                 hubRef.current = { ...hubRef.current, observer }
+                setConsoleTick((n) => n + 1)
+              }}
+              close={() => setAnomalyId(null)}
+            />
+          ) : anomalyId === 'mnemosyne' ? (
+            <MnemosyneControls
+              state={hubRef.current.mnemosyne}
+              settings={settings}
+              openSettings={() => setSettingsOpen(true)}
+              update={(mnemosyne) => {
+                hubRef.current = { ...hubRef.current, mnemosyne }
                 setConsoleTick((n) => n + 1)
               }}
               close={() => setAnomalyId(null)}

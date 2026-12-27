@@ -5,6 +5,7 @@ import { createKuramotoState, kuramotoReport, kuramotoWaveform, setKuramotoContr
 
 import { createStatueState, GRID, statueReport, tickStatue, type StatueState } from './statue'
 import { createLiveTree, treeReport, type LiveTree } from './tree'
+import { mnemosyneReport, type MnemosyneState } from './mnemosyne'
 import { createObserverState, EVENTS, observerReport, type ObserverState } from './observer'
 import { createMirrorState, mirrorUtterance, type MirrorState } from './mirror'
 
@@ -31,6 +32,7 @@ export interface ConsciousnessHub {
   vault: GwtState
   mirror: MirrorState
   observer: ObserverState
+  mnemosyne: MnemosyneState
   stimuli: {
     sonar: number
     light: number
@@ -53,6 +55,7 @@ export function createConsciousnessHub(): ConsciousnessHub {
     vault: createGwtState(),
     mirror: createMirrorState(),
     observer: createObserverState(),
+    mnemosyne: { episode: null, result: null },
     stimuli: {
       sonar: 0.1,
       light: 0.2,
@@ -206,6 +209,18 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
       status: observer.arm === 'own' ? 'LOOP CLOSED' : 'LOOP CHANGED OR CUT (CONTROL)',
     }
   }
+  if (id === 'mnemosyne') {
+    return {
+      id,
+      title: 'HC-07 The Mnemosyne',
+      theory: 'Reconstructive memory and conflict detection (inspired by Bartlett, 1932)',
+      metrics: {},
+      labels: {},
+      waveform: [],
+      report: mnemosyneReport(hub.mnemosyne),
+      status: hub.mnemosyne.episode ? `RETOLD ${hub.mnemosyne.episode.retold} TIMES` : 'NOTHING STORED',
+    }
+  }
   return {
     id,
     title: 'HC-05 Wheel-Lock Vault',
@@ -239,6 +254,7 @@ export const CASE_FILE: Record<AnomalyId, string> = {
   vault: 'A wheel-lock door with no room behind it on any blueprint.',
   mirror: 'A mirror whose reflection was once logged moving the wrong way.',
   observer: 'A sealed booth with one window. The visitor log has entries in the same handwriting for every night shift.',
+  mnemosyne: 'A filing room found bricked up behind the service hall. Every folder describes the same visitor differently.',
 }
 
 export { setKuramotoControls }
