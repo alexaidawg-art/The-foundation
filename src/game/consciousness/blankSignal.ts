@@ -60,7 +60,7 @@ function memoriesOf(seed: number, arm: Arm): Memory[] {
 }
 
 /** Separate random streams, so what one version does cannot change another's noise, growth or food. */
-function streams(seed: number) {
+export function streams(seed: number) {
   return {
     noise: seededRandom(deriveSeed(seed, 21)),
     /** Where the nth food appears. Placement may need several draws, so each has a stream of its own. */
@@ -111,6 +111,24 @@ export interface SignalResult {
 
 interface SignalLife { result: SignalResult; pace: number[] }
 
+/** Strengthens or fades every connection by the teaching signal, then lets new ones sprout at random places. */
+export function rewire(net: Net, signal: number, rules: Rules, grow: number, random: () => number): void {
+  for (let j = 0; j < TARGETS; j++) {
+    for (let i = 0; i < CELLS; i++) {
+      const w = net.weights[j][i]
+      if (!w) continue
+      const grown = w * (1 - (w >= RULES.settled ? RULES.settledFade : rules.fade)) + rules.learn * signal * net.used[j][i]
+      net.weights[j][i] = grown < RULES.drop ? 0 : Math.min(RULES.max, grown)
+      if (!net.weights[j][i]) net.used[j][i] = 0
+    }
+  }
+  for (; grow > 0 && random() < grow; grow--) {
+    const j = Math.floor(random() * TARGETS)
+    const i = Math.floor(random() * CELLS)
+    if (i !== j && !net.weights[j][i] && room(net, j, i)) net.weights[j][i] = RULES.start
+  }
+}
+
 /** One life and its test. Without a drive, growth follows `pace`, the pace of the memory version with the same seed. */
 export function* signalLife(seed: number, arm: Arm, setting = 'base', pace: number[] = []): Generator<number, SignalLife> {
   const rules: Rules = { ...RULES, ...SETTINGS[setting] }
@@ -151,23 +169,9 @@ export function* signalLife(seed: number, arm: Arm, setting = 'base', pace: numb
       }
       signal += lesson - RULES.effort
     }
-    for (let j = 0; j < TARGETS; j++) {
-      for (let i = 0; i < CELLS; i++) {
-        const w = net.weights[j][i]
-        if (!w) continue
-        const grown = w * (1 - (w >= RULES.settled ? RULES.settledFade : rules.fade)) + rules.learn * signal * net.used[j][i]
-        net.weights[j][i] = grown < RULES.drop ? 0 : Math.min(RULES.max, grown)
-        if (!net.weights[j][i]) net.used[j][i] = 0
-      }
-    }
-    const random = growth(moment)
-    let grow = drive ? rules.sprout * 2 * hunger : (pace[moment] ?? rules.sprout)
+    const grow = drive ? rules.sprout * 2 * hunger : (pace[moment] ?? rules.sprout)
     used.push(grow)
-    for (; grow > 0 && random() < grow; grow--) {
-      const j = Math.floor(random() * TARGETS)
-      const i = Math.floor(random() * CELLS)
-      if (i !== j && !net.weights[j][i] && room(net, j, i)) net.weights[j][i] = RULES.start
-    }
+    rewire(net, signal, rules, grow, growth(moment))
   }
   return { result: { seed, arm, setting, meals: testNet(seed, net), life, strength: steps ? strength / steps : 0 }, pace: used }
 }

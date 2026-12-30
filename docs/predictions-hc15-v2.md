@@ -99,7 +99,8 @@ Run once, as planned, after the predictions were pushed (`09fa376`). Raw data: [
 - **The recorded memories were a teaching signal.** Being told "that was closer" works at least as well. In the first trial the network did not
   benefit from remembering in any richer sense, and calling the signal "memory" gives it too much credit.
 - **The drive matters.** This part of Alex's idea held again, now with new seeds, new rooms and a different teaching signal.
-- **Whether pairing matters is open.** At the main settings scrambled memories did as well as intact ones. Under five of the six other settings
+- **Whether pairing matters is open.** At the main settings there was no detected difference between scrambled and intact memories, which does not show that they are equal.
+  Scrambled memories also gave a weaker signal (0.39 against 0.61 on average, noted by Grok), so this comparison partly measures signal strength. Under five of the six other settings
   they learned less often. That pattern was not predicted and the groups are small, so it needs its own test.
 
 ## Limits

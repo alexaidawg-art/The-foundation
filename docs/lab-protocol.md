@@ -88,7 +88,7 @@ Suggested by Maya, and mapped here to the chambers they would improve or add:
 - **Broken body link (HC-06):** quietly break the link between action and result. Does the controller change its model of itself, or put the error down to noise?
 - **Betting on its own answers (HC-16):** does a layer that reads internal state predict its own errors better than one that reads only the question?
 
-Suggested by Alex: The Blank, now built as HC-15. See [the design, predictions and results](predictions-hc15.md). In [a second trial](predictions-hc15-v2.md) a plain "closer" signal beat the recorded memories, while the drive mattered with either. Next: a task where the food is hidden, so that memory is needed, and memories the network records itself.
+Suggested by Alex: The Blank, now built as HC-15. See [the design, predictions and results](predictions-hc15.md). In [a second trial](predictions-hc15-v2.md) a plain "closer" signal beat the recorded memories, while the drive mattered with either. In [a third trial](predictions-hc15-v3.md) the food was hidden after a glimpse and the body recorded its own memories: 91 of 200 networks learned with them, and almost none without. Next: a network that has to grow its own recall, because here the way to use the records was built in.
 
 For all of them: a twin without the mechanism, a lesion during the run, and judges who do not know which is which.
 
