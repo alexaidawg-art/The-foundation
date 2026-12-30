@@ -3,14 +3,17 @@ import {
   blankExperiment, createLiveBlank, LEARNED, LIFE, SPEEDS, summarizeBlank, TEST, TWIN_LABELS, wiringByTurn,
   type BlankResult, type BlankRow, type LiveBlank, type Twin,
 } from './blank'
-import { RECORDED_LIVES } from './blankTrial'
+import { ARM_LABELS } from './blankSignal'
+import { RECORDED_LIVES, RECORDED_SIGNAL } from './blankTrial'
 import { exportJson, isSeed, SeedInput } from './ChamberExperiments'
 import { useSlicedWork } from './useSlicedWork'
 
 const LESION_LABELS = { none: '', memory: ', memory removed halfway', drive: ', drive removed halfway' }
 const TURNS = ['the right way', 'a quarter turn off', 'backwards', 'three quarter turns off', 'nowhere (dead output)']
 
-function Lives({ title, rows }: { title: string; rows: BlankRow[] }) {
+const named = (rows: BlankRow[]) => rows.map((r) => ({ ...r, name: TWIN_LABELS[r.twin] + LESION_LABELS[r.lesion] }))
+
+function Lives({ title, rows }: { title: string; rows: { name: string; learned: number; lives: number; meals: number }[] }) {
   return (
     <div className="mirror-result">
       <strong>{title}</strong>
@@ -18,7 +21,7 @@ function Lives({ title, rows }: { title: string; rows: BlankRow[] }) {
         <thead><tr><th>Version</th><th>Learned</th><th>Meals</th></tr></thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.twin + r.lesion}><td>{TWIN_LABELS[r.twin]}{LESION_LABELS[r.lesion]}</td><td>{r.learned} of {r.lives}</td><td>{r.meals.toFixed(1)}</td></tr>
+            <tr key={r.name}><td>{r.name}</td><td>{r.learned} of {r.lives}</td><td>{r.meals.toFixed(1)}</td></tr>
           ))}
         </tbody>
       </table>
@@ -60,10 +63,12 @@ export function BlankControls({ state, update, close }: { state: LiveBlank; upda
         </button>
         {result && <button type="button" onClick={() => exportJson(`HC-15-seed-${result[0].seed}.json`, result)}>Export</button>}
       </div>
-      {result && <Lives title={`This run, from seed ${result[0].seed}`} rows={summarizeBlank(result)} />}
-      <Lives title="Recorded trial, seeds 1001 to 1040" rows={RECORDED_LIVES.trial} />
-      <Lives title="Recorded follow-up, seeds 2001 to 2040" rows={RECORDED_LIVES.followUp} />
-      <div className="hint">Each life has {LIFE.toLocaleString('en')} moments. &quot;Learned&quot; means at least {LEARNED} meals in {TEST} more moments in the same room with the wiring frozen; a network wired by hand gets about 80.</div>
+      {result && <Lives title={`This run, from seed ${result[0].seed}`} rows={named(summarizeBlank(result))} />}
+      <Lives title="Recorded trial, seeds 1001 to 1040" rows={named(RECORDED_LIVES.trial)} />
+      <Lives title="Recorded follow-up, seeds 2001 to 2040" rows={named(RECORDED_LIVES.followUp)} />
+      <Lives title="Second trial, seeds 3001 to 3200: memories or just a signal?" rows={RECORDED_SIGNAL.filter((r) => r.setting === 'base').map((r) => ({ ...r, name: ARM_LABELS[r.arm] }))} />
+      <div className="hint">In the second trial a plain &quot;that was closer&quot; signal, with no memories, did better than recorded memories. Hunger mattered a lot either way. It was tested in five new rooms, where moving at random eats about 2 meals.</div>
+      <div className="hint">Each life has {LIFE.toLocaleString('en')} moments. &quot;Learned&quot; means at least {LEARNED} meals in {TEST} more moments with the wiring frozen; a network wired by hand gets about 80. The first two trials tested in the same room.</div>
       <div className="hint">Hunger here is a number and memory is a training signal. Learning to move is not evidence of will or experience.</div>
       <button type="button" onClick={close}>Close</button>
     </div>

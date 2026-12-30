@@ -81,7 +81,7 @@ Suggested by Maya, and mapped here to the chambers they would improve or add:
 - **Attention schema (HC-14):** a simplified model of its own attention. Does it steer attention better, and detect a hijack, compared with a twin without the model?
 - **Betting on its own answers (HC-16):** does a layer that reads internal state predict its own errors better than one that reads only the question?
 
-Suggested by Alex: The Blank, now built as HC-15. See [the design, predictions and results](predictions-hc15.md).
+Suggested by Alex: The Blank, now built as HC-15. See [the design, predictions and results](predictions-hc15.md). In [a second trial](predictions-hc15-v2.md) a plain "closer" signal beat the recorded memories, while the drive mattered with either. Next: a task where the food is hidden, so that memory is needed, and memories the network records itself.
 
 For all of them: a twin without the mechanism, a lesion during the run, and judges who do not know which is which.
 

@@ -118,6 +118,8 @@ The code and results are unchanged. The design and predictions above keep their 
 ChatGPT suggested a follow-up: a plain "getting closer" signal of equal strength and no memories, against intact, scrambled and meaningless memories, with a
 random-movement baseline, separate random generators, new rooms for the test and several settings. It would show whether the recorded memories add anything to ordinary reward.
 
+**Done:** see [the second trial](predictions-hc15-v2.md). The plain signal did better than the recorded memories.
+
 ## Limits
 
 - The settings were chosen so that the full version would learn. The gaps between versions may differ under other settings; that was not tested.

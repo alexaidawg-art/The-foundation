@@ -68,7 +68,7 @@ export function placeFood(at: Vec, random: () => number): Vec {
   }
 }
 
-function newWorld(random: () => number): World {
+export function newWorld(random: () => number): World {
   const at: Vec = [(ROOM - 1) / 2, (ROOM - 1) / 2]
   return { at, food: placeFood(at, random), meals: 0 }
 }
@@ -143,7 +143,7 @@ export function act(spikes: number[], body: (number | null)[]): number | null {
   return channel < 0 ? null : body[channel - CELLS]
 }
 
-function move(world: World, direction: number | null, random: () => number): { world: World; ate: boolean } {
+export function move(world: World, direction: number | null, random: () => number): { world: World; ate: boolean } {
   if (direction === null) return { world, ate: false }
   const inside = (v: number) => Math.min(ROOM - 1, Math.max(0, v))
   const at: Vec = [inside(world.at[0] + STEPS[direction][0]), inside(world.at[1] + STEPS[direction][1])]
@@ -245,7 +245,7 @@ export function createBlank(seed: number, twin: Twin, pace: number[] = []): Blan
 }
 
 /** Admission test for new connections only. Strengthened connections can exceed both thresholds, and then they crowd out new ones. */
-function room({ weights }: Net, target: number, cell: number): boolean {
+export function room({ weights }: Net, target: number, cell: number): boolean {
   const incoming = weights[target].reduce((sum, w) => sum + w, 0)
   const outgoing = weights.reduce((sum, row) => sum + row[cell], 0)
   return incoming + RULES.start <= RULES.incoming && outgoing + RULES.start <= RULES.outgoing
@@ -351,7 +351,7 @@ export function* lifeInSteps(seed: number, twin: Twin, pace?: number[], lesion: 
   }
 }
 
-function finish<T>(work: Generator<number, T>): T {
+export function finish<T>(work: Generator<number, T>): T {
   let step = work.next()
   while (!step.done) step = work.next()
   return step.value
