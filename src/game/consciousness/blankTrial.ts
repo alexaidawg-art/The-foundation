@@ -1,3 +1,4 @@
+import type { RecallArm, RecallLesion } from './blankRecall'
 import type { HiddenArm, Recall } from './blankHidden'
 import type { BlankRow } from './blank'
 import type { SignalRow } from './blankSignal'
@@ -63,3 +64,16 @@ export const RECORDED_HIDDEN: { arm: HiddenArm; lives: number; learned: number; 
 
 /** Mean meals of the finished "own" networks, tested with each kind of recall. */
 export const RECORDED_SWAPS: Record<Recall, number> = { own: 30.39, open: 34.10, scrambled: 15.34, held: 14.43, none: 6.83, sham: 5.16 }
+
+/** Summary of docs/data/hc15-recall.json (seeds 6001 to 6100). `held` counts networks that held at least one direction. A test recomputes it. */
+export const RECORDED_RECALL: { arm: RecallArm; lives: number; held: number; score: number }[] = [
+  { arm: 'lit', lives: 100, held: 97, score: 0.662 },
+  { arm: 'full', lives: 100, held: 28, score: 0.068 },
+  { arm: 'noLoops', lives: 100, held: 0, score: 0.000 },
+  { arm: 'noGlow', lives: 100, held: 0, score: 0.000 },
+  { arm: 'randomSignal', lives: 100, held: 0, score: -0.001 },
+  { arm: 'noDrive', lives: 100, held: 24, score: 0.063 },
+]
+
+/** Mean score of the finished "full" networks after each change. */
+export const RECORDED_LESIONS: Record<RecallLesion, number> = { none: 0.068, cut: 0.000, shuffled: 0.010, cleared: 0.000, long: 0.068 }

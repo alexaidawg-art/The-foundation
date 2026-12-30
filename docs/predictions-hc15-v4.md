@@ -61,3 +61,51 @@ Main comparison: score, full minus outputs only, paired by seed. The grown links
 - Holding one of four directions for a few moments is the simplest kind of memory. It is not recall of an event.
 - The teaching signal comes from the experimenter, who knows where the food is in the dark.
 - No claim about will, desire or experience.
+
+## Results
+
+Run once, as planned, after the predictions were pushed (`2294767`). Raw data: [data/hc15-recall.json](data/hc15-recall.json), 600 lives.
+
+| Version (seeds 6001 to 6100) | Held at least one direction | Mean score | Full minus this, with 95% interval |
+|---|---|---|---|
+| Lit (upper limit) | 97 of 100 | 0.662 | -0.594 (-0.654 to -0.533) |
+| **Full** | **28 of 100** | **0.068** | |
+| No drive | 24 of 100 | 0.063 | +0.005 (-0.025 to 0.034) |
+| **Outputs only (main)** | 0 of 100 | 0.000 | **+0.068 (0.045 to 0.091)** |
+| Cleared | 0 of 100 | 0.000 | +0.068 (0.045 to 0.091) |
+| Random signal | 0 of 100 | -0.001 | +0.070 (0.047 to 0.092) |
+
+| Finished "full" networks | Mean score |
+|---|---|
+| Left as they are | 0.068 |
+| Corridors twice as long | 0.068 |
+| Cell links shuffled | 0.010 |
+| Cell links cut | 0.000 |
+| Activity wiped every moment | 0.000 |
+
+| Prediction | Outcome |
+|---|---|
+| G1 full beats outputs only by 0.05 | Held, but not by much. The interval reaches down to 0.045 |
+| G2 stays poor: under 0.3, at most 5 hold all four | Held. None held more than two directions |
+| G3 outputs only and cleared under 0.02 | Held |
+| G4 shuffling costs half | Held (85% lost). Not a blind prediction |
+| G5 same-sense links over 40% in full, under 30% with random signal | **Half wrong.** 65% in full, but 38% with the random signal |
+| G6 worse without drive | **Wrong.** No detected difference |
+| G7 survives longer corridors | Held (all of it). Not a blind prediction |
+
+## What it means
+
+- **Some networks grew a working memory.** In 28 of 100, links that nobody marked as useful kept a cue going in the dark until the food was reached. Cut them, shuffle them or wipe the activity,
+  and it is gone. This is the first trial in which nothing about memory was built in, apart from cells whose activity can carry over.
+- **It is weak and rare.** 72 of 100 failed completely, and the others held one or two directions of four. Wired by hand, the same network holds all four. So the limit is growing the wiring, not the network itself.
+- **When it works, it is stable.** Doubling the distance changed nothing: the activity keeps going until the round ends. It is closer to a switch that stays on than to a fading trace.
+- **Drive made no detected difference here,** unlike in every trial before. The rules and the task both changed, so this trial cannot say why.
+- **Same-sense links are not evidence of memory.** They also dominate when activity is wiped every moment (54%), where they cannot carry anything over. Cells that fire together get linked either way.
+- **The links have a cost.** During life, "full" networks ended with a longer cue than "outputs only" (9.8 against 5.2 moments), so extra links seem to make ordinary walking less reliable.
+
+## Limits
+
+- The settings were tuned on practice seeds until something worked. The recorded seeds were new, and the effect was smaller there: 28 of 100 held a direction, against 4 of 8 in practice.
+- Inhibition, carry-over between moments, silence between rounds and the gradual darkness were all built in. They make this kind of memory possible, but do not provide it.
+- The teaching signal knows where the food is in the dark.
+- Holding one of four directions is the simplest kind of memory. There is no recall of an event, and no claim about will, desire or experience.
