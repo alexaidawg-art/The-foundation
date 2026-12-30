@@ -16,6 +16,7 @@ import { nearestDoor, worldToTile } from './game/map/collision'
 import { cloneDoors, toggleDoor } from './game/map/doors'
 import { createFacilityMap, roomAt } from './game/map/facilityMap'
 import { completeNpcDialogue, normalizeSettings } from './game/npc/localLlm'
+import { SpotlightControls } from './game/consciousness/SpotlightControls'
 import { BlankControls } from './game/consciousness/BlankControls'
 import { MnemosyneControls } from './game/consciousness/MnemosyneControls'
 import { ObserverControls } from './game/consciousness/ObserverControls'
@@ -455,6 +456,15 @@ export default function App() {
               state={hubRef.current.blank}
               update={(blank) => {
                 hubRef.current = { ...hubRef.current, blank }
+                setConsoleTick((n) => n + 1)
+              }}
+              close={() => setAnomalyId(null)}
+            />
+          ) : anomalyId === 'spotlight' ? (
+            <SpotlightControls
+              state={hubRef.current.spotlight}
+              update={(spotlight) => {
+                hubRef.current = { ...hubRef.current, spotlight }
                 setConsoleTick((n) => n + 1)
               }}
               close={() => setAnomalyId(null)}

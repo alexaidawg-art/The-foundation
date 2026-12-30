@@ -239,6 +239,17 @@ function drawProp(
     })
     return
   }
+  if (kind === 'spotlight') {
+    // A dark stage: the marker is the target, the pale beam is where attention really is.
+    const now = hub.spotlight.trace[hub.spotlight.moment]
+    const across = (v: number) => Math.round(((Math.max(-1.2, Math.min(1.2, v)) + 1.2) / 2.4) * (pw - 20))
+    px(ctx, x + 1, y + 1, pw - 2, ph - 2, '#2b3540')
+    px(ctx, x + 4, y + 4, pw - 8, ph - 8, '#0b0f14')
+    if (now.flash !== null) px(ctx, x + 8 + across(now.flash), y + 8, 4, 4, '#d98a4e')
+    px(ctx, x + 4 + across(now.spotlight), y + 14, 12, ph - 22, '#8f9a80')
+    px(ctx, x + 8 + across(now.target), y + ph - 20, 4, 8, PAL.yellow)
+    return
+  }
   if (kind === 'blank') {
     // The network's own small room, seen from above: its body and the food.
     const { at, food } = hub.blank.net.world

@@ -31,7 +31,7 @@ export const VERSION_LABELS: Record<Version, string> = {
   frozen: 'Model stops learning at the change',
   scrambled: 'Model trained on mismatched moments',
   reflex: 'Same information, no model of attention',
-  direct: 'Stronger rival, no model of attention',
+  direct: 'Second rival, no model of attention',
   command: 'Assumes the spotlight obeys',
   told: 'Told the truth (upper limit)',
 }
@@ -88,7 +88,7 @@ export function steer(weights: number[], from: number, m: Moment): number {
   return clamp((m.target - without) / (Math.abs(effect) < 0.05 ? 0.05 : effect), WORLD.reach)
 }
 
-export interface Trace { moment: number; target: number; spotlight: number; believed: number; read: number }
+export interface Trace { target: number; flash: number | null; spotlight: number; believed: number; read: number }
 
 export interface SpotlightResult {
   seed: number
@@ -177,7 +177,7 @@ export function runSpotlight(seed: number, version: Version, options: LifeOption
     reports.push(place + WORLD.blur * gaussian(own))
     const read = Math.exp(-((place - now.target) ** 2) / (2 * WORLD.width ** 2))
     reads.push(read)
-    trace?.({ moment: t, target: now.target, spotlight: place, believed, read })
+    trace?.({ target: now.target, flash: now.flash ? now.at : null, spotlight: place, believed, read })
   }
   const mean = (from: number, to: number) => {
     const part = reads.slice(from, to)
@@ -197,4 +197,53 @@ export function difference(results: SpotlightResult[], a: Version, b: Version, d
   const spread = Math.sqrt(gaps.reduce((x, y) => x + (y - mean) ** 2, 0) / Math.max(1, gaps.length - 1))
   const margin = (1.96 * spread) / Math.sqrt(gaps.length)
   return { mean, low: mean - margin, high: mean + margin, seeds: gaps.length }
+}
+
+/** One life, computed at once and played back in the chamber. When it ends, the next seed begins. */
+export interface LiveSpotlight { seed: number; version: Version; trace: Trace[]; moment: number; owed: number; speed: number }
+export const SPEEDS = [5, 50, 400]
+
+export function createLiveSpotlight(seed = 2026, version: Version = 'schema', speed = SPEEDS[0]): LiveSpotlight {
+  const trace: Trace[] = []
+  runSpotlight(seed, version, { trace: (t) => trace.push(t) })
+  return { seed, version, trace, moment: 0, owed: 0, speed }
+}
+
+/** Moves the playback on, in place. */
+export function tickSpotlight(live: LiveSpotlight, dt: number): void {
+  live.owed += dt * live.speed
+  for (; live.owed >= 1; live.owed--) {
+    if (++live.moment < live.trace.length) continue
+    Object.assign(live, createLiveSpotlight((live.seed + 1) >>> 0, live.version, live.speed), { owed: live.owed })
+  }
+}
+
+export function spotlightReport({ trace, moment }: LiveSpotlight): string {
+  const now = trace[moment]
+  return `Moment ${moment} of ${trace.length}: the spotlight is ${Math.abs(now.spotlight - now.target).toFixed(2)} from the target, which is read at ${Math.round(now.read * 100)}%.${moment >= CHANGE ? ' The spotlight has become slower and easier to distract.' : ''}`
+}
+
+export interface SpotlightRow { version: Version; delay: number; seeds: number; whole: number; before: number; end: number }
+
+export function summarizeSpotlight(results: SpotlightResult[]): SpotlightRow[] {
+  const rows: SpotlightRow[] = []
+  for (const r of results) {
+    let row = rows.find((x) => x.version === r.version && x.delay === r.delay)
+    if (!row) rows.push(row = { version: r.version, delay: r.delay, seeds: 0, whole: 0, before: 0, end: 0 })
+    row.seeds++
+    for (const key of ['whole', 'before', 'end'] as const) row[key] += r[key]
+  }
+  return rows.map((r) => ({ ...r, whole: r.whole / r.seeds, before: r.before / r.seeds, end: r.end / r.seeds }))
+}
+
+export function* spotlightExperiment(first: number, seeds: number): Generator<number, SpotlightResult[]> {
+  const versions: Version[] = [...VERSIONS, 'direct']
+  const results: SpotlightResult[] = []
+  for (let i = 0; i < seeds; i++) {
+    for (const version of versions) {
+      results.push(runSpotlight((first + i) >>> 0, version))
+      yield results.length / (seeds * versions.length)
+    }
+  }
+  return results
 }

@@ -62,6 +62,14 @@ Expected and locally tested result: 6/6 initial hits in each arm, then 10/12 ada
 
 Predictions were committed before the first run with feedback. See [predictions and results](predictions-hc09.md).
 
+## HC-14 — The Spotlight (protocol HC-14-v1)
+
+- **Question:** does a system hold its attention on a target better with a simple model of that attention than a rival with the same information and no model?
+- **Versions:** learned model, frozen model, mismatched model, two rivals, no learning, and an upper limit that is told the truth.
+- **Result:** the model led both rivals, even where they could have matched it, so it was easier to learn rather than better informed. A stronger learner might close the gap.
+
+Predictions were committed before each run. See [predictions and results](predictions-hc14.md).
+
 ## Research proposals and collaboration
 
 - Every chamber should declare its hypothesis, signals, intervention, control, predicted outcome, limitations, and reproducibility plan.
@@ -78,7 +86,6 @@ Suggested by Maya, and mapped here to the chambers they would improve or add:
 - **Workspace ignition (HC-05):** raise an input slowly. Does one module take over everything at once, or does influence grow gradually? Compare with the broadcast cut.
 - **Perturbation test (HC-03):** poke one unit and measure how far and how complex the ripple is, in a looped network and in a feedforward one matched for output.
 - **Broken body link (HC-06):** quietly break the link between action and result. Does the controller change its model of itself, or put the error down to noise?
-- **Attention schema (HC-14):** a simplified model of its own attention. Does it steer attention better, and detect a hijack, compared with a twin without the model?
 - **Betting on its own answers (HC-16):** does a layer that reads internal state predict its own errors better than one that reads only the question?
 
 Suggested by Alex: The Blank, now built as HC-15. See [the design, predictions and results](predictions-hc15.md).
