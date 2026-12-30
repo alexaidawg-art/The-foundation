@@ -46,3 +46,18 @@ lies above zero **and** the gain is at least 0.02.
 
 That a forward model helps under delay is well known in engineering, so a win is not surprising and says nothing about awareness.
 Graziano's theory is about why brains *claim* to be aware; this tests only its premise, that modeling attention helps to control it, in one toy world.
+
+## Follow-up, planned after seeing the first trial and before running this
+
+The model led by 0.13, but A3 failed: it also led by 0.10 with no delay at all. There the rival has everything it needs, so it should have caught up.
+Its way of learning, by small corrections from how far off target it was, is probably just weak. That makes the first comparison unfair to it.
+
+**A stronger rival** has the same inputs and the same 21 numbers, still without any estimate of where its spotlight is. It learns from each report which command
+led to that place, and then asks for the command that leads to the target. Its rate was chosen on practice seeds 1 to 12 with its scores hidden.
+
+**Run once:** fresh seeds 2001 to 2200, delays 0, 4 and 8. Same rule for judging: interval above zero and a gain of at least 0.02.
+
+- **F1:** the stronger rival beats the first one by at least 0.05 at a delay of 4.
+- **F2:** with no delay, the model and the stronger rival are within 0.02 of each other.
+- **F3:** at a delay of 4 the model still leads by at least 0.02, but by less than half of the first trial's 0.13.
+- **F4:** its lead is larger at a delay of 8 than at 4.

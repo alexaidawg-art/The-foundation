@@ -23,18 +23,21 @@ export const WORLD = {
 export const DELAY = 4
 
 export const VERSIONS = ['schema', 'frozen', 'scrambled', 'reflex', 'command', 'told'] as const
-export type Version = (typeof VERSIONS)[number]
+/** Added after the first trial, because the first rival learned poorly even without a delay. */
+export const FOLLOW_UP = ['schema', 'direct', 'reflex'] as const
+export type Version = (typeof VERSIONS)[number] | 'direct'
 export const VERSION_LABELS: Record<Version, string> = {
   schema: 'Models its own attention',
   frozen: 'Model stops learning at the change',
   scrambled: 'Model trained on mismatched moments',
   reflex: 'Same information, no model of attention',
+  direct: 'Stronger rival, no model of attention',
   command: 'Assumes the spotlight obeys',
   told: 'Told the truth (upper limit)',
 }
 
 /** Learning rates, each chosen on practice seeds 1 to 12 for its own version only. */
-export const RATE = { schema: 0.3, reflex: 0.3 }
+export const RATE = { schema: 0.3, reflex: 0.3, direct: 0.1 }
 export const RATES = [0.003, 0.01, 0.03, 0.1, 0.3, 0.6, 1, 1.5]
 
 export interface Moment { target: number; flash: number; at: number }
@@ -108,7 +111,7 @@ export function runSpotlight(seed: number, version: Version, options: LifeOption
   const scene = makeScene(seed, length + 1)
   const own = seededRandom(deriveSeed(seed, 2))
   const shuffle = seededRandom(deriveSeed(seed, 3))
-  const rate = options.rate ?? (version === 'reflex' ? RATE.reflex : RATE.schema)
+  const rate = options.rate ?? (version === 'reflex' || version === 'direct' ? RATE[version] : RATE.schema)
   const model = [...OBEDIENT]
   const places = [0] // where the spotlight really was
   const reports = [0] // what the system is told about that, `delay` moments late
@@ -137,6 +140,12 @@ export function runSpotlight(seed: number, version: Version, options: LifeOption
         const miss = reports[known] - scene[s].target
         const size = 1 + dot(inputs[s], inputs[s])
         for (let i = 0; i < reflex.length; i++) reflex[i] -= (rate * miss * inputs[s][i]) / size
+      } else if (version === 'direct') {
+        // Learns which command leads where: the command it gave was the right one for the place the spotlight then reached.
+        const x = [reports[known], ...inputs[s].slice(1)]
+        const error = commands[s] - dot(reflex, x)
+        const size = 1 + dot(x, x)
+        for (let i = 0; i < reflex.length; i++) reflex[i] += (rate * error * x[i]) / size
       }
     }
 
@@ -144,14 +153,14 @@ export function runSpotlight(seed: number, version: Version, options: LifeOption
     let believed = reports[known]
     if (version === 'command') believed = commands.length ? commands[t - 1] : 0
     else if (version === 'told') believed = places[t]
-    else if (version !== 'reflex') for (let s = known; s < t; s++) believed = dot(model, features(believed, commands[s], scene[s]))
+    else if (version !== 'reflex' && version !== 'direct') for (let s = known; s < t; s++) believed = dot(model, features(believed, commands[s], scene[s]))
 
     let command = now.target
     if (version === 'told') {
       const era = t < CHANGE ? 0 : 1
       const pull = WORLD.pull[era]
       command = steer([1 - WORLD.follow[era], WORLD.follow[era], pull, -pull, 0], believed, now)
-    } else if (version === 'reflex') {
+    } else if (version === 'reflex' || version === 'direct') {
       const x = [now.target, reports[known], now.flash * now.at, now.flash * reports[known], 1]
       for (let s = t - delay; s < t; s++) {
         x.push(commands[s] ?? 0, s < 0 ? 0 : scene[s].flash * scene[s].at, s < 0 ? 0 : scene[s].flash * reports[known], s < 0 ? 0 : scene[s].flash)
