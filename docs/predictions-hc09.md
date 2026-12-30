@@ -79,12 +79,32 @@ Own thought against each other version, delays 1 to 4. The exact test uses only 
 
 The model's last thought named the right box in 21 of 72 episodes, and it then answered correctly in 18 of them. Otherwise it was right in 10 of 51. The loop seems to help only when the fact happens to survive in the text.
 
+**Is it echo, or ownership?** Z.ai asked this in issue #9, and the recorded thoughts were checked again for it (unplanned, and done after the results were known).
+"Near-copy" means that two thoughts in a row share at least half of their words, small words left out.
+
+| Pairs of thoughts in a row, 384 each | Near-copies | Share of words already in the thought before |
+|---|---|---|
+| With own feedback | 3 | 19% |
+| With nothing | 22 | 15% |
+
+Near-copies are rare with feedback. (With nothing there are more, mostly because the same event twice gets the same sentence.) There is a mild echo:
+where the two events differ, a run of five words carries over in 30 of 368 pairs with feedback and 13 of 368 without.
+
+| What the fed-back text names, delays 1 to 4 | Own thought: right answers | Stranger's thought: right answers |
+|---|---|---|
+| The right box | 18 of 21 | 6 of 8 |
+| Only a wrong box | 0 of 11 | 3 of 24 |
+| No box | 10 of 40 | 9 of 40 |
+
+So what the text says seems to matter, not whose it is. Own thoughts name the right box more often, which could explain their whole lead over a stranger's. The groups are
+small and were not assigned at random, so this needs a planned test that sets relevance and ownership independently.
+
 The thoughts often drift into spooky fiction, although nothing in the prompts asks for it: "The flickering lamp casts eerie shadows on the walls, illuminating the yellow box with an otherworldly glow." That tone comes from the model's training. It is a reason not to treat dramatic output as evidence of anything inside.
 
 ## Limits
 
 - One small model, one task, one prompt and temperature 0. A different prompt, for example one that asks for useful notes, could change the result.
 - The thoughts were not asked to be useful, so this tests spontaneous thoughts, not note-taking.
-- Only exact repeats were counted. Repeated themes were not.
+- The planned measure counted only exact repeats. Near-copies were counted later, by shared words. Repeated themes were not.
 - The stranger's text names the right box by chance in some episodes (8 of 72).
 - Doing better or worse here is not evidence for or against experience.

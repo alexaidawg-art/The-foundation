@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import recorded from '../../../docs/data/hc09-seed-2027.json'
 import { normalizeSettings } from '../npc/localLlm'
@@ -131,5 +132,22 @@ describe('HC-09 chamber', () => {
     const silent = await playEpisode(7, 'silent', model(carrier).ask, () => {})
     expect(silent.result!.correct).toBe(false)
     expect(observerReport(silent)).toContain('unreadable: wrong')
+  })
+
+  it('backs the later look at echo and relevance with the raw data', () => {
+    const recorded = JSON.parse(readFileSync('docs/data/hc09-seed-2027.json', 'utf8')) as EpisodeResult[]
+    const small = new Set('a an the of on in to and its it is s with as by at from into that this their are was be or up out off over'.split(' '))
+    const words = (text: string) => new Set((text.toLowerCase().match(/[a-z]+/g) ?? []).filter((w) => !small.has(w)))
+    const nearCopies = (arm: 'own' | 'silent') => recorded.flatMap((r) => r.thoughts[arm].slice(1).map((t, i) => {
+      const [a, b] = [words(r.thoughts[arm][i]), words(t)]
+      const shared = [...a].filter((w) => b.has(w)).length
+      return shared / new Set([...a, ...b]).size >= 0.5
+    })).filter(Boolean).length
+    expect([nearCopies('own'), nearCopies('silent')]).toEqual([3, 22])
+    const right = (arm: 'own' | 'stranger') => {
+      const named = recorded.filter((r) => r.episode.delay > 0 && words(r.arms[arm]!.inner).has(r.episode.answer))
+      return [named.filter((r) => r.arms[arm]!.correct).length, named.length]
+    }
+    expect([right('own'), right('stranger')]).toEqual([[18, 21], [6, 8]])
   })
 })

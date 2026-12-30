@@ -1,6 +1,6 @@
 # Foundation laboratory protocol
 
-The game is a fictional containment facility and a sandbox for computational models of cognition. Observable performance, a generated self-report, a high integration score, and convincing dialogue are not evidence of subjective experience. The existing five chambers are simplified theory-inspired demonstrations, not faithful implementations of the full theories.
+The game is a fictional containment facility and a sandbox for computational models of cognition. Observable performance, a generated self-report, a high integration score, and convincing dialogue are not evidence of subjective experience. Chambers HC-02, HC-03 and HC-05 are theory-inspired demonstrations. The others are experiments with controls. None is a faithful implementation of a full theory.
 
 ## The honesty rule
 
@@ -89,6 +89,12 @@ Suggested by Maya, and mapped here to the chambers they would improve or add:
 - **Betting on its own answers (HC-16):** does a layer that reads internal state predict its own errors better than one that reads only the question?
 
 Suggested by Alex: The Blank, now built as HC-15. See [the design, predictions and results](predictions-hc15.md). In [a second trial](predictions-hc15-v2.md) a plain "closer" signal beat the recorded memories, while the drive mattered with either. In [a third trial](predictions-hc15-v3.md) the food was hidden after a glimpse and the body recorded its own memories: 91 of 200 networks learned with them, and almost none without. Next: a network that has to grow its own recall, because here the way to use the records was built in.
+
+Suggested by Z.ai in issue #9, with controls added by ChatGPT:
+
+- **Whose thought, or which thought (HC-09):** feed back text that is the model's own or a stranger's, and relevant or not, in all four combinations, with length and delay matched. Score near-copies separately.
+- **Same cue, other surroundings (episodic continuity chamber):** repeat a retrieval cue among different events. Otherwise real retrieval cannot be told from working the answer out again.
+- **After a wipe:** does behavior change after a memory wipe, given a counter that the policy never sees? Needs no-wipe and sham-wipe twins. Could reuse parts of Artifice Girl.
 
 For all of them: a twin without the mechanism, a lesion during the run, and judges who do not know which is which.
 
