@@ -84,6 +84,7 @@ export function createFacilityMap(): FacilityMap {
     { id: 'chamber6', name: 'Chamber 6 — Counterfactual Mirror', label: 'HC-06', x: 79, y: 2, w: 11, h: 10 },
     { id: 'chamber9', name: 'Chamber 9 — The Observer', label: 'HC-09', x: 79, y: 15, w: 11, h: 12 },
     { id: 'chamber7', name: 'Chamber 7 — The Mnemosyne', label: 'HC-07', x: 79, y: 28, w: 11, h: 12 },
+    { id: 'chamber14', name: 'Chamber 14 — The Spotlight', label: 'HC-14', x: 17, y: 43, w: 13, h: 9 },
     { id: 'chamber15', name: 'Chamber 15 — The Blank', label: 'HC-15', x: 53, y: 43, w: 13, h: 9 },
     { id: 'patrol', name: 'Heavy Containment Patrol Corridor', label: 'HC PATROL', x: 2, y: 12, w: 88, h: 3 },
     { id: 'cryo', name: 'Bio-Research / Cryo-Tube Lab', label: 'CRYO LAB', x: 2, y: 16, w: 19, h: 11 },
@@ -133,6 +134,12 @@ export function createFacilityMap(): FacilityMap {
     setTile(tiles, 52, yy, TILE.HAZARD)
   }
   beacons.push({ x: 65, y: 47 })
+  // Chamber 14 opens east, onto the other side of the lobby.
+  for (let yy = 44; yy < 48; yy++) {
+    setTile(tiles, 29, yy, TILE.GLASS)
+    setTile(tiles, 30, yy, TILE.HAZARD)
+  }
+  beacons.push({ x: 17, y: 47 })
   beacons.push(
     { x: 3, y: 2 },
     { x: 76, y: 2 },
@@ -154,6 +161,7 @@ export function createFacilityMap(): FacilityMap {
     door('door-hc6', [{ x: 83, y: 10 }, { x: 84, y: 10 }], 4, 'containment', 'HC-06'),
     door('door-hc9', [{ x: 87, y: 16 }, { x: 88, y: 16 }], 4, 'containment', 'HC-09'),
     door('door-hc7', [{ x: 84, y: 29 }, { x: 85, y: 29 }], 4, 'containment', 'HC-07'),
+    door('door-hc14', [{ x: 29, y: 45 }, { x: 29, y: 46 }], 4, 'containment', 'HC-14'),
     door('door-hc15', [{ x: 53, y: 45 }, { x: 53, y: 46 }], 4, 'containment', 'HC-15'),
     door('door-servers', [{ x: 73, y: 11 }, { x: 74, y: 11 }], 3, 'sliding', 'Mainframe'),
     door('door-cryo', [{ x: 10, y: 15 }, { x: 11, y: 15 }], 2, 'sliding', 'Cryo Lab'),
@@ -200,6 +208,8 @@ export function createFacilityMap(): FacilityMap {
     { x: 87, y: 14 }, { x: 88, y: 14 },
     { x: 87, y: 15 }, { x: 88, y: 15 },
     { x: 84, y: 28 }, { x: 85, y: 28 },
+    { x: 30, y: 45 }, { x: 30, y: 46 },
+    { x: 31, y: 45 }, { x: 31, y: 46 },
     { x: 51, y: 45 }, { x: 51, y: 46 },
     { x: 52, y: 45 }, { x: 52, y: 46 },
     { x: 73, y: 12 }, { x: 74, y: 12 },
@@ -247,6 +257,7 @@ export function createFacilityMap(): FacilityMap {
   markFurniture(tiles, props, { id: 'mirror', kind: 'mirror', x: 82, y: 4, w: 5, h: 4, solid: true })
   markFurniture(tiles, props, { id: 'observer', kind: 'observer', x: 82, y: 19, w: 5, h: 4, solid: true })
   markFurniture(tiles, props, { id: 'mnemosyne', kind: 'mnemosyne', x: 82, y: 32, w: 5, h: 4, solid: true })
+  markFurniture(tiles, props, { id: 'spotlight', kind: 'spotlight', x: 20, y: 45, w: 7, h: 4, solid: true })
   markFurniture(tiles, props, { id: 'blank', kind: 'blank', x: 58, y: 45, w: 5, h: 5, solid: true })
 
   markFurniture(tiles, props, { id: 'rack-a', kind: 'server', x: 72, y: 4, w: 2, h: 5, solid: true })
@@ -341,6 +352,7 @@ export function createFacilityMap(): FacilityMap {
     { id: 'mirror', chamber: 6, name: 'Counterfactual Mirror', x: 84, y: 6, interactTiles: [{ x: 83, y: 12 }, { x: 84, y: 12 }, { x: 83, y: 13 }, { x: 84, y: 13 }] },
     { id: 'observer', chamber: 9, name: 'The Observer', x: 84, y: 21, interactTiles: [{ x: 87, y: 13 }, { x: 88, y: 13 }, { x: 87, y: 14 }, { x: 88, y: 14 }] },
     { id: 'mnemosyne', chamber: 7, name: 'The Mnemosyne', x: 84, y: 34, interactTiles: [{ x: 84, y: 27 }, { x: 85, y: 27 }, { x: 84, y: 28 }, { x: 85, y: 28 }] },
+    { id: 'spotlight', chamber: 14, name: 'The Spotlight', x: 23, y: 47, interactTiles: [{ x: 30, y: 45 }, { x: 30, y: 46 }, { x: 31, y: 45 }, { x: 31, y: 46 }, { x: 32, y: 45 }, { x: 32, y: 46 }] },
     { id: 'blank', chamber: 15, name: 'The Blank', x: 60, y: 47, interactTiles: [{ x: 50, y: 45 }, { x: 50, y: 46 }, { x: 51, y: 45 }, { x: 51, y: 46 }, { x: 52, y: 45 }, { x: 52, y: 46 }] },
   ]
 

@@ -6,6 +6,7 @@ import { createKuramotoState, kuramotoReport, kuramotoWaveform, setKuramotoContr
 import { createStatueState, GRID, statueReport, tickStatue, type StatueState } from './statue'
 import { createLiveTree, treeReport, type LiveTree } from './tree'
 import { blankReport, createLiveBlank, LEARNED, TEST, tickBlank, wiringByTurn, type LiveBlank } from './blank'
+import { createLiveSpotlight, spotlightReport, tickSpotlight, type LiveSpotlight } from './spotlight'
 import { mnemosyneReport, type MnemosyneState } from './mnemosyne'
 import { createObserverState, EVENTS, observerReport, type ObserverState } from './observer'
 import { createMirrorState, mirrorUtterance, type MirrorState } from './mirror'
@@ -35,6 +36,7 @@ export interface ConsciousnessHub {
   observer: ObserverState
   mnemosyne: MnemosyneState
   blank: LiveBlank
+  spotlight: LiveSpotlight
   stimuli: {
     sonar: number
     light: number
@@ -59,6 +61,7 @@ export function createConsciousnessHub(): ConsciousnessHub {
     observer: createObserverState(),
     mnemosyne: { episode: null, result: null },
     blank: createLiveBlank(),
+    spotlight: createLiveSpotlight(),
     stimuli: {
       sonar: 0.1,
       light: 0.2,
@@ -90,6 +93,7 @@ function settle(stimuli: ConsciousnessHub['stimuli'], dt: number): Consciousness
 
 function stepChambers(hub: ConsciousnessHub, dt: number): ConsciousnessHub {
   tickBlank(hub.blank, dt)
+  tickSpotlight(hub.spotlight, dt)
   const statue = tickStatue(hub.statue, dt)
   const rift = tickKuramoto(hub.rift, dt)
   const abyss = tickIit(hub.abyss, dt, {
@@ -241,6 +245,20 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
       status: recent.length === TEST && meals >= LEARNED ? 'FINDING FOOD' : net.world.meals ? 'EATING NOW AND THEN' : 'NOTHING EATEN YET',
     }
   }
+  if (id === 'spotlight') {
+    const { trace, moment, version } = hub.spotlight
+    const recent = trace.slice(Math.max(0, moment - 59), moment + 1)
+    return {
+      id,
+      title: 'HC-14 The Spotlight',
+      theory: 'Model of its own attention (inspired by the Attention Schema Theory of Graziano)',
+      metrics: { read: recent.reduce((sum, t) => sum + t.read, 0) / recent.length },
+      labels: { read: 'Target read, last 60 moments' },
+      waveform: recent.length >= 3 ? recent.map((t) => t.read) : [0, 0, 0],
+      report: spotlightReport(hub.spotlight),
+      status: version === 'schema' ? 'MODEL IN USE' : 'OTHER VERSION (CONTROL)',
+    }
+  }
   return {
     id,
     title: 'HC-05 Wheel-Lock Vault',
@@ -275,6 +293,7 @@ export const CASE_FILE: Record<AnomalyId, string> = {
   mirror: 'A mirror whose reflection was once logged moving the wrong way.',
   observer: 'A sealed booth with one window. The visitor log has entries in the same handwriting for every night shift.',
   mnemosyne: 'A filing room found bricked up behind the service hall. Every folder describes the same visitor differently.',
+  spotlight: 'A theatre found under the lobby. The lamp follows somebody across the stage every evening at closing time.',
   blank: 'A crate delivered to the lobby with no sender. The packing slip lists its contents as "nothing yet".',
 }
 
