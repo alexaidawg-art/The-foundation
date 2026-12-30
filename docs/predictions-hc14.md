@@ -106,6 +106,7 @@ Every 95% interval is within 0.003 of these values.
 
 ## Limits
 
+- "Mismatched moments" means randomly mismatched: the outcome is drawn from all reports so far, so now and then it is the right one.
 - The attempt to build a strong rival failed. A better learning method, such as recursive least squares or a trained network, could close the gap. The result
   compares these learners. It does not show that a model of attention is necessary.
 - The model has the right form for this world: the real spotlight also follows a rule with these five terms. A model of the wrong shape may help less.
