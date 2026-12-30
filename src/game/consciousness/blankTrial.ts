@@ -1,4 +1,5 @@
 import type { BlankRow } from './blank'
+import type { SignalRow } from './blankSignal'
 
 /** Summaries of docs/data/hc15-lives.json. A test recomputes them. */
 export const RECORDED_LIVES: { trial: BlankRow[]; followUp: BlankRow[] } = {
@@ -18,3 +19,32 @@ export const RECORDED_LIVES: { trial: BlankRow[]; followUp: BlankRow[] } = {
     { twin: 'noise', lesion: 'none', lives: 40, learned: 0, meals: 0 },
   ],
 }
+
+/** Summaries of docs/data/hc15-signal.json. A test recomputes them. */
+export const RECORDED_SIGNAL: SignalRow[] = [
+  { arm: 'memory', setting: 'base', lives: 200, learned: 114, meals: 42.02 },
+  { arm: 'scrambled', setting: 'base', lives: 200, learned: 111, meals: 41.365 },
+  { arm: 'meaningless', setting: 'base', lives: 200, learned: 0, meals: 0.255 },
+  { arm: 'closer', setting: 'base', lives: 200, learned: 140, meals: 53.02 },
+  { arm: 'closerFull', setting: 'base', lives: 200, learned: 126, meals: 48.275 },
+  { arm: 'memoryNoDrive', setting: 'base', lives: 200, learned: 34, meals: 12.605 },
+  { arm: 'closerNoDrive', setting: 'base', lives: 200, learned: 41, meals: 15.59 },
+  { arm: 'memory', setting: 'slowLearning', lives: 40, learned: 20, meals: 36.15 },
+  { arm: 'scrambled', setting: 'slowLearning', lives: 40, learned: 8, meals: 15.325 },
+  { arm: 'closer', setting: 'slowLearning', lives: 40, learned: 24, meals: 42.3 },
+  { arm: 'memory', setting: 'fastLearning', lives: 40, learned: 22, meals: 41.275 },
+  { arm: 'scrambled', setting: 'fastLearning', lives: 40, learned: 17, meals: 33.975 },
+  { arm: 'closer', setting: 'fastLearning', lives: 40, learned: 25, meals: 48.225 },
+  { arm: 'memory', setting: 'slowFading', lives: 40, learned: 23, meals: 38.9 },
+  { arm: 'scrambled', setting: 'slowFading', lives: 40, learned: 17, meals: 32.775 },
+  { arm: 'closer', setting: 'slowFading', lives: 40, learned: 24, meals: 44.825 },
+  { arm: 'memory', setting: 'fastFading', lives: 40, learned: 26, meals: 45.9 },
+  { arm: 'scrambled', setting: 'fastFading', lives: 40, learned: 18, meals: 34.175 },
+  { arm: 'closer', setting: 'fastFading', lives: 40, learned: 29, meals: 53.575 },
+  { arm: 'memory', setting: 'lessGrowth', lives: 40, learned: 22, meals: 38.725 },
+  { arm: 'scrambled', setting: 'lessGrowth', lives: 40, learned: 12, meals: 22.025 },
+  { arm: 'closer', setting: 'lessGrowth', lives: 40, learned: 21, meals: 39.55 },
+  { arm: 'memory', setting: 'moreGrowth', lives: 40, learned: 22, meals: 37.225 },
+  { arm: 'scrambled', setting: 'moreGrowth', lives: 40, learned: 24, meals: 44.275 },
+  { arm: 'closer', setting: 'moreGrowth', lives: 40, learned: 23, meals: 42.3 },
+]

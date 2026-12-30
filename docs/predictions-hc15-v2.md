@@ -52,3 +52,63 @@ If S1 holds, the first trial's success came from being told which steps were goo
 If it fails, the memories carry something that a simple signal does not.
 
 Calibration showed something the first trial's single test hid: networks often learn, lose the skill and learn again. So one test at the end is a noisy measure.
+
+## Results
+
+Run once, as planned, after the predictions were pushed (`09fa376`). Raw data: [data/hc15-signal.json](data/hc15-signal.json), 2,120 lives. A test replays recorded lives exactly.
+
+| Version (seeds 3001 to 3200) | Learned | Meals in new rooms |
+|---|---|---|
+| Closer: plain signal, no memory | **140 of 200 (70%)** | 53.0 |
+| Closer, stronger | 126 of 200 (63%) | 48.3 |
+| Memory | 114 of 200 (57%) | 42.0 |
+| Scrambled memory | 111 of 200 (56%) | 41.4 |
+| Closer, no drive | 41 of 200 (21%) | 15.6 |
+| Memory, no drive | 34 of 200 (17%) | 12.6 |
+| Meaningless memory | 0 of 200 | 0.3 |
+
+| Comparison | Difference in share that learned | 95% interval |
+|---|---|---|
+| **Memory minus closer (main)** | **-13 points** | **-22 to -4** |
+| Memory minus scrambled | +1.5 points | -8 to +11 |
+| Closer with drive minus without | +50 points | +41 to +58 |
+| Memory with drive minus without | +40 points | +31 to +49 |
+| Stronger closer minus matched | -7 points | -16 to +2 |
+
+| Other settings (40 seeds each) | Memory | Scrambled | Closer |
+|---|---|---|---|
+| Half the learning rate | 20 | 8 | 24 |
+| Double the learning rate | 22 | 17 | 25 |
+| Half the fading | 23 | 17 | 24 |
+| Double the fading | 26 | 18 | 29 |
+| Half the growth | 22 | 12 | 21 |
+| Double the growth | 22 | 24 | 23 |
+
+| Prediction | Outcome |
+|---|---|
+| S1 memory does not beat closer | Held. The plain signal was better |
+| S2 closer at least 50% | Held (70%) |
+| S3 memory beats scrambled by 5 to 25 points | **Wrong** at the main settings (1.5 points) |
+| S4 meaningless under 5% | Held (0%) |
+| S5 closer loses at least 20 points without drive | Held (50 points) |
+| S6 stronger signal does better | **Wrong.** It did no better, and may do worse |
+| S7 memory leads by at most 15 points in five of six settings | Held in all six. Its largest lead was 2.5 points |
+
+## What it means
+
+- **The recorded memories were a teaching signal.** Being told "that was closer" works at least as well. In the first trial the network did not
+  benefit from remembering in any richer sense, and calling the signal "memory" gives it too much credit.
+- **The drive matters.** This part of Alex's idea held again, now with new seeds, new rooms and a different teaching signal.
+- **Whether pairing matters is open.** At the main settings scrambled memories did as well as intact ones. Under five of the six other settings
+  they learned less often. That pattern was not predicted and the groups are small, so it needs its own test.
+
+## Limits
+
+- The plain signal is given by the experimenter, who knows where the food is. It is not something the network works out.
+- The comparison is with memories used as a similarity score. Memories used in another way, for example to plan or to recall a place out of sight, were not tested.
+  This task never needs them: the food can always be sensed.
+- The matched strength is an average. The memory signal varies from step to step, and the plain one does not.
+- "Drive" combines a reward for eating with faster growth when hungry. This trial does not separate them.
+- One small network, one task. No claim about will, desire or experience.
+
+**A fair test of memory needs a task that cannot be solved without it,** such as food that is hidden after a glimpse, with memories the network records itself.
