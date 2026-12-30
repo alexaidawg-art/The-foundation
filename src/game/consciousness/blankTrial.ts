@@ -1,3 +1,4 @@
+import type { HiddenArm, Recall } from './blankHidden'
 import type { BlankRow } from './blank'
 import type { SignalRow } from './blankSignal'
 
@@ -48,3 +49,17 @@ export const RECORDED_SIGNAL: SignalRow[] = [
   { arm: 'scrambled', setting: 'moreGrowth', lives: 40, learned: 24, meals: 44.275 },
   { arm: 'closer', setting: 'moreGrowth', lives: 40, learned: 23, meals: 42.3 },
 ]
+
+/** Summary of docs/data/hc15-hidden.json (seeds 5001 to 5200). A test recomputes it. */
+export const RECORDED_HIDDEN: { arm: HiddenArm; lives: number; learned: number; meals: number }[] = [
+  { arm: 'open', lives: 200, learned: 145, meals: 53.73 },
+  { arm: 'own', lives: 200, learned: 91, meals: 30.39 },
+  { arm: 'held', lives: 200, learned: 4, meals: 1.25 },
+  { arm: 'none', lives: 200, learned: 1, meals: 3.04 },
+  { arm: 'scrambled', lives: 200, learned: 0, meals: 0.26 },
+  { arm: 'sham', lives: 200, learned: 0, meals: 0.30 },
+  { arm: 'ownNoDrive', lives: 200, learned: 18, meals: 6.57 },
+]
+
+/** Mean meals of the finished "own" networks, tested with each kind of recall. */
+export const RECORDED_SWAPS: Record<Recall, number> = { own: 30.39, open: 34.10, scrambled: 15.34, held: 14.43, none: 6.83, sham: 5.16 }

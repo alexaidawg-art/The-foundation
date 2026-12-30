@@ -4,7 +4,8 @@ import {
   type BlankResult, type BlankRow, type LiveBlank, type Twin,
 } from './blank'
 import { ARM_LABELS } from './blankSignal'
-import { RECORDED_LIVES, RECORDED_SIGNAL } from './blankTrial'
+import { HIDDEN_LABELS } from './blankHidden'
+import { RECORDED_HIDDEN, RECORDED_LIVES, RECORDED_SIGNAL } from './blankTrial'
 import { exportJson, isSeed, SeedInput } from './ChamberExperiments'
 import { useSlicedWork } from './useSlicedWork'
 
@@ -64,6 +65,8 @@ export function BlankControls({ state, update, close }: { state: LiveBlank; upda
         {result && <button type="button" onClick={() => exportJson(`HC-15-seed-${result[0].seed}.json`, result)}>Export</button>}
       </div>
       {result && <Lives title={`This run, from seed ${result[0].seed}`} rows={named(summarizeBlank(result))} />}
+      <Lives title="Third trial, seeds 5001 to 5200: hidden food and its own records" rows={RECORDED_HIDDEN.map((r) => ({ ...r, name: HIDDEN_LABELS[r.arm] }))} />
+      <div className="hint">In the third trial, food could be sensed for only 3 moments in every 20. Networks that could recall the last glimpse, and move that picture on with notes their own body had made, found hidden food. Networks given a wrong picture, a frozen one or none almost never did. How to use the notes was built in, not learned.</div>
       <Lives title="Recorded trial, seeds 1001 to 1040" rows={named(RECORDED_LIVES.trial)} />
       <Lives title="Recorded follow-up, seeds 2001 to 2040" rows={named(RECORDED_LIVES.followUp)} />
       <Lives title="Second trial, seeds 3001 to 3200: memories or just a signal?" rows={RECORDED_SIGNAL.filter((r) => r.setting === 'base').map((r) => ({ ...r, name: ARM_LABELS[r.arm] }))} />
