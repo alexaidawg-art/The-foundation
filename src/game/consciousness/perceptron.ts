@@ -69,23 +69,24 @@ export function pieces(cells: Set<number>): number {
   return count
 }
 
-/** One piece or two, with the same number of cells and of touching pairs in both kinds, so that neither count gives it away. */
+/**
+ * One piece or two. Size and touching pairs are drawn first and kept until a figure fits, so both kinds have the same mix
+ * of counts. (In the first run hard combinations were dropped, more often for one kind, and counting alone gave 61%.)
+ */
 export function figure(random: () => number, whole: boolean): Set<number> {
+  const size = 8 + pick(random, 5)
+  const pairs = size - 1 + pick(random, 2)
   for (;;) {
-    const size = 8 + pick(random, 5)
-    const pairs = size - 1 + pick(random, 2)
-    for (let tries = 0; tries < 40; tries++) {
-      let cells: Set<number> | null
-      if (whole) cells = blob(random, size, new Set())
-      else {
-        const part = 3 + pick(random, size - 5)
-        const one = blob(random, part, new Set())
-        if (!one) continue
-        const two = blob(random, size - part, new Set([...one, ...[...one].flatMap((c) => NEAR[c])]))
-        cells = two && new Set([...one, ...two])
-      }
-      if (cells && touching(cells) === pairs) return cells
+    let cells: Set<number> | null
+    if (whole) cells = blob(random, size, new Set())
+    else {
+      const part = 3 + pick(random, size - 5)
+      const one = blob(random, part, new Set())
+      if (!one) continue
+      const two = blob(random, size - part, new Set([...one, ...[...one].flatMap((c) => NEAR[c])]))
+      cells = two && new Set([...one, ...two])
     }
+    if (cells && touching(cells) === pairs) return cells
   }
 }
 

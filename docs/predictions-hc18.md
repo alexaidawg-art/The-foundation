@@ -66,3 +66,13 @@ In a new task the dot leaves one side and comes back on the other. Every place i
 - **F1:** the looped machine gets at least 90%.
 - **F2:** with its loops silenced it falls to chance (45 to 55%).
 - **F3:** the machine as built, with 48 cells, stays below 80%, although it is given all four moments in one picture.
+
+## Correction, planned after the first results were known
+
+A test written after the first run showed that its figures were not balanced: counting cells and touching pairs gave the right answer in 61% of cases. The generator had dropped difficult shapes, more often for figures in one piece than for figures in two.
+Both main comparisons use this task. The generator now keeps the same mix of counts for both kinds, and everything that uses figures is run once more, on seeds 10001 to 10030, with the same settings and the same rules for judging.
+The first results stay in the data file. The corrected run counts.
+
+- **C1:** main 1 still holds, by at least 15 points.
+- **C2:** main 2 still holds.
+- **C3:** all scores on this task drop by 1 to 10 points.
