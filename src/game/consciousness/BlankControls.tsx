@@ -5,7 +5,8 @@ import {
 } from './blank'
 import { ARM_LABELS } from './blankSignal'
 import { HIDDEN_LABELS } from './blankHidden'
-import { RECORDED_HIDDEN, RECORDED_LIVES, RECORDED_SIGNAL } from './blankTrial'
+import { LESION_LABELS as RECALL_LESIONS, RECALL_LABELS, type RecallLesion } from './blankRecall'
+import { RECORDED_LESIONS, RECORDED_RECALL, RECORDED_HIDDEN, RECORDED_LIVES, RECORDED_SIGNAL } from './blankTrial'
 import { exportJson, isSeed, SeedInput } from './ChamberExperiments'
 import { useSlicedWork } from './useSlicedWork'
 
@@ -65,6 +66,17 @@ export function BlankControls({ state, update, close }: { state: LiveBlank; upda
         {result && <button type="button" onClick={() => exportJson(`HC-15-seed-${result[0].seed}.json`, result)}>Export</button>}
       </div>
       {result && <Lives title={`This run, from seed ${result[0].seed}`} rows={named(summarizeBlank(result))} />}
+      <div className="mirror-result">
+        <strong>Fourth trial, seeds 6001 to 6100: growing its own memory</strong>
+        <table>
+          <thead><tr><th>Version</th><th>Held a direction</th><th>Score</th></tr></thead>
+          <tbody>
+            {RECORDED_RECALL.map((r) => <tr key={r.arm}><td>{RECALL_LABELS[r.arm]}</td><td>{r.held} of {r.lives}</td><td>{Math.max(0, r.score).toFixed(2)}</td></tr>)}
+            {(Object.keys(RECALL_LESIONS) as RecallLesion[]).filter((l) => l !== 'none').map((l) => <tr key={l}><td>Finished networks: {RECALL_LESIONS[l].toLowerCase()}</td><td /><td>{RECORDED_LESIONS[l].toFixed(2)}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <div className="hint">In the fourth trial nothing stored a memory. A cue showed which corridor had food, then it went dark. In 28 of 100 networks, links that had grown between their own cells kept the cue going until they arrived. Without those links none managed it. No network held more than two of the four directions, and drive made no detected difference. A score of 1 is perfect and always walking the same way gives 0.</div>
       <Lives title="Third trial, seeds 5001 to 5200: hidden food and its own records" rows={RECORDED_HIDDEN.map((r) => ({ ...r, name: HIDDEN_LABELS[r.arm] }))} />
       <div className="hint">In the third trial, food could be sensed for only 3 moments in every 20. Networks that could recall the last glimpse, and move that picture on with notes their own body had made, found hidden food. Networks given a wrong picture, a frozen one or none almost never did. How to use the notes was built in, not learned.</div>
       <Lives title="Recorded trial, seeds 1001 to 1040" rows={named(RECORDED_LIVES.trial)} />

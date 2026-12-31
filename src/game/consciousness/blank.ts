@@ -101,13 +101,16 @@ export function makeNet(seed: number): Net {
   return { input, weights: grid(), used: grid() }
 }
 
+/** Activity that is still going when a moment ends. Without it, every moment starts from silence. */
+export interface Afterglow { voltage: number[]; trace: number[]; last: number[]; /** How much each spike holds back every cell in the next tick. */ calm: number }
+
 /** Runs the spiking network for one moment. Returns how often each target fired, and records which connections were used. */
-export function fire(net: Net, view: number[], random: () => number): number[] {
-  const voltage = new Array<number>(TARGETS).fill(0)
-  const trace = new Array<number>(CELLS).fill(0)
+export function fire(net: Net, view: number[], random: () => number, glow?: Afterglow): number[] {
+  const voltage = glow?.voltage ?? new Array<number>(TARGETS).fill(0)
+  const trace = glow?.trace ?? new Array<number>(CELLS).fill(0)
   const spikes = new Array<number>(TARGETS).fill(0)
   const current = net.input.map((weights) => weights.reduce((sum, w, s) => sum + w * (view[s] > 0 ? 0.5 + 0.5 * view[s] : 0), 0) * RULES.drive)
-  let last: number[] = []
+  let last: number[] = glow?.last ?? []
   let acting = -1
   for (const row of net.used) for (let i = 0; i < CELLS; i++) row[i] *= RULES.linger
   for (let t = 0; t < TICKS; t++) {
@@ -120,7 +123,7 @@ export function fire(net: Net, view: number[], random: () => number): number[] {
       let v = voltage[j] * RULES.leak
       for (const i of last) v += net.weights[j][i]
       // Only cells hear the senses and have noise of their own. A channel is silent until something connects to it.
-      if (j < CELLS) v += current[j] + RULES.noise * gaussian(random)
+      if (j < CELLS) v += current[j] + RULES.noise * gaussian(random) - (glow ? glow.calm * last.length : 0)
       if (v >= 1) {
         voltage[j] = 0
         spikes[j]++
@@ -134,6 +137,7 @@ export function fire(net: Net, view: number[], random: () => number): number[] {
     }
     last = now
   }
+  if (glow) glow.last = last
   return spikes
 }
 

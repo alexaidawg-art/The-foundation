@@ -112,7 +112,7 @@ export interface SignalResult {
 interface SignalLife { result: SignalResult; pace: number[] }
 
 /** Strengthens or fades every connection by the teaching signal, then lets new ones sprout at random places. */
-export function rewire(net: Net, signal: number, rules: Rules, grow: number, random: () => number): void {
+export function rewire(net: Net, signal: number, rules: Rules, grow: number, random: () => number, fits: (net: Net, target: number, cell: number) => boolean = room): void {
   for (let j = 0; j < TARGETS; j++) {
     for (let i = 0; i < CELLS; i++) {
       const w = net.weights[j][i]
@@ -125,7 +125,7 @@ export function rewire(net: Net, signal: number, rules: Rules, grow: number, ran
   for (; grow > 0 && random() < grow; grow--) {
     const j = Math.floor(random() * TARGETS)
     const i = Math.floor(random() * CELLS)
-    if (i !== j && !net.weights[j][i] && room(net, j, i)) net.weights[j][i] = RULES.start
+    if (i !== j && !net.weights[j][i] && fits(net, j, i)) net.weights[j][i] = RULES.start
   }
 }
 
