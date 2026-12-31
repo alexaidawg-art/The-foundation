@@ -56,3 +56,13 @@ Paired by seed, 95% intervals.
 - The teaching signal here is not the one used in HC-15, and these cells do not spike. A result in main 2 makes that explanation of the fifth trial more likely. It does not prove it.
 - The eye is tiny. The limits proven by Minsky and Papert are about what happens as pictures grow, so a good score here does not contradict them.
 - Recognizing pictures is not a test of consciousness, whatever was said in 1958.
+
+## Follow-up, planned after the first results were known
+
+The first run showed that silencing the loops left 87% right on the moving dot, so P6 failed. The reason is a flaw in the task: a dot that moves right always ends in the right half of the eye, so its last place gives the answer away. That task does not test memory.
+
+In a new task the dot leaves one side and comes back on the other. Every place is then equally likely at the last moment, and only the order tells the direction. Nothing is tuned for it. Seeds 9001 to 9030, all five machines, run once.
+
+- **F1:** the looped machine gets at least 90%.
+- **F2:** with its loops silenced it falls to chance (45 to 55%).
+- **F3:** the machine as built, with 48 cells, stays below 80%, although it is given all four moments in one picture.

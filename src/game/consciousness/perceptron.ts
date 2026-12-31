@@ -11,7 +11,7 @@ export const FRAMES = 4
 export const LESSONS = 20000
 export const EXAM = 1000
 
-export const TASKS = ['side', 'parity', 'parity9', 'connected', 'motion'] as const
+export const TASKS = ['side', 'parity', 'parity9', 'connected', 'motion', 'wrap'] as const
 export type Task = (typeof TASKS)[number]
 export const TASK_LABELS: Record<Task, string> = {
   side: 'Is the bar on the left or the right?',
@@ -19,6 +19,7 @@ export const TASK_LABELS: Record<Task, string> = {
   parity9: 'Is the number of blocks odd? (9 places)',
   connected: 'Is the figure in one piece?',
   motion: 'Does the dot move left or right?',
+  wrap: 'The same, on a loop: which way does the dot go?',
 }
 
 export type Picture = Float64Array
@@ -109,14 +110,16 @@ export function makeExample(task: Task, random: () => number): Example {
     for (const c of figure(random, answer > 0)) still[c] = 1
   } else {
     const y = pick(random, EYE)
-    const start = pick(random, EYE - FRAMES + 1)
+    // In 'motion' the last place alone gives the answer away: right-movers end in the right half. In 'wrap' the dot leaves one
+    // side and comes back on the other, so every place is equally likely at every moment.
+    const start = pick(random, task === 'wrap' ? EYE : EYE - FRAMES + 1)
     for (let f = 0; f < FRAMES; f++) {
       const frame = blank()
-      frame[y * EYE + (answer > 0 ? start + f : start + FRAMES - 1 - f)] = 1
+      frame[y * EYE + ((answer > 0 ? start + f : start + FRAMES - 1 - f) % EYE)] = 1
       frames.push(frame)
     }
   }
-  if (task !== 'motion') {
+  if (!frames.length) {
     // One light cell in twenty shows the wrong value, except where a single cell can change the right answer.
     if (task !== 'connected') for (let i = 0; i < INPUTS; i++) if (random() < 0.05) still[i] = 1 - still[i]
     return { frames: Array.from({ length: FRAMES }, () => still), trace: still, answer }
