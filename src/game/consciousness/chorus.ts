@@ -33,13 +33,32 @@ export const TEST = 6000
 export const MOVES = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]] as const
 export const ACTIONS: number = MOVES.length
 /** Inputs of each process, in the order of PROCESSES. The four wall senses are always there. */
-const WIDTH = [15, 10, 10, 3, 5]
-const START = WIDTH.map((_, i) => WIDTH.slice(0, i).reduce((a, b) => a + b, 0))
-const WALLS = WIDTH.reduce((a, b) => a + b, 0)
+export const WIDTH = [15, 10, 10, 3, 5]
+export const START = WIDTH.map((_, i) => WIDTH.slice(0, i).reduce((a, b) => a + b, 0))
+export const WALLS = WIDTH.reduce((a, b) => a + b, 0)
 export const SENSES = WALLS + 4
 
 export interface Spot { x: number; y: number }
+/** Used by the second trial only. Without it the world behaves exactly as in the first. */
+export interface Fair {
+  /** Every kind of chance has its own stream, so that what a creature does cannot shift the others. */
+  place: () => number
+  drop: () => number
+  look: () => number
+  gust: () => number
+  /** Only the greater need pays. The other thing costs WRONG and ends the trip. */
+  choosy: boolean
+  /** Rooms are split in two sets: one to learn in, one to be tested in. */
+  heldBack: boolean
+  /** Sight does not work at all, so nothing that depends on it does either. */
+  blind: boolean
+}
+export const WRONG = 0.3
+/** One room in five is kept for testing. */
+export const isHeldBack = ([a, b]: [Spot, Spot]) => (3 * (a.y * ROOM + a.x) + (b.y * ROOM + b.x)) % 5 === 0
+
 export interface World {
+  fair?: Fair
   random: () => number
   me: Spot
   sites: [Spot, Spot]
@@ -59,27 +78,34 @@ export const spot = (random: () => number): Spot => ({ x: Math.floor(random() * 
 export const same = (a: Spot, b: Spot) => a.x === b.x && a.y === b.y
 
 function place(world: World): void {
-  world.sites = [spot(world.random), spot(world.random)]
-  while (same(...world.sites)) world.sites[1] = spot(world.random)
+  const random = world.fair?.place ?? world.random
+  do {
+    world.sites = [spot(random), spot(random)]
+    while (same(...world.sites)) world.sites[1] = spot(random)
+  } while (world.fair && isHeldBack(world.sites) !== world.fair.heldBack)
 }
 function drop(world: World): void {
-  do world.me = spot(world.random)
+  do world.me = spot(world.fair?.drop ?? world.random)
   while (world.sites.some((s) => same(s, world.me)))
   world.recent = [null, null]
   world.trip = 0
 }
 function look(world: World): void {
+  const { fair } = world
   world.sites.forEach((s, i) => {
-    world.seen[i] = Math.max(Math.abs(s.x - world.me.x), Math.abs(s.y - world.me.y)) <= SEE && world.random() < BLINK
+    if (fair) {
+      const open = fair.look() < BLINK
+      world.seen[i] = open && !fair.blind && Math.max(Math.abs(s.x - world.me.x), Math.abs(s.y - world.me.y)) <= SEE
+    } else world.seen[i] = Math.max(Math.abs(s.x - world.me.x), Math.abs(s.y - world.me.y)) <= SEE && world.random() < BLINK
     if (world.seen[i]) world.recent[i] = s
   })
 }
 
-export function makeWorld(random: () => number, settled = false): World {
+export function makeWorld(random: () => number, settled = false, fair?: Fair): World {
   const row = random() < 0.5
   const way = random() < 0.5 ? 1 : -1
   const world: World = {
-    random, me: { x: 0, y: 0 }, sites: [{ x: 0, y: 0 }, { x: 0, y: 0 }], needs: [0.5, 0.5],
+    fair, random, me: { x: 0, y: 0 }, sites: [{ x: 0, y: 0 }, { x: 0, y: 0 }], needs: [0.5, 0.5],
     gust: { ...spot(random), dx: row ? way : 0, dy: row ? 0 : way }, seen: [false, false], recent: [null, null], found: [null, null], moment: 0, trip: 0, settled,
   }
   place(world)
@@ -99,17 +125,21 @@ export function act(world: World, action: number): number {
   g.y = wrap(g.y + g.dy)
   // After crossing the room the gust picks a new lane and direction.
   if ((g.dx && g.x === (g.dx > 0 ? 0 : ROOM - 1)) || (g.dy && g.y === (g.dy > 0 ? 0 : ROOM - 1))) {
-    const row = world.random() < 0.5
-    const way = world.random() < 0.5 ? 1 : -1
-    const lane = Math.floor(world.random() * ROOM)
+    const random = world.fair?.gust ?? world.random
+    const row = random() < 0.5
+    const way = random() < 0.5 ? 1 : -1
+    const lane = Math.floor(random() * ROOM)
     world.gust = { x: row ? (way > 0 ? 0 : ROOM - 1) : lane, y: row ? lane : way > 0 ? 0 : ROOM - 1, dx: row ? way : 0, dy: row ? 0 : way }
   }
   let worth = same(world.gust, world.me) ? -GUST_COST : 0
   world.needs = [Math.min(1, world.needs[0] + 0.02), Math.min(1, world.needs[1] + 0.012)]
   const at = world.sites.findIndex((s) => same(s, world.me))
   if (at >= 0) {
-    worth += world.needs[at]
-    world.needs[at] = 0
+    if (world.fair?.choosy && world.needs[at] < world.needs[1 - at]) worth -= WRONG
+    else {
+      worth += world.needs[at]
+      world.needs[at] = 0
+    }
     world.found[at] = world.sites[at]
     drop(world)
   } else if (++world.trip === TRIP) drop(world)
@@ -135,6 +165,8 @@ export function report(world: World, process: number, out: Float64Array): void {
   const at = START[process]
   out.fill(0, at, at + WIDTH[process])
   const { me, gust } = world
+  // The forecast starts from where the gust is seen to be.
+  if (process === 4 && world.fair?.blind) return
   if (process === 0) {
     world.sites.forEach((s, i) => toward(out, at + 5 * i, me, world.seen[i] ? s : null))
     MOVES.forEach(([dx, dy], m) => { out[at + 10 + m] = Number(gust.x === me.x + dx && gust.y === me.y + dy) })
@@ -193,6 +225,15 @@ export class Layer {
     }
     return this.q
   }
+  /** How the value of one action changes with each input, after `run`. Only for layers in which every cell reads every input. */
+  slopes(action: number): Float64Array {
+    const out = new Float64Array(this.inputs)
+    for (let c = 0; c < this.reads.length; c++) {
+      const push = this.v[c * ACTIONS + action] * (1 - this.h[c] ** 2)
+      for (const i of this.reads[c]) out[i] += push * this.w[c * (this.inputs + 1) + i]
+    }
+    return out
+  }
   /** Moves the value of one action by `error`, after `run` with the same input. */
   learn(x: Float64Array, action: number, error: number, rate: number): void {
     const step = rate * error
@@ -207,7 +248,9 @@ export class Layer {
   }
 }
 
-export interface Creature { on: boolean[]; mode: Mode; layer: Layer; held: Float64Array }
+/** What a creature needs from whatever does its learning. */
+export interface Net { run(x: Float64Array): Float64Array; learn(x: Float64Array, action: number, error: number, rate: number): void; readonly weights: number }
+export interface Creature { on: boolean[]; mode: Mode; layer: Net; held: Float64Array }
 
 export function makeCreature(seed: number, on: boolean[], mode: Mode): Creature {
   const random = seededRandom(deriveSeed(seed, 61))
@@ -232,10 +275,9 @@ export function perceive(creature: Creature, world: World, moment: number): Floa
 export const best = (q: Float64Array): number => q.reduce((top, v, a) => (v > q[top] ? a : top), 0)
 
 /** A life of learning by trial, one moment at a time. */
-export interface Life { creature: Creature; world: World; random: () => number; x: Float64Array; moment: number; length: number }
+export interface Life { creature: Creature; world: World; random: () => number; x: Float64Array; moment: number; length: number; rate?: { start: number; end: number } }
 
-export function startLife(seed: number, creature: Creature, length = LIFE): Life {
-  const world = makeWorld(seededRandom(deriveSeed(seed, 62)))
+export function startLife(seed: number, creature: Creature, length = LIFE, world = makeWorld(seededRandom(deriveSeed(seed, 62)))): Life {
   return { creature, world, random: seededRandom(deriveSeed(seed, 63)), x: Float64Array.from(perceive(creature, world, 0)), moment: 0, length }
 }
 
@@ -247,7 +289,8 @@ export function liveOn(life: Life): number {
   const worth = act(world, action)
   const next = Float64Array.from(perceive(creature, world, life.moment + 1))
   const ahead = Math.max(...layer.run(next))
-  const rate = RATE.start + (RATE.end - RATE.start) * Math.min(1, life.moment / life.length)
+  const { start, end } = life.rate ?? RATE
+  const rate = start + (end - start) * Math.min(1, life.moment / life.length)
   layer.learn(x, action, worth + LOOK_AHEAD * ahead - layer.run(x)[action], rate)
   life.x = next
   life.moment++
