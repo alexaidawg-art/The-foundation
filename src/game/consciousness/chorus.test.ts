@@ -60,6 +60,17 @@ describe('HC-19 creature', () => {
     expect(needs('turns')).toEqual([0, 0, 0, 4, 4, 4, 4, 4, 9, 9])
   })
 
+  it('cuts off reports only: closed off sight still feeds working memory', () => {
+    const life = startLife(1, makeCreature(1, [false, true, false, false, false], 'together'))
+    let seen = 0
+    for (let t = 0; t < 100; t++) {
+      liveOn(life)
+      expect([...life.x.slice(0, 15)].some(Boolean)).toBe(false)
+      seen += Number([...life.x.slice(15, 25)].some(Boolean))
+    }
+    expect(seen).toBeGreaterThan(20)
+  })
+
   it('has about the same number of weights with private layers', () => {
     const [shared, apart] = (['together', 'apart'] as const).map((m) => makeCreature(1, ALL, m).layer.weights)
     expect(Math.abs(apart / shared - 1)).toBeLessThan(0.02)
@@ -105,6 +116,8 @@ describe('HC-19 records', () => {
     expect(mealGap(levels[5].map((v, i) => [v - levels[4][i], (levels[4][i] - levels[0][i]) / 4])).high).toBeLessThan(0)
     expect(mealGap(of('11111', 'beat').map((v, i) => [v, of('11111', 'turns')[i]])).high).toBeLessThan(0)
     expect(mealGap(of('11111').map((v, i) => [v, of('11111', 'apart')[i]])).high).toBeLessThan(0)
+    const away = mealGap(data.habit.map((h) => [h.cut[4].away, h.cut[0].away]))
+    expect([away.low > 0, away.high < 0.3]).toEqual([true, true])
     expect(mealGap(data.habit.map((h) => [h.cut[4].home - h.cut[0].home, (h.whole[0] - h.cut[0].home) / 2])).low).toBeGreaterThan(0)
   })
 })
