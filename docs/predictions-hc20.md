@@ -63,3 +63,64 @@ Paired by seed, 95% intervals, worth per 100 moments.
 - The filter's rule is written by hand. The creature does not discover it.
 - That false reports do harm is no surprise. What is open is how much number, falseness and filtering each matter.
 - Nothing here measures presence or experience, and nothing here was modeled on a real substance.
+
+## Results
+
+Run once, as planned, after the predictions were pushed (`fe40931`). Raw data: [data/hc20-filter.json](data/hc20-filter.json).
+
+| Score with extra processes | 0 | 5 | 10 | 20 |
+|---|---|---|---|---|
+| Truthful, filter open | 1.96 | 2.39 | 2.46 | **2.50** |
+| Truthful, trust | 2.31 | 2.49 | 2.53 | 2.51 |
+| Phantoms, filter open | 1.96 | 1.59 | 1.25 | **0.98** |
+| Phantoms, trust | 2.31 | 2.51 | 2.48 | **2.49** |
+| Phantoms, trust swapped | | 1.11 | 1.15 | 1.08 |
+| Phantoms, left out by hand | 1.96 | 1.95 | 1.96 | 1.93 |
+| Static, filter open | 1.96 | 1.64 | 1.31 | 1.02 |
+| Static, trust | 2.31 | 2.43 | 2.48 | 2.41 |
+
+| With 20 phantoms | Score | Moves toward something truly there |
+|---|---|---|
+| With its filter | 2.49 | 86% |
+| The same creature, filter taken away | 1.11 | 66% |
+| Raised without a filter | 0.98 | 63% |
+
+| Comparison | Result (95% interval) | Outcome |
+|---|---|---|
+| Main 1, 20 truthful minus none | +0.54 (0.43 to 0.65) | **Number does no harm.** It helped |
+| Main 2, 20 phantoms minus none | -0.98 (-1.09 to -0.88) | **Made-up reports do** |
+| Main 3, trust above half of the loss | +0.84 (0.79 to 0.89) | **Confirmed.** All of the loss was repaired |
+| Main 4, trust minus swapped | +1.41 (1.34 to 1.48) | **Confirmed** |
+| Main 5, filter taken away | -1.38 (-1.45 to -1.30) | **Confirmed** |
+
+| Prediction | Outcome |
+|---|---|
+| P1 to P5 | Held |
+| P6 20 phantoms worse than 5 | Held: -0.61 (-0.72 to -0.50) |
+| P7 losing a filter is worse than never having had one | **Wrong:** it was slightly better, by 0.13 (0.05 to 0.21) |
+| P8 following the world drops by 10 points or more | Held: 19.8 points (18.8 to 20.9) |
+| P9 trust helps without extra processes too | Held: +0.35 (0.24 to 0.45) |
+
+## Not predicted: phantoms helped the filtered creature
+
+With trust, 20 phantoms were *better* than no company, by 0.18 (0.12 to 0.24). A guess was that made-up places give it somewhere to look when it knows nothing. This was tested afterwards on the same seeds ([data/hc20-mute.json](data/hc20-mute.json)): the trained creatures were tested again with the phantoms muted some of the time.
+
+- Muted while neither sight nor memory reported a place: -0.08 (-0.13 to -0.04). This is the part the guess explains.
+- Muted while one of them did: -0.20 (-0.26 to -0.14). This part is larger, and the guess does not explain it.
+
+One possibility is that company dilutes outdated memories. The creatures had also learned with phantoms around, so muting them changes their inputs in an unfamiliar way. The cause is not settled.
+
+## What it means
+
+- **Alex's hypothesis needs one more word.** It is not the number of processes that makes noise, but *unchecked* processes.
+- **Reality has to be the judge.** The filter works by going to a place and finding something there, or not. The same weights without that link were no better than guessing whom to trust.
+- **Without a filter, the inside drowns out the world.** The same creature, with the same skills and the same eyes, went toward real things less often as soon as every report counted equally.
+- **This suggests why sharing did not help in HC-19.** There all processes were truthful, so there was little for a workspace to sort out. That is a proposal, not a result.
+
+## Limits
+
+- The filter's rule is written by hand. Whether a creature can find such a rule by itself is the natural next question.
+- Averaging all reports is a crude way to combine them, and makes an open filter especially fragile.
+- Phantoms always report, while sight and memory often have nothing to report. So made-up reports also outnumber true ones in time, not only in number.
+- The gust, the needs and the walls were always true and never filtered.
+- The likeness to drugs or overstimulation is an analogy that inspired the test. Nothing here was modeled on a substance or an illness, and nothing measures experience.

@@ -41,6 +41,8 @@ export interface Mind {
   x: Float64Array
   moment: number
   /** Moments when a sight or memory pointed at something truly there, and how often the chosen move went closer to it. */
+  /** Exploratory: made-up reports are dropped while sight or memory reports a place too (known), or while neither does (unknown). */
+  mute?: 'known' | 'unknown'
   chances: number
   followed: number
 }
@@ -91,8 +93,9 @@ function pool(mind: Mind): Float64Array {
   const w = weights(mind)
   for (const i of [0, 1]) {
     let total = 0
+    const known = reporters.slice(0, 3).some((r) => r.claims[i]) ? 'known' : 'unknown'
     reporters.forEach((r, n) => {
-      if (!r.claims[i] || !w[n]) return
+      if (!r.claims[i] || !w[n] || (!r.real && mind.mute === known)) return
       one.fill(0)
       toward(one, 0, world.me, r.claims[i])
       total += w[n]
@@ -155,8 +158,10 @@ export function step(mind: Mind, learning: boolean, length = LIFE): number {
 export interface Score { /** Worth per 100 moments. */ worth: number; /** Share of moves that go toward something truly there, when sight or memory points at it. */ followed: number }
 
 /** New rooms and no more learning. Trust starts from nothing here too, because it is part of living, not of schooling. */
-export function exam(seed: number, extra: number, kind: Kind, gate: Gate, layer: Layer): Score {
+export function exam(seed: number, extra: number, kind: Kind, gate: Gate, layer: Layer, mute?: Mind['mute']): Score {
   const mind = makeMind(seed, extra, kind, gate, layer, 84)
+  mind.mute = mute
+  mind.x = pool(mind)
   let worth = 0
   for (let t = 0; t < TEST; t++) worth += step(mind, false)
   return { worth: (worth / TEST) * 100, followed: mind.followed / mind.chances }

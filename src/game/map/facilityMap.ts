@@ -86,15 +86,16 @@ export function createFacilityMap(): FacilityMap {
     { id: 'chamber7', name: 'Chamber 7 — The Mnemosyne', label: 'HC-07', x: 79, y: 28, w: 11, h: 12 },
     { id: 'chamber18', name: 'Chamber 18 — The Perceptron', label: 'HC-18', x: 91, y: 15, w: 11, h: 12 },
     { id: 'chamber19', name: 'Chamber 19 — The Chorus', label: 'HC-19', x: 91, y: 28, w: 11, h: 12 },
+    { id: 'chamber20', name: 'Chamber 20 — The Filter', label: 'HC-20', x: 103, y: 15, w: 11, h: 12 },
     { id: 'chamber14', name: 'Chamber 14 — The Spotlight', label: 'HC-14', x: 17, y: 43, w: 13, h: 9 },
     { id: 'chamber15', name: 'Chamber 15 — The Blank', label: 'HC-15', x: 53, y: 43, w: 13, h: 9 },
-    { id: 'patrol', name: 'Heavy Containment Patrol Corridor', label: 'HC PATROL', x: 2, y: 12, w: 100, h: 3 },
+    { id: 'patrol', name: 'Heavy Containment Patrol Corridor', label: 'HC PATROL', x: 2, y: 12, w: 112, h: 3 },
     { id: 'cryo', name: 'Bio-Research / Cryo-Tube Lab', label: 'CRYO LAB', x: 2, y: 16, w: 19, h: 11 },
     { id: 'robotics', name: 'Robotics / Analysis Lab', label: 'ROBOTICS', x: 22, y: 16, w: 13, h: 11 },
     { id: 'checkpoint', name: 'Central Security Checkpoint', label: 'CHECKPOINT', x: 36, y: 15, w: 8, h: 13 },
     { id: 'medical', name: 'Medical Bay / Infirmary', label: 'MED BAY', x: 45, y: 16, w: 14, h: 11 },
     { id: 'cafeteria', name: 'Cafeteria / Mess Hall', label: 'MESS HALL', x: 60, y: 16, w: 18, h: 11 },
-    { id: 'midhall', name: 'Mid-Level Service Corridor', label: 'SERVICE', x: 2, y: 27, w: 100, h: 2 },
+    { id: 'midhall', name: 'Mid-Level Service Corridor', label: 'SERVICE', x: 2, y: 27, w: 112, h: 2 },
     { id: 'command', name: 'Command & Control Center', label: 'COMMAND', x: 2, y: 29, w: 15, h: 13 },
     { id: 'armory', name: 'Armory & Supply Storage', label: 'ARMORY', x: 18, y: 29, w: 12, h: 13 },
     { id: 'lobby', name: 'Main Reception Lobby', label: 'LOBBY', x: 31, y: 29, w: 21, h: 20 },
@@ -106,8 +107,8 @@ export function createFacilityMap(): FacilityMap {
   for (const room of rooms) carveRoom(tiles, room)
 
   // Shared corridor floors: patrol and service halls stay open through their length.
-  fillRect(tiles, 3, 13, 98, 1, TILE.FLOOR)
-  fillRect(tiles, 3, 27, 98, 1, TILE.FLOOR)
+  fillRect(tiles, 3, 13, 110, 1, TILE.FLOOR)
+  fillRect(tiles, 3, 27, 110, 1, TILE.FLOOR)
   fillRect(tiles, 37, 16, 6, 11, TILE.FLOOR)
   fillRect(tiles, 32, 30, 19, 18, TILE.FLOOR)
   fillRect(tiles, 37, 50, 9, 4, TILE.ROAD)
@@ -122,8 +123,8 @@ export function createFacilityMap(): FacilityMap {
     }
     beacons.push({ x: room.x + Math.floor(room.w / 2), y: room.y })
   }
-  // Chambers 9, 7, 18 and 19 are south of their halls, so their glass fronts face north.
-  for (const [x, y] of [[79, 15], [79, 28], [91, 15], [91, 28]]) {
+  // Chambers 9, 7, 18, 19 and 20 are south of their halls, so their glass fronts face north.
+  for (const [x, y] of [[79, 15], [79, 28], [91, 15], [91, 28], [103, 15]]) {
     for (let xx = x + 1; xx < x + 10; xx++) {
       setTile(tiles, xx, y + 1, TILE.GLASS)
       setTile(tiles, xx, y, TILE.HAZARD)
@@ -165,6 +166,7 @@ export function createFacilityMap(): FacilityMap {
     door('door-hc7', [{ x: 84, y: 29 }, { x: 85, y: 29 }], 4, 'containment', 'HC-07'),
     door('door-hc18', [{ x: 96, y: 16 }, { x: 97, y: 16 }], 4, 'containment', 'HC-18'),
     door('door-hc19', [{ x: 96, y: 29 }, { x: 97, y: 29 }], 4, 'containment', 'HC-19'),
+    door('door-hc20', [{ x: 108, y: 16 }, { x: 109, y: 16 }], 4, 'containment', 'HC-20'),
     door('door-hc14', [{ x: 29, y: 45 }, { x: 29, y: 46 }], 4, 'containment', 'HC-14'),
     door('door-hc15', [{ x: 53, y: 45 }, { x: 53, y: 46 }], 4, 'containment', 'HC-15'),
     door('door-servers', [{ x: 73, y: 11 }, { x: 74, y: 11 }], 3, 'sliding', 'Mainframe'),
@@ -214,6 +216,8 @@ export function createFacilityMap(): FacilityMap {
     { x: 96, y: 14 }, { x: 97, y: 14 },
     { x: 96, y: 15 }, { x: 97, y: 15 },
     { x: 96, y: 28 }, { x: 97, y: 28 },
+    { x: 108, y: 14 }, { x: 109, y: 14 },
+    { x: 108, y: 15 }, { x: 109, y: 15 },
     { x: 84, y: 28 }, { x: 85, y: 28 },
     { x: 30, y: 45 }, { x: 30, y: 46 },
     { x: 31, y: 45 }, { x: 31, y: 46 },
@@ -266,6 +270,7 @@ export function createFacilityMap(): FacilityMap {
   markFurniture(tiles, props, { id: 'mnemosyne', kind: 'mnemosyne', x: 82, y: 32, w: 5, h: 4, solid: true })
   markFurniture(tiles, props, { id: 'perceptron', kind: 'perceptron', x: 93, y: 19, w: 7, h: 4, solid: true })
   markFurniture(tiles, props, { id: 'chorus', kind: 'chorus', x: 93, y: 32, w: 7, h: 5, solid: true })
+  markFurniture(tiles, props, { id: 'filter', kind: 'filter', x: 105, y: 19, w: 7, h: 5, solid: true })
   markFurniture(tiles, props, { id: 'spotlight', kind: 'spotlight', x: 20, y: 45, w: 7, h: 4, solid: true })
   markFurniture(tiles, props, { id: 'blank', kind: 'blank', x: 58, y: 45, w: 5, h: 5, solid: true })
 
@@ -363,6 +368,7 @@ export function createFacilityMap(): FacilityMap {
     { id: 'mnemosyne', chamber: 7, name: 'The Mnemosyne', x: 84, y: 34, interactTiles: [{ x: 84, y: 27 }, { x: 85, y: 27 }, { x: 84, y: 28 }, { x: 85, y: 28 }] },
     { id: 'perceptron', chamber: 18, name: 'The Perceptron', x: 96, y: 21, interactTiles: [{ x: 96, y: 13 }, { x: 97, y: 13 }, { x: 96, y: 14 }, { x: 97, y: 14 }] },
     { id: 'chorus', chamber: 19, name: 'The Chorus', x: 96, y: 34, interactTiles: [{ x: 96, y: 27 }, { x: 97, y: 27 }, { x: 96, y: 28 }, { x: 97, y: 28 }] },
+    { id: 'filter', chamber: 20, name: 'The Filter', x: 108, y: 21, interactTiles: [{ x: 108, y: 13 }, { x: 109, y: 13 }, { x: 108, y: 14 }, { x: 109, y: 14 }] },
     { id: 'spotlight', chamber: 14, name: 'The Spotlight', x: 23, y: 47, interactTiles: [{ x: 30, y: 45 }, { x: 30, y: 46 }, { x: 31, y: 45 }, { x: 31, y: 46 }, { x: 32, y: 45 }, { x: 32, y: 46 }] },
     { id: 'blank', chamber: 15, name: 'The Blank', x: 60, y: 47, interactTiles: [{ x: 50, y: 45 }, { x: 50, y: 46 }, { x: 51, y: 45 }, { x: 51, y: 46 }, { x: 52, y: 45 }, { x: 52, y: 46 }] },
   ]

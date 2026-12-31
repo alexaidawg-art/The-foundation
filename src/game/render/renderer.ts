@@ -2,6 +2,7 @@ import { ROOM } from '../consciousness/blank'
 import { FACT_IDS, readFact } from '../consciousness/mnemosyne'
 import { BOXES, keyBox } from '../consciousness/observer'
 import { ROOM as FLOOR } from '../consciousness/chorus'
+import { weights } from '../consciousness/filter'
 import { onShow } from '../consciousness/perceptronLive'
 import { TILE_SIZE, VIEW_H, VIEW_W } from '../constants'
 import { collisionMask, isWalkableTile, worldToTile } from '../map/collision'
@@ -239,6 +240,21 @@ function drawProp(
       px(ctx, x + 8 + i * 17, y + 36, 13, 13, { red: '#c8504a', blue: '#4a86d0', green: '#4fa463', yellow: '#d8b94a' }[name])
       if (name === box) px(ctx, x + 12 + i * 17, y + 40, 5, 5, '#ffffff')
     })
+    return
+  }
+  if (kind === 'filter') {
+    // The small room from above. Faint marks are places that were made up: the more a report is trusted, the brighter.
+    const { mind } = hub.filter
+    const { world } = mind
+    const cell = 10
+    px(ctx, x + 1, y + 1, pw - 2, ph - 2, '#2b3540')
+    px(ctx, x + 20, y + 4, FLOOR * cell, FLOOR * cell, '#0b0f14')
+    const dot = (at: { x: number; y: number }, size: number, color: string) => px(ctx, x + 20 + at.x * cell + (cell - size) / 2, y + 4 + at.y * cell + (cell - size) / 2, size, size, color)
+    const w = weights(mind)
+    mind.reporters.forEach((r, i) => { if (!r.real) for (const c of r.claims) if (c) dot(c, 8, `rgba(190, 120, 200, ${(0.1 + 0.6 * w[i]).toFixed(2)})`) })
+    dot(world.sites[0], 6, '#d98a4e')
+    dot(world.sites[1], 6, PAL.teal)
+    dot(world.me, 6, PAL.yellow)
     return
   }
   if (kind === 'chorus') {

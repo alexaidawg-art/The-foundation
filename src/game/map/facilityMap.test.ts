@@ -16,7 +16,7 @@ describe('facility map', () => {
       expect(isWalkableTile(map, doors, npc.x, npc.y), `${npc.id} spawn blocked`).toBe(true)
     }
     expect(roomAt(map, spawn.x, spawn.y)?.id).toBe('lobby')
-    expect(map.anomalies).toHaveLength(12)
+    expect(map.anomalies).toHaveLength(13)
     expect(mapToAscii(map).includes('#')).toBe(true)
   })
 
@@ -48,6 +48,7 @@ describe('facility map', () => {
       { id: 'chamber7', x: 84, y: 37 },
       { id: 'chamber18', x: 96, y: 24 },
       { id: 'chamber19', x: 96, y: 38 },
+      { id: 'chamber20', x: 108, y: 25 },
       { id: 'chamber14', x: 27, y: 50 },
       { id: 'chamber15', x: 56, y: 49 },
     ]
