@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { mealGap } from './blankHidden'
-import { CONDITIONS, exam, makeMind, runFilter, school, step, weights, type FilterResult, type Gate, type Kind, type Score } from './filter'
+import { check, CONDITIONS, exam, makeMind, runFilter, school, step, weights, type FilterResult, type Gate, type Kind, type Score } from './filter'
 import { createLiveFilter, setGate, tickFilter, weightOnReal } from './filterLive'
 import { RECORDED_FILTER } from './filterTrial'
 
@@ -41,6 +41,37 @@ describe('HC-20 processes', () => {
       fake += mean(w.slice(3))
     }
     expect(real).toBeGreaterThan(3 * fake)
+  })
+
+  it('judges a claim by an empty place or a find, and not after a reset', () => {
+    const mind = makeMind(5, 2, 'phantom', 'trust')
+    const { world, right, wrong, reporters } = mind
+    const [here, there] = [{ x: 1, y: 1 }, { x: 5, y: 5 }]
+    const claims = () => { reporters.forEach((r, n) => { r.claims = [n === 3 ? here : n === 4 ? there : null, null] }) }
+    const score = () => [right[3], wrong[3], right[4], wrong[4]]
+    claims()
+    world.me = here
+    world.trip = 3
+    check(mind, -1)
+    expect(score()).toEqual([0, 1, 0, 0])
+    world.found = [there, null]
+    check(mind, 0)
+    expect(score()).toEqual([0, 1.9, 1, 0])
+    world.trip = 0
+    check(mind, -1)
+    expect(score()).toEqual([0, 1.9, 1, 0])
+    expect([right[0], wrong[0]]).toEqual([0, 0])
+  })
+
+  it('still passes on a direction when only distrusted processes report', () => {
+    const mind = makeMind(5, 2, 'phantom', 'trust')
+    mind.wrong.fill(1000)
+    mind.world.found = [null, null]
+    for (let t = 0; t < 200; t++) {
+      step(mind, false)
+      if (mind.reporters.slice(0, 3).every((r) => !r.claims[0])) return expect(mind.x[0]).toBeCloseTo(1)
+    }
+    throw new Error('no such moment')
   })
 
   it('gives the wrong processes the same weights when swapped', () => {

@@ -44,10 +44,10 @@ export function FilterControls({ state, update, close }: { state: LiveFilter; up
         </table>
       </div>
       <div className="mirror-result">
-        <strong>Moves toward something truly there, 20 phantoms</strong>
+        <strong>Best-valued move points to something truly there, 20 phantoms</strong>
         <table><tbody>{RECORDED_FILTER.followed.map((r) => <tr key={r.label}><td>{r.label}</td><td>{Math.round(r.share * 100)}%</td></tr>)}</tbody></table>
       </div>
-      <div className="hint">The crowd was not the problem: truthful company raised the score. Made-up reports halved it, and trust earned by checking brought all of it back. Trust given to the wrong processes did not. When a trained creature lost its filter, its score fell by more than half and it followed the world less.</div>
+      <div className="hint">The crowd was not the problem: truthful company raised the score. Made-up reports halved it, and trust earned by checking brought all of it back. Trust given to the wrong processes did not. When a trained creature lost its filter, its score fell by more than half and its choices pointed to real things less often.</div>
       <div className="hint">A toy, not a model of any drug or illness. Scores for finding food say nothing about presence or experience.</div>
       <button type="button" onClick={close}>Close</button>
     </div>

@@ -40,7 +40,7 @@ export interface Mind {
   layer: Layer
   x: Float64Array
   moment: number
-  /** Moments when a sight or memory pointed at something truly there, and how often the chosen move went closer to it. */
+  /** Moments when a sight or memory pointed at something truly there, and how often the best-valued move pointed toward it. (Not the move made: a few are random, and walls can stop it.) */
   /** Exploratory: made-up reports are dropped while sight or memory reports a place too (known), or while neither does (unknown). */
   mute?: 'known' | 'unknown'
   chances: number
@@ -86,7 +86,10 @@ export function weights({ gate, reporters, right, wrong }: Mind): number[] {
 
 const one = new Float64Array(5)
 const senses = new Float64Array(SENSES)
-/** One average direction for food and one for water, whatever the number of processes. So the learning layer has the same size everywhere. */
+/**
+ * Weights are relative. If only distrusted processes report, their direction still comes in at full strength: this filter cannot abstain.
+ * One average direction for food and one for water, whatever the number of processes. So the learning layer has the same size everywhere.
+ */
 function pool(mind: Mind): Float64Array {
   const x = new Float64Array(INPUTS)
   const { world, reporters } = mind
@@ -112,7 +115,7 @@ function pool(mind: Mind): Float64Array {
 }
 
 /** Reality has the last word: a report is right if something was found where it said, and wrong if the place was empty or it was elsewhere. */
-function check(mind: Mind, ate: number): void {
+export function check(mind: Mind, ate: number): void {
   const { world, reporters, right, wrong } = mind
   if (ate < 0 && world.trip === 0) return
   reporters.forEach((r, n) => {
@@ -155,7 +158,7 @@ export function step(mind: Mind, learning: boolean, length = LIFE): number {
   return worth
 }
 
-export interface Score { /** Worth per 100 moments. */ worth: number; /** Share of moves that go toward something truly there, when sight or memory points at it. */ followed: number }
+export interface Score { /** Worth per 100 moments. */ worth: number; /** How often the best-valued move points toward something truly there, when sight or memory reports it. */ followed: number }
 
 /** Separately drawn rooms and no more learning. Trust starts from nothing here too, because it is part of living, not of schooling. */
 export function exam(seed: number, extra: number, kind: Kind, gate: Gate, layer: Layer, mute?: Mind['mute']): Score {

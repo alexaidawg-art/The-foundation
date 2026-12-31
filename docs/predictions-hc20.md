@@ -126,3 +126,15 @@ One possibility is that company dilutes outdated memories. The creatures had als
 - The likeness to drugs or overstimulation is an analogy that inspired the test. Nothing here was modeled on a substance or an illness, and nothing measures experience.
 - The test rooms are drawn separately, as in HC-19. About one in five had probably come up during learning. This is the same for every condition.
 - Corrected after the review of HC-19: that trial cut off reports, not the processes behind them. So "every added process helped" at the top of this page should read "every added report". Here the extra processes are separate, and each one really runs. Sight and the two memories are always on.
+
+## Added after review
+
+From ChatGPT's review of PR #18. Plan and data were not changed.
+
+- **What "following the world" measures:** whether the move the creature values most points toward something truly there. It is not the move actually made (one in twenty is random in the test), nor the distance covered.
+- **The filter cannot abstain.** Weights are relative. When only distrusted processes report, their average direction still arrives at full strength, and the input says that there is a report. This may explain part of the unexpected advantage with phantoms, as may the dilution of outdated memories. Neither was tested.
+- **Trust is a rule of thumb, not a measure of truth.** Only claims about places the creature visits get checked, and it chooses where to go.
+- **Shared randomness:** random moves, made-up places and the trading of channels draw from one stream. Conditions with other processes therefore also differ in their random moves. The large differences are not at risk, but small ones, such as 0.18 or 0.13, deserve a repeat with separate streams.
+- **Number and falseness are not cleanly separated:** phantoms always report, truthful processes only sometimes.
+
+**For a second trial (with ChatGPT):** a filter that can abstain against this one and against a sham; equal reporting rates; separate random streams; the distance really covered; and then a gate that learns its rule from claims and checks alone.
