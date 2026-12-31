@@ -70,6 +70,14 @@ Predictions were committed before the first run with feedback. See [predictions 
 
 Predictions were committed before each run. See [predictions and results](predictions-hc14.md).
 
+## HC-18 — The Perceptron (protocol HC-18-v1)
+
+- **Question:** suggested by Alex: what did Rosenblatt's perceptron of 1958 lack, and what do a learning middle layer and loops add? Also: does one teaching signal still work for a large network?
+- **Versions:** as built, as built but large, a learning middle layer, and a looped one. The learning ones have about as many trained weights as the large one. The middle layer is taught in four ways, at three sizes.
+- **Result:** a learning middle layer does with 48 cells roughly what random wiring needs 1,824 for. Loops carry memory. One shared signal teaches a layer of 1,000 cells nothing.
+
+Predictions were committed before each run. See [predictions and results](predictions-hc18.md).
+
 ## Research proposals and collaboration
 
 - Every chamber should declare its hypothesis, signals, intervention, control, predicted outcome, limitations, and reproducibility plan.

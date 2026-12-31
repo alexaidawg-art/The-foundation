@@ -76,3 +76,64 @@ The first results stay in the data file. The corrected run counts.
 - **C1:** main 1 still holds, by at least 15 points.
 - **C2:** main 2 still holds.
 - **C3:** all scores on this task drop by 1 to 10 points.
+
+## Results
+
+All three runs were done once, after their predictions were pushed (`fb23e99`, `f0c709e` and `8c1457e`). The figure column and the teaching table come from the corrected run. Raw data: [data/hc18-perceptron.json](data/hc18-perceptron.json). Share of right answers, 30 seeds each. 50% is guessing.
+
+| Machine | Side | Odd, 4 places | Odd, 9 places | One piece | Moving dot | Dot on a loop (follow-up) |
+|---|---|---|---|---|---|---|
+| As built, 48 cells | 98.8% | 54.5% | 48.3% | 56.4% | 99.3% | 67.3% |
+| As built, 1,824 cells | 99.9% | 86.4% | 50.0% | 81.2% | 100% | 100% |
+| The same, gentler learning | 100% | 89.0% | 50.1% | 83.2% | 100% | 100% |
+| Middle layer learns, 48 cells | 100% | 96.7% | 49.7% | 82.3% | 100% | 66.4% |
+| Middle layer learns and loops, 28 cells | 99.9% | 95.5% | 53.2% | 80.7% | 100% | 100% |
+| The same, loops silenced after school | 99.8% | 72.8% | 50.3% | 67.0% | 87.0% | **49.6%** |
+
+| Teaching the middle layer (one piece) | 24 cells | 100 | 1,000 |
+|---|---|---|---|
+| Each cell its own share of the error | 81.2% | 83.0% | 81.9% |
+| The error through random links | 80.1% | 78.5% | 78.8% |
+| One signal for all cells | 72.6% | 73.0% | 78.3% |
+| Not taught | 62.7% | 68.7% | 79.4% |
+
+- **Main 1 confirmed:** with 48 cells, the learning middle layer is 25.9 points better (24.7 to 27.2). First run: 28.4.
+- **Main 2 confirmed:** the shared signal adds 10.0 points to no teaching at 24 cells, 4.3 at 100 and -1.2 at 1,000. The difference is 11.1 points (10.1 to 12.1). First run: 12.4.
+
+| Prediction | Outcome |
+|---|---|
+| P1 main 1, by 20 to 35 points | Held |
+| P2 equal weights: under 3 points apart | Held: -0.8 (-2.6 to 0.9) |
+| P3 nobody above 60% with 9 places | Held on average. One looped machine reached 68% |
+| P4 shared signal adds under 3 points at 1,000 cells | Held: it adds nothing |
+| P5 own share: 1,000 cells not worse than 24 by 3 points | Held |
+| P6 silencing the loops: moving dot below 65% | **Wrong:** 87%. The task was flawed, see above |
+| F1 looped machine at least 90% | Held: 100% |
+| F2 loops silenced: chance | Held |
+| F3 as built, 48 cells, below 80% | Held |
+| C1, C2 both main results hold with balanced figures | Held |
+| C3 all figure scores drop by 1 to 10 points | **Wrong:** most dropped by about 1 point, some rose. The imbalance had hardly been used |
+
+## What it means
+
+- **Rosenblatt's machine was better than its reputation, but wasteful.** Random wiring that never changes gets close to a learning middle layer if there is enough of it. It needs 38 times as many cells for that.
+- **It even won once.** On the dot on a loop, large random wiring got everything right and the learning middle layer without loops only 66%. Its learning rate was chosen on other tasks, so a better setting might close that gap.
+- **Loops are a memory.** The looped machine sees one moment at a time and is still always right. Without its loops it is a coin toss.
+- **Nobody solved the hard puzzle.** Odd or even with 9 places stayed at chance for old and new machines alike, within 20,000 lessons.
+- **A shared signal does not teach a large middle layer.** At 1,000 cells it did no better than leaving the layer alone, while an individual signal kept working. This fits our explanation of why larger networks did not gain in HC-15's fifth trial.
+
+## Limits
+
+- Part of main 2 is a ceiling: an untaught layer gets better with size, so there is less left to add. The individual signal's gain shrank too, from 18.6 to 2.5 points. The shared signal is singled out by having no gain left at all.
+- Large networks with a shared signal did not get *worse* here, as they did in HC-15. So this explains at most part of that result.
+- The gentler teaching methods are close relatives of modern practice, not something Rosenblatt is known to have had.
+- The figure task can be solved without following the whole outline: for figures without holes, the number of pieces is cells minus touching pairs plus full squares of four, and each of these can be counted locally. So it does not need a global view, and the good scores do not show one.
+- The eye has 36 light cells. The limits proven in 1969 concern growing pictures.
+- None of this is about experience. These are scores for sorting small pictures.
+
+## Sources
+
+- Rosenblatt, *Principles of Neurodynamics*, 1962 ([scan](https://papers.baulab.info/papers/Rosenblatt-1962.pdf)). Not read in full for this page.
+- [Did Frank Rosenblatt invent deep learning in 1962?](https://websites.umass.edu/comphon/?p=798), on the dispute about training middle layers
+- [Professor's perceptron paved the way for AI, 60 years too soon](https://news.cornell.edu/node/313946), Cornell, and [Smithsonian Magazine](https://www.smithsonianmag.com/innovation/early-days-machine-learning-massive-computers-said-george-harrison-was-woman-ai-come-long-way-180988805/) on the press of 1958
+- Minsky and Papert, *Perceptrons*, 1969: from general knowledge, not checked against the book

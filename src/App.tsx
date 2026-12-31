@@ -16,6 +16,7 @@ import { nearestDoor, worldToTile } from './game/map/collision'
 import { cloneDoors, toggleDoor } from './game/map/doors'
 import { createFacilityMap, roomAt } from './game/map/facilityMap'
 import { completeNpcDialogue, normalizeSettings } from './game/npc/localLlm'
+import { PerceptronControls } from './game/consciousness/PerceptronControls'
 import { SpotlightControls } from './game/consciousness/SpotlightControls'
 import { BlankControls } from './game/consciousness/BlankControls'
 import { MnemosyneControls } from './game/consciousness/MnemosyneControls'
@@ -456,6 +457,15 @@ export default function App() {
               state={hubRef.current.blank}
               update={(blank) => {
                 hubRef.current = { ...hubRef.current, blank }
+                setConsoleTick((n) => n + 1)
+              }}
+              close={() => setAnomalyId(null)}
+            />
+          ) : anomalyId === 'perceptron' ? (
+            <PerceptronControls
+              state={hubRef.current.perceptron}
+              update={(perceptron) => {
+                hubRef.current = { ...hubRef.current, perceptron }
                 setConsoleTick((n) => n + 1)
               }}
               close={() => setAnomalyId(null)}
