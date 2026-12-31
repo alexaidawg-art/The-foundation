@@ -40,9 +40,9 @@ export interface Mind {
   layer: Layer
   x: Float64Array
   moment: number
-  /** Moments when a sight or memory pointed at something truly there, and how often the best-valued move pointed toward it. (Not the move made: a few are random, and walls can stop it.) */
   /** Exploratory: made-up reports are dropped while sight or memory reports a place too (known), or while neither does (unknown). */
   mute?: 'known' | 'unknown'
+  /** Moments when a sight or memory pointed at something truly there, and how often the best-valued move pointed toward it. (Not the move made: a few are random, and walls can stop it.) */
   chances: number
   followed: number
 }
