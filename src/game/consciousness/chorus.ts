@@ -259,7 +259,7 @@ export function live(seed: number, creature: Creature, moments = LIFE): void {
   while (life.moment < moments) liveOn(life)
 }
 
-/** Worth per 100 moments in rooms it has never seen, with no more learning. One move in twenty is random, so nobody gets stuck. */
+/** Worth per 100 moments in separately drawn rooms, with no more learning. One move in twenty is random, so nobody gets stuck. */
 export function test(seed: number, choose: (world: World, moment: number) => number, moments = TEST, world = makeWorld(seededRandom(deriveSeed(seed, 64)))): number {
   const random = seededRandom(deriveSeed(seed, 65))
   let worth = 0
