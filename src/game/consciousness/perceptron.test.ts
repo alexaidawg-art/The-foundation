@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { mealGap } from './blankHidden'
-import { build, CELLS, EYE, exam, figure, FRAMES, INPUTS, layered, looped, MACHINES, makeExample, original, pieces, runMachine, runTeaching, school, SIZES, TASKS, TEACHINGS, touching, type MachineResult, type TeachingResult } from './perceptron'
+import { build, CELLS, EXAM, EYE, exam, figure, FRAMES, INPUTS, layered, LESSONS, looped, MACHINES, makeExample, original, pieces, runMachine, runTeaching, school, SIZES, TASKS, TEACHINGS, touching, type MachineResult, type Task, type TeachingResult } from './perceptron'
 import { createLivePerceptron, perceptronExperiment, tickPerceptron } from './perceptronLive'
 import { RECORDED_PERCEPTRON } from './perceptronTrial'
-import { seededRandom } from './random'
+import { deriveSeed, seededRandom } from './random'
 
 const data = JSON.parse(readFileSync('docs/data/hc18-perceptron.json', 'utf8')) as { machines: MachineResult[]; teaching: TeachingResult[] }
 const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length
@@ -37,6 +37,18 @@ describe('HC-18 tasks', () => {
     const best = [...keys].reduce((sum, k) => sum + Math.max(count[0].get(k) ?? 0, count[1].get(k) ?? 0), 0) / 4000
     expect(best).toBeLessThan(0.54)
   })
+
+  it('repeat exam pictures from the lessons where few are possible, which is why those scores show no transfer', () => {
+    const overlap = (task: Task) => {
+      const [lessons, questions] = [52, 53].map((n) => seededRandom(deriveSeed(9001, n)))
+      const key = (random: () => number) => makeExample(task, random).frames.map((f) => f.join('')).join('|')
+      const seen = new Set(Array.from({ length: LESSONS }, () => key(lessons)))
+      return Array.from({ length: EXAM }, () => key(questions)).filter((k) => seen.has(k)).length / EXAM
+    }
+    expect(overlap('motion')).toBe(1)
+    expect(overlap('wrap')).toBe(1)
+    expect(overlap('connected')).toBeLessThan(0.15)
+  }, 20000)
 
   it('give the plain moving dot away by its last place, but not the dot on a loop', () => {
     const last = (task: 'motion' | 'wrap') => {

@@ -137,3 +137,17 @@ All three runs were done once, after their predictions were pushed (`fb23e99`, `
 - [Did Frank Rosenblatt invent deep learning in 1962?](https://websites.umass.edu/comphon/?p=798), on the dispute about training middle layers
 - [Professor's perceptron paved the way for AI, 60 years too soon](https://news.cornell.edu/node/313946), Cornell, and [Smithsonian Magazine](https://www.smithsonianmag.com/innovation/early-days-machine-learning-massive-computers-said-george-harrison-was-woman-ai-come-long-way-180988805/) on the press of 1958
 - Minsky and Papert, *Perceptrons*, 1969: from general knowledge, not checked against the book
+
+## Added after review
+
+ChatGPT's review of PR #16 found that the exam pictures are not all new, as the design section says. They are drawn separately from the lessons, but a task with few possible pictures repeats them. Neither the data nor the plan was changed. Share of the 1,000 exam pictures that had come up in the 20,000 lessons (seeds 9001 and 9030):
+
+| Side | Odd, 4 places | Odd, 9 places | One piece | Moving dot | Dot on a loop |
+|---|---|---|---|---|---|
+| 66 to 70% | 55 to 58% | 22 to 23% | 13 to 14% | 100% (36 possible) | 100% (72 possible) |
+
+- Both main comparisons use the figure task, where about 87% of the exam pictures were new.
+- **The dot tasks show no transfer to unseen sequences.** The large random machine could have learned all 72 by heart. That loops carry order over time still stands: without them the last picture holds no answer at all.
+- "As built" is too strong. The machine is a simplified model inspired by the one of 1958, and was not checked against the original design in detail. The chamber now calls it "1958 style".
+
+A test of real transfer would hold back some rows, starting places or speeds, or use a larger eye.

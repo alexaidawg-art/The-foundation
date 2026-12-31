@@ -277,7 +277,7 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
       labels: { right: 'Right answers, last 200 pictures' },
       waveform: [],
       report: perceptronReport(hub.perceptron),
-      status: hub.perceptron.machine.startsWith('original') ? 'AS BUILT IN 1958' : 'REBUILT',
+      status: hub.perceptron.machine.startsWith('original') ? '1958 STYLE' : 'REBUILT',
     }
   }
   if (id === 'spotlight') {

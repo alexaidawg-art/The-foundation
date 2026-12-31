@@ -14,7 +14,7 @@ export function PerceptronControls({ state, update, close }: { state: LivePercep
   const restart = (machine: Machine, task: Task) => update(createLivePerceptron(isSeed(seed) ? Number(seed) : 2026, machine, task, state.speed))
   return (
     <div className="mirror-controls chamber">
-      <div className="hint">Frank Rosenblatt&apos;s machine of 1958 next to versions with the parts it lacked: a middle layer that learns, and loops. Each looks at small pictures, answers yes or no, and is then told the right answer.</div>
+      <div className="hint">A simplified model of Frank Rosenblatt&apos;s machine of 1958 next to versions with the parts it lacked: a middle layer that learns, and loops. Each looks at small pictures, answers yes or no, and is then told the right answer.</div>
       <label>Machine
         <select value={state.machine} onChange={(e) => restart(e.target.value as Machine, state.task)}>
           {MACHINES.map((m) => <option key={m} value={m}>{MACHINE_LABELS[m]}</option>)}
@@ -69,7 +69,7 @@ export function PerceptronControls({ state, update, close }: { state: LivePercep
           <tbody>{TEACHINGS.map((t) => <tr key={t}><td>{TEACHING_LABELS[t]}</td>{RECORDED_PERCEPTRON.teaching[t].map((v, i) => <td key={i}>{percent(v)}</td>)}</tr>)}</tbody>
         </table>
       </div>
-      <div className="hint">With 48 cells, a middle layer that learns did far better at telling one piece from two. But the machine as built, made large enough, came close to it, and beat it at the dot on a loop. No machine learned odd or even with 9 places. Loops carry memory: without them the dot on a loop is a coin toss. (The plain moving dot can be solved from its last place alone, so it does not test memory.)</div>
+      <div className="hint">With 48 cells, a middle layer that learns did far better at telling one piece from two. But the 1958 style machine, made large enough, came close to it, and beat it at the dot on a loop. No machine learned odd or even with 9 places. Loops carry memory: without them the dot on a loop is a coin toss. (The plain moving dot can be solved from its last place alone, so it does not test memory.) The dot tasks have so few possible pictures that all of them came up in the lessons, so those scores do not show transfer to new pictures.</div>
       <div className="hint">In 1958 the press repeated the hope that such a machine would be conscious one day. Nothing here tests that. These are scores for sorting small pictures.</div>
       <button type="button" onClick={close}>Close</button>
     </div>
