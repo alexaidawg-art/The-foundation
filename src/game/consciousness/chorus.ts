@@ -25,13 +25,13 @@ export const ROOM = 7
 export const DAY = 150
 /** After this long without finding anything, the body is put down somewhere else. */
 export const TRIP = 50
-const SEE = 2
-const BLINK = 0.5
+export const SEE = 2
+export const BLINK = 0.5
 const GUST_COST = 0.3
 export const LIFE = 60000
 export const TEST = 6000
-const MOVES = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]] as const
-const ACTIONS: number = MOVES.length
+export const MOVES = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]] as const
+export const ACTIONS: number = MOVES.length
 /** Inputs of each process, in the order of PROCESSES. The four wall senses are always there. */
 const WIDTH = [15, 10, 10, 3, 5]
 const START = WIDTH.map((_, i) => WIDTH.slice(0, i).reduce((a, b) => a + b, 0))
@@ -55,8 +55,8 @@ export interface World {
   settled: boolean
 }
 
-const spot = (random: () => number): Spot => ({ x: Math.floor(random() * ROOM), y: Math.floor(random() * ROOM) })
-const same = (a: Spot, b: Spot) => a.x === b.x && a.y === b.y
+export const spot = (random: () => number): Spot => ({ x: Math.floor(random() * ROOM), y: Math.floor(random() * ROOM) })
+export const same = (a: Spot, b: Spot) => a.x === b.x && a.y === b.y
 
 function place(world: World): void {
   world.sites = [spot(world.random), spot(world.random)]
@@ -121,7 +121,7 @@ export function act(world: World, action: number): number {
   return worth
 }
 
-function toward(out: Float64Array, at: number, from: Spot, to: Spot | null): void {
+export function toward(out: Float64Array, at: number, from: Spot, to: Spot | null): void {
   if (!to) return
   out[at] = 1
   out[at + 1] = Number(to.x < from.x)
@@ -151,19 +151,19 @@ export function report(world: World, process: number, out: Float64Array): void {
   }
 }
 
-function walls(world: World, out: Float64Array): void {
-  out[WALLS] = Number(world.me.x === 0)
-  out[WALLS + 1] = Number(world.me.x === ROOM - 1)
-  out[WALLS + 2] = Number(world.me.y === 0)
-  out[WALLS + 3] = Number(world.me.y === ROOM - 1)
+export function walls(world: World, out: Float64Array, at = WALLS): void {
+  out[at] = Number(world.me.x === 0)
+  out[at + 1] = Number(world.me.x === ROOM - 1)
+  out[at + 2] = Number(world.me.y === 0)
+  out[at + 3] = Number(world.me.y === ROOM - 1)
 }
 
 export const SHARED_CELLS = 40
 /** Five private layers with together about as many weights as the shared one. */
 export const PRIVATE_CELLS = 23
 export const RATE = { start: 0.01, end: 0.001 }
-const LOOK_AHEAD = 0.9
-const EXPLORE = 0.1
+export const LOOK_AHEAD = 0.9
+export const EXPLORE = 0.1
 
 /** One layer of cells and a value for every action. `allowed` limits what each cell can read. */
 export class Layer {
