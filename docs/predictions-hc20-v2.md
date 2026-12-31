@@ -50,3 +50,54 @@ ChatGPT, quoted from its review: "relative normalization gives low-trust noise a
 - The learned rule gets each process's record of right and wrong, kept by a hand-made formula. It learns how to use the record, not how to keep one.
 - Only visited places are checked.
 - Nothing here measures presence, experience, or any drug or illness.
+
+---
+
+# Results
+
+Added after the run. Everything above is as committed in `dff1bde`. All 1,520 records are in [`data/hc20-gatekeeper.json`](data/hc20-gatekeeper.json). 40 seeds, worth per 100 moments.
+
+| Keeper | Alone | Truthful | Phantoms | Matched | Choir | Neutral |
+| --- | --- | --- | --- | --- | --- | --- |
+| Open | 1.89 | 2.50 | 0.90 | 0.84 | 1.15 | |
+| Relative (first trial) | 2.37 | 2.52 | 2.46 | 2.04 | 2.50 | 2.13 |
+| Told how sure | 2.32 | 2.48 | 2.41 | 2.07 | 2.48 | 2.15 |
+| Abstain | 2.60 | 2.77 | 2.25 | 2.06 | 2.22 | 2.09 |
+| Sham | 1.85 | 2.47 | 0.99 | 0.81 | 1.04 | |
+| Learned | 2.51 | 2.54 | 2.34 | 2.20 | 2.44 | |
+| Coin | 2.30 | 2.79 | 0.87 | 0.82 | 1.20 | |
+
+| Question | Result |
+| --- | --- |
+| Main 1, abstain minus relative, alone | +0.230 (0.156 to 0.305) |
+| Main 2, phantom advantage with relative, minus with abstain | +0.445 (0.313 to 0.577) |
+| Main 3, learned minus coin, phantoms | +1.478 (1.339 to 1.618) |
+| Main 4, learned minus abstain, three kinds of made-up company | +0.152 (0.052 to 0.251) |
+
+| Prediction | Outcome |
+| --- | --- |
+| G1 abstain helps alone, by at least 0.2 | Held on average; the interval starts at 0.156 |
+| G2 phantom advantage again, and main 2 | Held: +0.099 (0.036 to 0.163) with relative, -0.346 (-0.457 to -0.234) with abstain |
+| G3 learned beats coin by at least 1 | Held |
+| G4 learned as good as the hand-made rule | Held, and better on average |
+| G5 neutral company helps too | **Wrong.** It harms: -0.238 (-0.345 to -0.130) |
+| G6 the choir does not fool the learned rule | Held: +0.093 (-0.057 to 0.243) compared with phantoms |
+| G7 sham stays below 1.3 with phantoms | Held: 1.00 |
+| ChatGPT: abstaining reduces the effect of low-trust noise | The keeper was much less sure when nobody was right (0.30 instead of 1), which partly follows from its formula. The reward, on which ChatGPT made no prediction, fell by 0.214 (0.108 to 0.321) with phantoms |
+
+## What this says
+
+- **Saying "I don't know" helps in honest company:** alone (+0.23) and with truthful processes (+0.25, 0.19 to 0.31). Being *told* how sure the filter is did not help: -0.04 (-0.15 to 0.06). The direction itself had to get weaker.
+- **It harms among phantoms and a choir** (-0.21 and -0.29), and makes no clear difference with matched company.
+- **The phantom advantage is real but small,** about half of the first trial's.
+- **It is not dilution.** My explanation was wrong: phantoms without a direction do harm. So their made-up directions are what helps, by 0.337 (0.240 to 0.435).
+- **A possible reason, not tested:** a steady made-up destination may be better than none while searching. This fits that phantoms and the choir always report and help a little, that matched company, which cannot report before a truthful process would have seen something, does not, and that abstaining removes the advantage. A direct test would count new places visited while nothing is known.
+- **A creature can learn how to use its own filter.** Taught only by what its body finds, the learned rule repaired most of the damage in all three kinds of made-up company. Agreement among twenty wrong processes did not fool it.
+- **No keeper is best everywhere.** Compared with relative, the learned rule is better alone and with matched company, and not clearly different otherwise. With truthful company it is worse than abstain, by 0.232 (0.180 to 0.284).
+
+## Limits
+
+- One small world, one threshold for "sure", one way to abstain.
+- The learned rule reads a record kept by a hand-made formula. It is a learned *use* of trust, not trust from nothing.
+- The creature learned with its keeper and company, and was tested with the same ones.
+- "Searching" was not measured. Nothing here measures presence or experience.

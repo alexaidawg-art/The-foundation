@@ -68,7 +68,7 @@ export function ChorusControls({ state, update, close }: { state: LiveChorus; up
           <tbody>{DESIGNS.map((d) => <tr key={d}><td>{DESIGN_LABELS[d]}</td><td>{RECORDED_FAIR.designs[d].choosy.toFixed(2)}</td><td>{RECORDED_FAIR.designs[d].simple.toFixed(2)}</td></tr>)}</tbody>
         </table>
       </div>
-      <div className="hint">Here a process that is off does not run at all, and the test rooms were held back. Each further process brought more than the one before, because some unlock others: memory is empty without sight, and places are of little use without drive. With those two always on, the fifth was nothing special. When needs and places had to be combined, private processes that meet in one small layer did almost as well as full sharing. The creature in this chamber is the one from the first trial.</div>
+      <div className="hint">Here a process that is off does not run at all, and the test rooms were held back. Each further process brought more than the one before, probably because some unlock others: memory is empty without sight, and places are of little use without drive. With those two always on, the fifth was nothing special. When needs and places had to be combined, private processes that meet in one small layer did almost as well as full sharing. The creature in this chamber is the one from the first trial.</div>
       <div className="hint">These are scores for finding food. They say nothing about presence or experience.</div>
       <button type="button" onClick={close}>Close</button>
     </div>

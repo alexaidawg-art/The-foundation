@@ -93,9 +93,10 @@ Predictions were committed before each run. See [first trial](predictions-hc19.m
 - **Question:** suggested by Alex after HC-19: do more processes make noise, so that a creature reacts to its inside instead of the world? Or does that depend on a filter?
 - **Versions:** 0 to 20 extra processes that are truthful, hold on to made-up places, or make up new ones all the time. The filter is open, earned by checking, given to the wrong ones, or set by hand.
 - **Result:** numbers did no harm. Made-up reports halved the score, a filter of earned trust repaired it, and taking that filter away undid it.
-- **Open:** with the filter, 20 phantoms were slightly better than none. Why is not settled.
+- **Second trial (HC-20-v2):** saying "I don't know" helped alone and in truthful company, and did harm among phantoms. A filter learned only from checks repaired most of the damage. Phantoms helped a little because of their made-up directions, not by watering down old memories, as predicted.
+- **Open:** whether a made-up destination helps by keeping the search going.
 
-Predictions were committed before the run. See [predictions and results](predictions-hc20.md).
+Predictions were committed before each run. See [first trial](predictions-hc20.md) and [second trial](predictions-hc20-v2.md).
 
 ## Research proposals and collaboration
 

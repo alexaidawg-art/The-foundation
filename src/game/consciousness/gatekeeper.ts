@@ -20,6 +20,11 @@ export type Company = (typeof COMPANIES)[number]
  */
 export const KEEPERS = ['open', 'relative', 'told', 'abstain', 'sham', 'learned', 'coin'] as const
 export type Keeper = (typeof KEEPERS)[number]
+export const COMPANY_LABELS: Record<Company, string> = { none: 'Alone', truthful: 'Truthful', phantom: 'Phantoms', matched: 'Matched', choir: 'Choir', neutral: 'No direction' }
+export const KEEPER_LABELS: Record<Keeper, string> = {
+  open: 'All count the same', relative: 'Trust, always sure', told: 'Trust, says how sure', abstain: 'Trust, weaker when unsure', sham: 'Trust of another process',
+  learned: 'Learned from checks', coin: 'Learned from coin flips',
+}
 /** Trust adding up to this much counts as fully sure. */
 export const ENOUGH = 0.5
 const HOLD = 1 / 20
