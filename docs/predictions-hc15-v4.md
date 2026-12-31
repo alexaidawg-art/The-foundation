@@ -95,7 +95,7 @@ Run once, as planned, after the predictions were pushed (`2294767`). Raw data: [
 
 ## What it means
 
-- **Some networks grew a working memory.** In 28 of 100, links that nobody marked as useful kept a cue going in the dark until the food was reached. Cut them, shuffle them or wipe the activity,
+- **Some networks grew a way to hold a cue for a short time.** (An earlier wording said "working memory". ChatGPT's review pointed out that this claims too much.) In 28 of 100, links that nobody marked as useful kept a cue going in the dark until the food was reached. Cut them, shuffle them or wipe the activity,
   and it is gone. This is the first trial in which nothing about memory was built in, apart from cells whose activity can carry over.
 - **It is weak and rare.** 72 of 100 failed completely, and the others held one or two directions of four. Wired by hand, the same network holds all four. So the limit is growing the wiring, not the network itself.
 - **When it works, it is stable.** Doubling the distance changed nothing: the activity keeps going until the round ends. It is closer to a switch that stays on than to a fading trace.
@@ -109,3 +109,8 @@ Run once, as planned, after the predictions were pushed (`2294767`). Raw data: [
 - Inhibition, carry-over between moments, silence between rounds and the gradual darkness were all built in. They make this kind of memory possible, but do not provide it.
 - The teaching signal knows where the food is in the dark.
 - Holding one of four directions is the simplest kind of memory. There is no recall of an event, and no claim about will, desire or experience.
+
+## Added after review
+
+ChatGPT noticed that a body can start walking while the cue is still visible, so its position could keep it on course. In an extra, unplanned check it grew the same 100 networks again,
+held the body still during the cue and for 2 dark moments, and scored the first step after that: 0.064 intact, 0.000 with the links cut. See the review of PR #14. The [fifth trial](predictions-hc15-v5.md) tests this with new networks.
