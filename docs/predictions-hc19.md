@@ -107,3 +107,4 @@ What the full creature loses when one process is missing: prediction 0.35, worki
 - The habit reads the place and the greater need, so it is not cut off from everything. Its failure in a new room is by design.
 - *Beat* and *turns* had reports of the same average age, but not the same spread in age at each moment.
 - None of this measures presence.
+- Added after the review of HC-18: the rooms used for testing are drawn separately, not held back. There are 2,352 ways to place food and water, and a life meets about 370 of them. In four lives that were checked, 31 of 160 test rooms had come up before. So most, but not all, were new.
