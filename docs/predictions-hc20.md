@@ -124,3 +124,4 @@ One possibility is that company dilutes outdated memories. The creatures had als
 - Phantoms always report, while sight and memory often have nothing to report. So made-up reports also outnumber true ones in time, not only in number.
 - The gust, the needs and the walls were always true and never filtered.
 - The likeness to drugs or overstimulation is an analogy that inspired the test. Nothing here was modeled on a substance or an illness, and nothing measures experience.
+- The test rooms are drawn separately, as in HC-19. About one in five had probably come up during learning. This is the same for every condition.

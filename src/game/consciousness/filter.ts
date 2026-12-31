@@ -157,7 +157,7 @@ export function step(mind: Mind, learning: boolean, length = LIFE): number {
 
 export interface Score { /** Worth per 100 moments. */ worth: number; /** Share of moves that go toward something truly there, when sight or memory points at it. */ followed: number }
 
-/** New rooms and no more learning. Trust starts from nothing here too, because it is part of living, not of schooling. */
+/** Separately drawn rooms and no more learning. Trust starts from nothing here too, because it is part of living, not of schooling. */
 export function exam(seed: number, extra: number, kind: Kind, gate: Gate, layer: Layer, mute?: Mind['mute']): Score {
   const mind = makeMind(seed, extra, kind, gate, layer, 84)
   mind.mute = mute
