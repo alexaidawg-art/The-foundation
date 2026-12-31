@@ -77,3 +77,10 @@ export const RECORDED_RECALL: { arm: RecallArm; lives: number; held: number; sco
 
 /** Mean score of the finished "full" networks after each change. */
 export const RECORDED_LESIONS: Record<RecallLesion, number> = { none: 0.068, cut: 0.000, shuffled: 0.010, cleared: 0.000, long: 0.068 }
+
+/** Summary of docs/data/hc15-scale.json. Scores at each delay (0, 2, 5, 10, 20), then the controls at 5, then what the first step follows after a switched cue. */
+export const RECORDED_SCALE: { cells: number; lives: number; delays: number[]; cut: number; lit: number; latest: number; first: number }[] = [
+  { cells: 24, lives: 200, delays: [0.190, 0.072, 0.071, 0.072, 0.070], cut: 0.000, lit: 0.502, latest: 0.071, first: 0.083 },
+  { cells: 100, lives: 100, delays: [0.158, 0.033, 0.033, 0.033, 0.033], cut: 0.000, lit: 0.422, latest: 0.040, first: 0.041 },
+  { cells: 1000, lives: 40, delays: [0.099, 0.005, 0.006, 0.007, 0.005], cut: 0.000, lit: 0.320, latest: 0.039, first: 0.041 },
+]
