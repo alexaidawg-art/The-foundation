@@ -1,4 +1,4 @@
-// HC-18: Rosenblatt's perceptron as it was built, next to one with the parts he was still working on:
+// HC-18: a simplified model after Rosenblatt's perceptron of 1958, next to one with the parts he was still working on:
 // a middle layer that learns, connections that loop back, and time.
 import { deriveSeed, gaussian, seededRandom } from './random'
 
@@ -133,7 +133,7 @@ export function makeExample(task: Task, random: () => number): Example {
 /** Anything that can be taught one example at a time. `answer` returns a number whose sign is the reply. */
 export interface Learner { reply(e: Example): number; teach(e: Example): void; trained: number }
 
-/** As built in 1958: each middle cell is wired at random to a few light cells and never changes. Only the last layer learns, and only from mistakes. */
+/** After the machine of 1958, simplified: each middle cell is wired at random to a few light cells and never changes. Only the last layer learns, and only from mistakes. */
 export function original(cells: number, random: () => number, gentle = 0): Learner {
   const WIRES = 8
   const from = Int32Array.from({ length: cells * WIRES }, () => pick(random, INPUTS))
@@ -281,9 +281,9 @@ export function looped(cells: number, rate: number, random: () => number): Learn
 export const MACHINES = ['original', 'originalLarge', 'fixedMiddle', 'layered', 'looped'] as const
 export type Machine = (typeof MACHINES)[number]
 export const MACHINE_LABELS: Record<Machine, string> = {
-  original: 'As built: 48 fixed random cells',
-  originalLarge: 'As built, larger: 1,824 cells',
-  fixedMiddle: 'As built, gentler learning',
+  original: '1958 style: 48 fixed random cells',
+  originalLarge: '1958 style, larger: 1,824 cells',
+  fixedMiddle: '1958 style, gentler learning',
   layered: 'Middle layer learns: 48 cells',
   looped: 'Middle layer learns and loops back: 28 cells',
 }
@@ -299,7 +299,10 @@ export function build(machine: Machine, random: () => number): Learner {
   return original(CELLS[machine], random, machine === 'fixedMiddle' ? rate : 0)
 }
 
-/** Share of right replies on pictures it was not taught with. 0.5 is guessing. */
+/**
+ * Share of right replies on pictures drawn separately from the lessons. 0.5 is guessing. Drawn separately does not mean never seen:
+ * `motion` has 36 possible pictures and `wrap` 72, so all of those came up in the lessons too. See the overlap in the test.
+ */
 export function exam(learner: Learner, task: Task, seed: number, pictures = EXAM): number {
   const random = seededRandom(deriveSeed(seed, 53))
   let right = 0
