@@ -6,7 +6,7 @@ import {
 import { ARM_LABELS } from './blankSignal'
 import { HIDDEN_LABELS } from './blankHidden'
 import { LESION_LABELS as RECALL_LESIONS, RECALL_LABELS, type RecallLesion } from './blankRecall'
-import { RECORDED_LESIONS, RECORDED_RECALL, RECORDED_HIDDEN, RECORDED_LIVES, RECORDED_SIGNAL } from './blankTrial'
+import { RECORDED_LESIONS, RECORDED_RECALL, RECORDED_SCALE, RECORDED_HIDDEN, RECORDED_LIVES, RECORDED_SIGNAL } from './blankTrial'
 import { exportJson, isSeed, SeedInput } from './ChamberExperiments'
 import { useSlicedWork } from './useSlicedWork'
 
@@ -66,6 +66,16 @@ export function BlankControls({ state, update, close }: { state: LiveBlank; upda
         {result && <button type="button" onClick={() => exportJson(`HC-15-seed-${result[0].seed}.json`, result)}>Export</button>}
       </div>
       {result && <Lives title={`This run, from seed ${result[0].seed}`} rows={named(summarizeBlank(result))} />}
+      <div className="mirror-result">
+        <strong>Fifth trial: holding a cue while standing still, by network size</strong>
+        <table>
+          <thead><tr><th>Cells</th><th>After 2 dark moments</th><th>After 20</th><th>Links cut</th><th>Never dark</th></tr></thead>
+          <tbody>
+            {RECORDED_SCALE.map((r) => <tr key={r.cells}><td>{r.cells.toLocaleString('en')}</td><td>{r.delays[1].toFixed(2)}</td><td>{r.delays[4].toFixed(2)}</td><td>{r.cut.toFixed(2)}</td><td>{r.lit.toFixed(2)}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <div className="hint">In the fifth trial the body could not move until the wait was over. The cue survived, just as weakly after 20 dark moments as after 2. Larger networks did worse, also when nothing was hidden, so under these growth rules more cells did not help. Shown a second cue, 24-cell networks followed the first one slightly more often.</div>
       <div className="mirror-result">
         <strong>Fourth trial, seeds 6001 to 6100: growing its own memory</strong>
         <table>
