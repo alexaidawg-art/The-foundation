@@ -231,22 +231,32 @@ export function perceive(creature: Creature, world: World, moment: number): Floa
 
 export const best = (q: Float64Array): number => q.reduce((top, v, a) => (v > q[top] ? a : top), 0)
 
-/** A life of learning by trial. `each` is called after every choice, before the body moves. */
-export function live(seed: number, creature: Creature, moments = LIFE, settled = false, each?: (world: World, q: Float64Array, moment: number) => void): World {
-  const world = makeWorld(seededRandom(deriveSeed(seed, 62)), settled)
-  const random = seededRandom(deriveSeed(seed, 63))
-  let x = Float64Array.from(perceive(creature, world, 0))
-  for (let t = 0; t < moments; t++) {
-    const q = creature.layer.run(x)
-    each?.(world, q, t)
-    const action = random() < EXPLORE ? Math.floor(random() * ACTIONS) : best(q)
-    const worth = act(world, action)
-    const next = Float64Array.from(perceive(creature, world, t + 1))
-    const ahead = Math.max(...creature.layer.run(next))
-    creature.layer.learn(x, action, worth + LOOK_AHEAD * ahead - creature.layer.run(x)[action], RATE.start + (RATE.end - RATE.start) * (t / moments))
-    x = next
-  }
-  return world
+/** A life of learning by trial, one moment at a time. */
+export interface Life { creature: Creature; world: World; random: () => number; x: Float64Array; moment: number; length: number }
+
+export function startLife(seed: number, creature: Creature, length = LIFE): Life {
+  const world = makeWorld(seededRandom(deriveSeed(seed, 62)))
+  return { creature, world, random: seededRandom(deriveSeed(seed, 63)), x: Float64Array.from(perceive(creature, world, 0)), moment: 0, length }
+}
+
+/** Chooses, moves and learns from what came of it. Returns what the moment was worth. */
+export function liveOn(life: Life): number {
+  const { creature: { layer }, creature, world, random, x } = life
+  const q = layer.run(x)
+  const action = random() < EXPLORE ? Math.floor(random() * ACTIONS) : best(q)
+  const worth = act(world, action)
+  const next = Float64Array.from(perceive(creature, world, life.moment + 1))
+  const ahead = Math.max(...layer.run(next))
+  const rate = RATE.start + (RATE.end - RATE.start) * Math.min(1, life.moment / life.length)
+  layer.learn(x, action, worth + LOOK_AHEAD * ahead - layer.run(x)[action], rate)
+  life.x = next
+  life.moment++
+  return worth
+}
+
+export function live(seed: number, creature: Creature, moments = LIFE): void {
+  const life = startLife(seed, creature, moments)
+  while (life.moment < moments) liveOn(life)
 }
 
 /** Worth per 100 moments in rooms it has never seen, with no more learning. One move in twenty is random, so nobody gets stuck. */

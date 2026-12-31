@@ -6,6 +6,7 @@ import { createKuramotoState, kuramotoReport, kuramotoWaveform, setKuramotoContr
 import { createStatueState, GRID, statueReport, tickStatue, type StatueState } from './statue'
 import { createLiveTree, treeReport, type LiveTree } from './tree'
 import { blankReport, createLiveBlank, LEARNED, TEST, tickBlank, wiringByTurn, type LiveBlank } from './blank'
+import { chorusReport, createLiveChorus, tickChorus, worthLately, type LiveChorus } from './chorusLive'
 import { createLivePerceptron, perceptronReport, rightLately, tickPerceptron, type LivePerceptron } from './perceptronLive'
 import { createLiveSpotlight, spotlightReport, tickSpotlight, type LiveSpotlight } from './spotlight'
 import { mnemosyneReport, type MnemosyneState } from './mnemosyne'
@@ -39,6 +40,7 @@ export interface ConsciousnessHub {
   blank: LiveBlank
   spotlight: LiveSpotlight
   perceptron: LivePerceptron
+  chorus: LiveChorus
   stimuli: {
     sonar: number
     light: number
@@ -65,6 +67,7 @@ export function createConsciousnessHub(): ConsciousnessHub {
     blank: createLiveBlank(),
     spotlight: createLiveSpotlight(),
     perceptron: createLivePerceptron(),
+    chorus: createLiveChorus(),
     stimuli: {
       sonar: 0.1,
       light: 0.2,
@@ -98,6 +101,7 @@ function stepChambers(hub: ConsciousnessHub, dt: number): ConsciousnessHub {
   tickBlank(hub.blank, dt)
   tickSpotlight(hub.spotlight, dt)
   tickPerceptron(hub.perceptron, dt)
+  tickChorus(hub.chorus, dt)
   const statue = tickStatue(hub.statue, dt)
   const rift = tickKuramoto(hub.rift, dt)
   const abyss = tickIit(hub.abyss, dt, {
@@ -249,6 +253,20 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
       status: recent.length === TEST && meals >= LEARNED ? 'FINDING FOOD' : net.world.meals ? 'EATING NOW AND THEN' : 'NOTHING EATEN YET',
     }
   }
+  if (id === 'chorus') {
+    const { creature, world } = hub.chorus.life
+    const running = creature.on.filter(Boolean).length
+    return {
+      id,
+      title: 'HC-19 The Chorus',
+      theory: 'Many processes at once (inspired by Baars and by the Society of Marvin Minsky)',
+      metrics: { food: world.needs[0], water: world.needs[1], worth: Math.max(0, Math.min(1, worthLately(hub.chorus) / 3)) },
+      labels: { food: 'Need for food', water: 'Need for water', worth: 'Recent success' },
+      waveform: [],
+      report: chorusReport(hub.chorus),
+      status: `${running} OF 5 PROCESSES RUNNING`,
+    }
+  }
   if (id === 'perceptron') {
     const right = rightLately(hub.perceptron)
     return {
@@ -310,6 +328,7 @@ export const CASE_FILE: Record<AnomalyId, string> = {
   mirror: 'A mirror whose reflection was once logged moving the wrong way.',
   observer: 'A sealed booth with one window. The visitor log has entries in the same handwriting for every night shift.',
   mnemosyne: 'A filing room found bricked up behind the service hall. Every folder describes the same visitor differently.',
+  chorus: 'Five radios in one crate, tuned to different stations. Carried together, they are said to keep better time.',
   perceptron: 'A room-sized cabinet of lamps and wires, delivered from a Navy store. The dust on it is newer than the crate.',
   spotlight: 'A theatre found under the lobby. The lamp follows somebody across the stage every evening at closing time.',
   blank: 'A crate delivered to the lobby with no sender. The packing slip lists its contents as "nothing yet".',

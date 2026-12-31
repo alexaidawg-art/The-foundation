@@ -59,3 +59,51 @@ Paired by seed, 95% intervals.
 - A negative result speaks about this creature and this task, not about brains. Its processes do not compete, and none can broadcast to the others.
 - Five is the number built here. A jump at seven or fifty would not be seen.
 - Neither a jump nor its absence is evidence for or against experience.
+
+## Results
+
+Run once, as planned, after the predictions were pushed (`25014cf`). Raw data: [data/hc19-processes.json](data/hc19-processes.json).
+
+| Processes running | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Score | 0.08 | 0.86 | 1.55 | 2.06 | 2.37 | 2.51 |
+| Added by the last one | | 0.78 | 0.69 | 0.50 | 0.32 | 0.14 |
+
+| All five | Score |
+|---|---|
+| All at once, shared (*together*) | 2.51 |
+| All at once, not shared (*apart*) | 2.61 |
+| One after another (*turns*) | 2.23 |
+| All at once, every fifth moment (*beat*) | 1.69 |
+
+| Habit alone, reports cut off, after practice of | 0 | 1,000 | 5,000 | 20,000 | 60,000 | Nothing cut off |
+|---|---|---|---|---|---|---|
+| In the practiced room | -0.49 | 0.80 | 1.47 | 1.75 | **1.95** | 2.64 |
+| In a new room | -0.49 | -0.27 | -0.30 | -0.25 | -0.33 | 2.62 |
+
+| Comparison | Result (95% interval) | Outcome |
+|---|---|---|
+| Main 1, a jump at five | -0.43 (-0.49 to -0.38) | **No jump.** The opposite: ever smaller steps |
+| Main 2, at the same moment | -0.54 (-0.64 to -0.44) | **Not supported.** Taking turns was better |
+| Main 3, sharing | -0.10 (-0.18 to -0.02) | **Not supported.** Private layers were slightly better |
+| Main 4, habit keeps at least half | +0.87 above the mark (0.73 to 1.01) | **Confirmed.** It kept 78% |
+
+All six predictions held. That is less impressive than it sounds: four practice seeds had shown most of the pattern.
+
+What the full creature loses when one process is missing: prediction 0.35, working memory 0.21, episodic memory 0.13, sight 0.03 and drive -0.02 (the last two are not distinguishable from zero).
+
+## What it means
+
+- **No threshold.** The first processes matter most, and none is needed for the others to work.
+- **Processes cover for each other.** Sight is the best process on its own, and yet hardly missed when the other four run, because working memory holds what was just seen.
+- **Fresh beats simultaneous.** With the same number of reports, it was better that something new arrived every moment than that everything arrived together.
+- **Something like a subconscious works.** A skill practiced with all five processes was carried on by a simple layer without sight, memory or drive reports. It held only for the room it was practiced in. Alex's first idea, that much can run without the full system, fits this creature well.
+
+## Limits
+
+- **The task may not need togetherness.** Here votes can simply be added up. A task where the right move depends on combining reports could favor sharing, and would be the fairer test of a workspace. This is the most important next step.
+- Scores have a ceiling: a player who knows everything gets about 3.1. This flattens the last steps, though not enough to hide a jump.
+- The shared layer had 40 cells whatever the number of processes.
+- The habit reads the place and the greater need, so it is not cut off from everything. Its failure in a new room is by design.
+- *Beat* and *turns* had reports of the same average age, but not the same spread in age at each moment.
+- None of this measures presence.
