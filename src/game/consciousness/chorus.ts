@@ -130,7 +130,7 @@ function toward(out: Float64Array, at: number, from: Spot, to: Spot | null): voi
   out[at + 4] = Number(to.y > from.y)
 }
 
-/** What each process reports now. A process that is missing reports nothing. */
+/** What each process reports now. A process that is off reports nothing, but still runs: closed off sight still feeds working memory. */
 export function report(world: World, process: number, out: Float64Array): void {
   const at = START[process]
   out.fill(0, at, at + WIDTH[process])

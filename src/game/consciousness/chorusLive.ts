@@ -20,7 +20,7 @@ export function tickChorus(live: LiveChorus, dt: number): void {
   }
 }
 
-/** Switches one process without starting over. A process that stops leaves nothing behind in the shared reports. */
+/** Switches one process's reports without starting over. A process that stops reporting leaves nothing behind in the shared reports. */
 export function switchProcess(live: LiveChorus, process: number): void {
   const { creature } = live.life
   creature.on[process] = !creature.on[process]
@@ -33,5 +33,5 @@ export const worthLately = (live: LiveChorus) => (live.recent.length ? (live.sum
 export function chorusReport(live: LiveChorus): string {
   const { creature, moment } = live.life
   const running = PROCESSES.filter((_, i) => creature.on[i]).map((p) => PROCESS_LABELS[p].toLowerCase())
-  return `Moment ${moment.toLocaleString('en')}. Running: ${running.length ? running.join(', ') : 'nothing'}. ${MODE_LABELS[creature.mode]}. Worth per 100 moments lately: ${worthLately(live).toFixed(2)}, while still learning and trying random moves. A trained one with all five reaches about 2.5.`
+  return `Moment ${moment.toLocaleString('en')}. Reporting: ${running.length ? running.join(', ') : 'nothing'}. ${MODE_LABELS[creature.mode]}. Worth per 100 moments lately: ${worthLately(live).toFixed(2)}, while still learning and trying random moves. A trained one with all five reaches about 2.5.`
 }

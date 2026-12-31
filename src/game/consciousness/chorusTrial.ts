@@ -1,6 +1,6 @@
 import type { Mode, Process } from './chorus'
 
-/** Summary of docs/data/hc19-processes.json, 40 seeds: worth per 100 moments. `number` is for 0 to 5 processes, over all combinations. */
+/** Summary of docs/data/hc19-processes.json, 40 seeds: worth per 100 moments. `number` is for 0 to 5 kinds of report, over all combinations. */
 export const RECORDED_CHORUS: {
   number: number[]
   modes: Record<Mode, number>

@@ -264,7 +264,7 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
       labels: { food: 'Need for food', water: 'Need for water', worth: 'Recent success' },
       waveform: [],
       report: chorusReport(hub.chorus),
-      status: `${running} OF 5 PROCESSES RUNNING`,
+      status: `${running} OF 5 PROCESSES REPORTING`,
     }
   }
   if (id === 'perceptron') {

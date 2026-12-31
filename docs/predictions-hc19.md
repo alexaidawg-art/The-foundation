@@ -64,7 +64,7 @@ Paired by seed, 95% intervals.
 
 Run once, as planned, after the predictions were pushed (`25014cf`). Raw data: [data/hc19-processes.json](data/hc19-processes.json).
 
-| Processes running | 0 | 1 | 2 | 3 | 4 | 5 |
+| Reports reaching the learning layer | 0 | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|
 | Score | 0.08 | 0.86 | 1.55 | 2.06 | 2.37 | 2.51 |
 | Added by the last one | | 0.78 | 0.69 | 0.50 | 0.32 | 0.14 |
@@ -94,17 +94,30 @@ What the full creature loses when one process is missing: prediction 0.35, worki
 
 ## What it means
 
-- **No threshold.** The first processes matter most, and none is needed for the others to work.
+- **No threshold.** The first reports matter most, and each further one adds less. (Corrected: this is about reports, not about running processes. See below.)
 - **Processes cover for each other.** Sight is the best process on its own, and yet hardly missed when the other four run, because working memory holds what was just seen.
 - **Fresh beats simultaneous.** With the same number of reports, it was better that something new arrived every moment than that everything arrived together.
-- **Something like a subconscious works.** A skill practiced with all five processes was carried on by a simple layer without sight, memory or drive reports. It held only for the room it was practiced in. Alex's first idea, that much can run without the full system, fits this creature well.
+- **Habit works without the reports.** A second layer copied the trained one, and then carried on in the practiced room without sight or memory. This is habit-like copying. It fits Alex's first idea, that much can run without the full system, but does not demonstrate subconscious processing.
 
 ## Limits
 
 - **The task may not need togetherness.** Here votes can simply be added up. A task where the right move depends on combining reports could favor sharing, and would be the fairer test of a workspace. This is the most important next step.
-- Scores have a ceiling: a player who knows everything gets about 3.1. This flattens the last steps, though not enough to hide a jump.
+- A simple player who knows everything gets about 3.1. That is a reference, not a proven ceiling. A ceiling may flatten the last steps, and whether it could hide a jump was not tested.
 - The shared layer had 40 cells whatever the number of processes.
-- The habit reads the place and the greater need, so it is not cut off from everything. Its failure in a new room is by design.
+- The habit reads the place and the greater need, so it is not cut off from everything. Its poor result in a new room is by design.
 - *Beat* and *turns* had reports of the same average age, but not the same spread in age at each moment.
 - None of this measures presence.
 - Added after the review of HC-18: the rooms used for testing are drawn separately, not held back. There are 2,352 ways to place food and water, and a life meets about 370 of them. In four lives that were checked, 31 of 160 test rooms had come up before. So most, but not all, were new.
+
+## Added after review
+
+ChatGPT's review of PR #17 led to these corrections. The plan and the data were not changed.
+
+1. **The 32 combinations switch off reports, not processes.** When sight is off, the learning layer gets no sight report, but the eyes still work behind it and feed working memory. The same holds for finds and needs. So the number test compares how many kinds of report the learning layer can use. It shows how far they can stand in for each other.
+   **It does not test Alex's idea about the number of processes that really run.** That needs a new trial in which a process is switched off at its source, together with all that depends on it.
+2. **Beat and turns compare schedules.** The number of reports and their average age are equal, but not how the information is spread over time. Held reports also keep directions as seen from an earlier place. This is not a test of parallel against sequential thinking.
+3. **Apart is not five separate minds.** It is one layer in which each cell reads one report, with votes added up and one common error to learn from.
+4. **Habit:** 78% is the share of the whole creature's improvement over an unpracticed one, not a ratio of scores. In a new room the habit improved a little over an unpracticed one, by 0.16 (0.08 to 0.25), although its score stayed below zero. So "none" was wrong; it was about 5%.
+
+**Proposed for a second trial (with ChatGPT):** switch processes off at the source, and separately cut only their reports. Use a cue whose meaning depends on a rule that changes, next to a matched task where votes can simply be added. Compare additive votes, private layers with a small layer that joins them, and a fully shared layer of equal size.
+A task that added votes cannot solve by construction would only show a property of the design, not evidence for a workspace.

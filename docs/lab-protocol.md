@@ -81,9 +81,10 @@ Predictions were committed before each run. See [predictions and results](predic
 ## HC-19 — The Chorus (protocol HC-19-v1)
 
 - **Question:** suggested by Alex: does something change when five or more processes run at once? What still works, like a subconscious, when they are cut off?
-- **Versions:** all 32 combinations of five processes; all five at once, on a shared beat, taking turns, or without sharing; and a habit that takes over after practice.
-- **Result:** no jump at five, and no gain from running at the same moment or from sharing. Habit alone kept 78% of the skill in the practiced room.
-- **Next:** a task in which the right move depends on combining reports, as a fairer test of sharing.
+- **Versions:** all 32 combinations of five reports; all five at once, on a shared beat, taking turns, or with private cells; and a habit that takes over after practice.
+- **Result:** no jump at the fifth report, and no gain from a common beat or from sharing. Habit alone kept 78% of the improvement in the practiced room.
+- **Not tested:** the number of processes that really run. A switched-off process still fed the others.
+- **Next:** switch processes off at the source, and use a task in which the right move depends on combining reports.
 
 Predictions were committed before the run. See [predictions and results](predictions-hc19.md).
 
