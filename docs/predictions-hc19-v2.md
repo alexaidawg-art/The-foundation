@@ -45,3 +45,54 @@ Paired by seed, 95% intervals, on the choosy task unless noted.
 - Five is the number built here. A jump at another number would not be seen.
 - Averages over all orders can hide a jump that appears in one order only. The largest single step will be reported as well.
 - Nothing here measures presence, experience or brains.
+
+---
+
+# Results
+
+Added after the run. Everything above is as committed in `369b40f`. All 1,600 records are in [`data/hc19-fair.json`](data/hc19-fair.json). 32 seeds, 95% intervals.
+
+| Processes really running | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Choosy task | -0.29 | -0.08 | 0.19 | 0.60 | 1.18 | 1.94 |
+| Simple task | 0.17 | 0.53 | 0.97 | 1.45 | 2.01 | 2.66 |
+
+| All five, by design | Choosy | Simple |
+| --- | --- | --- |
+| Every cell reads everything | 1.94 | 2.66 |
+| Private cells, joined in a small layer | 1.81 | 2.54 |
+| Private cells, votes added up | 1.17 | 2.51 |
+| Shared, all report every 5th moment | 0.89 | 1.88 |
+| Shared, one report after another | 1.10 | 2.30 |
+
+| Question | Result |
+| --- | --- |
+| Main 1, a jump at five | **Above zero:** +0.383 (0.288 to 0.479). Simple task: +0.187 (0.133 to 0.240) |
+| Main 2, beat minus turns | -0.208 (-0.303 to -0.113). Simple task: -0.421 (-0.497 to -0.344) |
+| Main 3, sharing where it is needed | +0.617 (0.480 to 0.754) |
+| Main 4, sight off at the source, minus only its report cut | -2.121 (-2.218 to -2.024) |
+
+| Prediction | Outcome |
+| --- | --- |
+| V1 no jump at five | **Wrong**, in both tasks |
+| V2 beat worse than turns | Held |
+| V3 sharing helps in the choosy task, by at least 0.3 more | Held |
+| V4 sight off at the source costs at least 1 | Held |
+| V5 without drive: choosy falls by at least 0.5, simple by less than 0.2 | Held: 1.01 (0.90 to 1.12) and 0.03 (-0.03 to 0.10) |
+| V6 fusion within 0.2 of shared | Held on average: 0.126 lower (0.017 to 0.234) in the choosy task, 0.124 lower (0.057 to 0.192) in the simple one |
+
+## What this says
+
+- **The more processes really run, the more the next one adds.** This is the opposite of the first trial. By the criterion set beforehand, Alex's first idea passed and my prediction failed.
+- **But it is a growing slope, not a switch at five.** Every step is larger than the one before: 0.22, 0.27, 0.40, 0.59, 0.75 in the choosy task.
+- **The reason seems to be that some processes unlock others** (looked at afterwards, so not a planned test). Without sight almost nothing works, and in the choosy task the places are of little use without drive. Averaged over all orders, a late process is more likely to find its partners present. With sight and drive always on, the extra gain of the last process is gone: +0.004 (-0.108 to 0.116) in the choosy task and +0.057 (-0.003 to 0.116) in the simple one.
+- **Part of this was built in.** That memory and forecast need sight is a rule of this world, and so is the need for drive in the choosy task.
+- **At the same moment still loses** to one after another, in both tasks.
+- **A narrow meeting point is almost enough.** Private processes that meet in one small layer beat added votes by 0.643 (0.558 to 0.728) in the choosy task, and not measurably in the simple one: +0.027 (-0.067 to 0.122). Full sharing is a little better than the meeting point in both.
+- **As warned above,** that added votes lose the choosy task follows from arithmetic. It shows what the design can do, and is no evidence for a workspace in brains.
+
+## Limits
+
+- One small world, five processes chosen by hand, one learning rule. The rates were chosen for shared, fusion and votes, not for the two schedules.
+- Creatures without sight learned without sight. Nothing here shows what happens when a grown creature loses it.
+- Nothing here measures presence, experience or brains.

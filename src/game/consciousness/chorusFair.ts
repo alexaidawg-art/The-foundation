@@ -80,6 +80,7 @@ export function knowingFair(w: World): number {
 }
 const far = (w: World, i: number) => Math.abs(w.sites[i].x - w.me.x) + Math.abs(w.sites[i].y - w.me.y)
 
+export const learningRoom = (seed: number, task: Task, blind = false) => world(seed, 90, task, false, blind)
 export const examRoom = (seed: number, task: Task, blind = false) => world(seed, 100, task, true, blind)
 
 /** `source`: a process that is off does not run. Otherwise only its report is cut, as in the first trial. */
@@ -98,7 +99,7 @@ export interface FairResult { seed: number; task: Task; design: Design; on: stri
 export function runFair(seed: number, task: Task, on = '11111', design: Design = 'shared', source = true, life = FAIR_LIFE): FairResult {
   const blind = source && on[0] === '0'
   const creature = makeFair(seed, on, design)
-  const self = startLife(seed, creature, life, world(seed, 90, task, false, blind))
+  const self = startLife(seed, creature, life, learningRoom(seed, task, blind))
   self.rate = { start: FAIR_RATE[task], end: FAIR_RATE[task] / 10 }
   while (self.moment < life) liveOn(self)
   creature.held.fill(0)
