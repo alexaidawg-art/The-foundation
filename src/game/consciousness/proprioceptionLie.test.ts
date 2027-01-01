@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ARMS, CONDITIONS, DIRECTIONS, EXAM_TARGETS, MODES, REPORT_BUDGET, SCHEDULES, TRIPLES,
   conditionFactors, fitComposition, fitFactor, fitIndependent, makeReports, runProprioceptionEpisode,
@@ -76,10 +77,49 @@ describe('Proprioception Lie', () => {
       for (const arm of ARMS) {
         for (const k of ['bodyTrue', 'gridTrue', 'passiveGridTrue', 'jointTrue'] as const) {
           const p = a.arms[arm][k]
-          if (p !== null) expect(p).toBeGreaterThanOrEqual(0), expect(p).toBeLessThanOrEqual(1 + 1e-12)
+          if (p !== null) {
+            expect(p).toBeGreaterThanOrEqual(0)
+            expect(p).toBeLessThanOrEqual(1 + 1e-12)
+          }
         }
       }
       if (schedule === 'activeOnly') expect(a.arms.factor.declaration).toBeNull()
     }
+  })
+})
+
+// Reconstruct every archived episode from its seed; the recording format is
+// intentionally compact but includes explicit column labels.
+describe('Proprioception Lie recorded cohort', () => {
+  it('replays the full preregistered corpus and matches the two composition implementations', () => {
+    const fields = ['bodyTrue', 'gridTrue', 'passiveGridTrue', 'jointTrue', 'declaration',
+      'bodyChoice', 'gridChoice', 'bodyHits', 'gridHits'] as const
+    let count = 0
+    for (const schedule of SCHEDULES) {
+      const archive = JSON.parse(readFileSync('docs/data/proprioception-' + schedule + '.json', 'utf8'))
+      expect(archive.protocol).toBe('proprioception-lie-v1')
+      expect(archive.schedule).toBe(schedule)
+      expect(archive.rowFields).toEqual(['seed', 'condition', 'truth_BPW', 'reportCount', ...ARMS])
+      expect(archive.armFields).toEqual(fields)
+      const expected = []
+      for (let seed = 16001; seed <= 16128; seed++) for (const condition of CONDITIONS) {
+        const e = runProprioceptionEpisode(seed, condition, schedule)
+        expected.push([seed, condition, e.truth, e.reportCount,
+          ...ARMS.map(arm => fields.map(field => e.arms[arm][field]))])
+        for (const k of ['bodyTrue', 'gridTrue', 'passiveGridTrue', 'jointTrue'] as const) {
+          expect(e.arms.factor[k]).toBeCloseTo(e.arms.composition[k]!, 12)
+        }
+        for (const k of ['declaration', 'bodyChoice', 'gridChoice', 'bodyHits', 'gridHits'] as const) {
+          expect(e.arms.factor[k]).toEqual(e.arms.composition[k])
+        }
+        if (schedule === 'activeOnly') {
+          expect(e.arms.factor.bodyTrue).toBeCloseTo(0.25, 12)
+          expect(e.arms.factor.declaration).toBeNull()
+        }
+        count++
+      }
+      expect(archive.rows).toEqual(expected)
+    }
+    expect(count).toBe(1920)
   })
 })
