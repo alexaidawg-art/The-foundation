@@ -32,17 +32,19 @@ export class Fusion implements Net {
   private readonly w: Float64Array
   private readonly h: Float64Array
   private readonly reads: number[][]
-  constructor(reads: number[][], random: () => number) {
+  private readonly inputs: number
+  constructor(reads: number[][], random: () => number, inputs = SENSES) {
     this.reads = reads
+    this.inputs = inputs
     this.h = new Float64Array(reads.length)
-    this.w = Float64Array.from({ length: reads.length * (SENSES + 1) }, () => gaussian(random) * 0.3)
+    this.w = Float64Array.from({ length: reads.length * (inputs + 1) }, () => gaussian(random) * 0.3)
     this.out = new Layer(reads.length, Array.from({ length: JOINT }, () => reads.map((_, i) => i)), random)
   }
   get weights() { return this.out.weights + this.reads.reduce((sum, r) => sum + r.length + 1, 0) }
   run(x: Float64Array): Float64Array {
     this.reads.forEach((read, c) => {
-      const at = c * (SENSES + 1)
-      let sum = this.w[at + SENSES]
+      const at = c * (this.inputs + 1)
+      let sum = this.w[at + this.inputs]
       for (const i of read) if (x[i]) sum += this.w[at + i] * x[i]
       this.h[c] = Math.tanh(sum)
     })
@@ -53,10 +55,10 @@ export class Fusion implements Net {
     const slope = this.out.slopes(action)
     this.out.learn(this.h, action, error, rate)
     this.reads.forEach((read, c) => {
-      const at = c * (SENSES + 1)
+      const at = c * (this.inputs + 1)
       const push = rate * error * slope[c] * (1 - this.h[c] ** 2)
       for (const i of read) if (x[i]) this.w[at + i] += push * x[i]
-      this.w[at + SENSES] += push
+      this.w[at + this.inputs] += push
     })
   }
 }
