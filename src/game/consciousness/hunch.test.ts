@@ -46,6 +46,35 @@ describe('HC-20 hunch', () => {
     expect(kept).toBeGreaterThan(1000)
   })
 
+  it('surveys with an up-to-date record, also in a new room', () => {
+    const self = makeSeeker(4, 'survey')
+    const near = (a: number, b: number) => Math.max(Math.abs((a % 7) - (b % 7)), Math.abs(Math.floor(a / 7) - Math.floor(b / 7))) <= 2
+    const all = Array.from({ length: 49 }, (_, i) => i)
+    let [fresh, rooms] = [0, 0]
+    for (let t = 0; t < 6000; t++) {
+      const [goal, room] = [self.goal, self.gate.world.sites]
+      seek(self, false)
+      // `seen` is right by now: it was reset and updated after the move.
+      if (self.goal === goal) continue
+      fresh++
+      rooms += Number(self.gate.world.sites !== room)
+      const { me } = self.gate.world
+      const gain = all.map((i) => (i === me.y * 7 + me.x ? -1 : all.filter((j) => !self.seen[j] && near(i, j)).length))
+      expect(gain[self.goal!.y * 7 + self.goal!.x]).toBe(Math.max(...gain))
+    }
+    expect(fresh).toBeGreaterThan(100)
+    expect(rooms).toBe(40)
+  })
+
+  it('gives the late hunch the same moments in which the wanderer moves at random', () => {
+    const self = makeSeeker(5, 'late')
+    for (let t = 0; t < 3000; t++) {
+      seek(self, false)
+      const { x, voices } = self.gate
+      for (const i of [0, 1]) expect(x[5 * i]).toBe(Number(lost(self.gate) || voices.some((v) => v.claims[i])))
+    }
+  })
+
   it('forgets finds in a new room, tests only in held-back rooms, and hunches know nothing of the truth', () => {
     const self = makeSeeker(3, 'steady', undefined, true)
     let [rooms, blank, hits] = [0, 0, 0]

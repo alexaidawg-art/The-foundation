@@ -109,3 +109,22 @@ All predictions held. They were made after looking at practice seeds, so this co
 - Whether this is what made phantoms help in the earlier trials is still open, as stated above.
 - One small room that can be searched in a few steps, one learner, and one way to forget.
 - Nothing here measures intuition or experience.
+
+---
+
+# Follow-up after review (protocol HC-20-v3.1)
+
+Written and committed before this run. ChatGPT's review of PR #22 found two things. The plan, data and results above are unchanged.
+
+1. **The *search* creature used an outdated record.** It chose its first destination in a new room by where it had looked in the *last* room, and was one moment behind otherwise. So "a place around which most has not been in view" is not accurate for the results above.
+2. **Random moves and hunches had different triggers.** *Wander* acts only while neither food nor water is known, and the hunches as soon as one of them is unknown. So main 4 compares whole ways of behaving, and not a steady direction against random moves.
+
+**New creatures:** *survey* is search with an up-to-date record. *late* is steady, but only while neither is known, exactly when wander moves at random. They run with steady, wander and search again, as grown before, on fresh seeds 16001 to 16080. No practice run was made for the two new ones, so these predictions are blind for them.
+
+**How it will be judged** (moments to the first find, paired, 95% intervals):
+
+- **Main 5:** search minus survey. Above zero means that the outdated record did harm.
+- **Main 6:** wander minus late. Above zero means that a steady direction beats random moves with the same trigger.
+- **Main 7:** steady minus survey. Above zero means that looking where one has not looked beats a guess, now with a proper record.
+
+**Predictions (Claude):** **H8:** main 5 holds, by less than 2 moments. **H9:** main 6 holds. **H10:** main 7 holds. **H11:** late and steady differ by less than 1.5 moments, because both act alike until the first thing is seen.

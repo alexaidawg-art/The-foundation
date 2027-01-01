@@ -8,13 +8,19 @@ export const HUNCH_PROTOCOL = 'HC-20-v3'
  * What fills the gap while no sense or memory reports a place. The two numbers for how sure it is stay at 0 in every case.
  * none: nothing. presence: only "there is a report", without a direction. restless: a new made-up place every moment.
  * steady: one made-up place, kept until it is reached. search: a place where much has not been in view yet, kept until it is reached.
+ * Its record lags by one moment, and the first place in a new room still goes by the last room. Kept as recorded; survey is the corrected one.
  * wander: nothing, and moves are random while neither food nor water is known.
  */
 export const HUNCHES = ['none', 'presence', 'restless', 'steady', 'search', 'wander'] as const
-export type Hunch = (typeof HUNCHES)[number]
+/**
+ * Follow-up after review. survey: search with an up-to-date record. late: steady, but only while neither food nor water is known,
+ * the same moments in which wander moves at random.
+ */
+export const FOLLOW_UP = ['steady', 'late', 'wander', 'search', 'survey'] as const
+export type Hunch = (typeof HUNCHES)[number] | (typeof FOLLOW_UP)[number]
 export const HUNCH_LABELS: Record<Hunch, string> = {
   none: 'No hunch', presence: 'Only "there is something"', restless: 'A new made-up place every moment', steady: 'One made-up place until reached',
-  search: 'Heads for what it has not seen', wander: 'Moves at random',
+  search: 'Heads for what it has not seen', survey: 'Heads for what it has not seen, up to date', late: 'One made-up place, only if neither is known', wander: 'Moves at random',
 }
 export const HUNCH_TEST = 24000
 const CELLS = ROOM * ROOM
@@ -32,18 +38,27 @@ export function makeSeeker(seed: number, hunch: Hunch, brain: Brain = makeBrain(
   gate.forgets = true
   const random = seededRandom(deriveSeed(seed, heldBack ? 501 : 500))
   const self: Seeker = { gate, goal: null, seen: Array<boolean>(CELLS).fill(false), searching: true, dark: 0, views: 0, since: 0, waits: [] }
+  const current = Array<boolean>(CELLS).fill(false)
+  let room = gate.world.sites
   const invent = (me: Spot): Spot => {
     // Every kind draws the same number of times.
     const [made, tie] = [spot(random), random()]
-    if (hunch !== 'search') return made
-    const gain = Array.from({ length: CELLS }, (_, i) => (same(at(i), me) ? -1 : self.seen.filter((s, j) => !s && near(at(i), at(j))).length))
+    if (hunch !== 'search' && hunch !== 'survey') return made
+    const seen = hunch === 'survey' ? current : self.seen
+    const gain = Array.from({ length: CELLS }, (_, i) => (same(at(i), me) ? -1 : seen.filter((s, j) => !s && near(at(i), at(j))).length))
     const most = Math.max(...gain)
     const choices = gain.flatMap((g, i) => (g === most ? [i] : []))
     return at(choices[Math.floor(tie * choices.length)])
   }
   gate.hint = ({ world }, x) => {
     if (hunch === 'none' || hunch === 'wander') return
+    if (hunch === 'survey') {
+      if (world.sites !== room) current.fill(false)
+      room = world.sites
+      view(current, world.me)
+    }
     if (hunch === 'restless' || !self.goal || world.trip === 0 || same(self.goal, world.me)) self.goal = invent(world.me)
+    if (hunch === 'late' && !lost(gate)) return
     for (const i of [0, 1]) if (unknown(gate, i)) {
       if (hunch === 'presence') x[5 * i] = 1
       else toward(x, 5 * i, world.me, self.goal)
@@ -55,14 +70,16 @@ export function makeSeeker(seed: number, hunch: Hunch, brain: Brain = makeBrain(
   return self
 }
 
-function look(self: Seeker): number {
+/** Marks what is in view from `me`, and counts what is new. */
+function view(seen: boolean[], me: Spot): number {
   let fresh = 0
-  for (let i = 0; i < CELLS; i++) if (!self.seen[i] && near(at(i), self.gate.world.me)) {
-    self.seen[i] = true
+  for (let i = 0; i < CELLS; i++) if (!seen[i] && near(at(i), me)) {
+    seen[i] = true
     fresh++
   }
   return fresh
 }
+const look = (self: Seeker) => view(self.seen, self.gate.world.me)
 
 /** One moment. It also keeps count of how much new ground comes into view while nothing is known, and how long the first find in each room takes. */
 export function seek(self: Seeker, learning: boolean, length = LIFE): number {
