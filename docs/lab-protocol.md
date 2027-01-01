@@ -88,6 +88,15 @@ Predictions were committed before each run. See [predictions and results](predic
 
 Predictions were committed before the run. See [predictions and results](predictions-hc19.md).
 
+## HC-20 — The Filter (protocol HC-20-v1)
+
+- **Question:** suggested by Alex after HC-19: do more processes make noise, so that a creature reacts to its inside instead of the world? Or does that depend on a filter?
+- **Versions:** 0 to 20 extra processes that are truthful, hold on to made-up places, or make up new ones all the time. The filter is open, earned by checking, given to the wrong ones, or set by hand.
+- **Result:** numbers did no harm. Made-up reports halved the score, a filter of earned trust repaired it, and taking that filter away undid it.
+- **Open:** with the filter, 20 phantoms were slightly better than none. Why is not settled.
+
+Predictions were committed before the run. See [predictions and results](predictions-hc20.md).
+
 ## Research proposals and collaboration
 
 - Every chamber should declare its hypothesis, signals, intervention, control, predicted outcome, limitations, and reproducibility plan.

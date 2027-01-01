@@ -1,0 +1,55 @@
+import { useState } from 'react'
+import { isSeed, SeedInput } from './ChamberExperiments'
+import { EXTRAS, GATES, KINDS, type Gate, type Kind } from './filter'
+import { createLiveFilter, PACES, setGate, type LiveFilter } from './filterLive'
+import { RECORDED_FILTER } from './filterTrial'
+
+const KIND_LABELS: Record<Kind, string> = { truthful: 'Truthful', phantom: 'Phantoms: stick to a made-up place', static: 'Static: a new made-up place every moment' }
+const GATE_LABELS: Record<Gate, string> = { open: 'Open: all count the same', trust: 'Trust: counts by past success', swapped: 'Swapped: trust given to the wrong ones', genuine: 'Made-up reports left out by hand' }
+
+export function FilterControls({ state, update, close }: { state: LiveFilter; update: (next: LiveFilter) => void; close: () => void }) {
+  const [seed, setSeed] = useState('2026')
+  const { mind } = state
+  const restart = (extra: number, kind: Kind) => update(createLiveFilter(isSeed(seed) ? Number(seed) : 2026, extra, kind, mind.gate, state.speed))
+  return (
+    <div className="mirror-controls chamber">
+      <div className="hint">The creature of HC-19, in company. Extra processes also tell it where food and water are. Some report what is there, others make it up. Is a crowd harmful in itself, or only without a filter?</div>
+      <label>Filter (changes at once)
+        <select value={mind.gate} onChange={(e) => update(setGate(state, e.target.value as Gate))}>
+          {GATES.map((g) => <option key={g} value={g}>{GATE_LABELS[g]}</option>)}
+        </select>
+      </label>
+      <label>Extra processes (starts a new life)
+        <select value={mind.extra} onChange={(e) => restart(Number(e.target.value), mind.kind)}>
+          {EXTRAS.map((n) => <option key={n} value={n}>{n}</option>)}
+        </select>
+      </label>
+      <label>What they report (starts a new life)
+        <select value={mind.kind} onChange={(e) => restart(mind.extra, e.target.value as Kind)}>
+          {KINDS.map((k) => <option key={k} value={k}>{KIND_LABELS[k]}</option>)}
+        </select>
+      </label>
+      <label>Speed
+        <select value={state.speed} onChange={(e) => update({ ...state, speed: Number(e.target.value) })}>
+          {PACES.map((v) => <option key={v} value={v}>{v.toLocaleString('en')} moments per second</option>)}
+        </select>
+      </label>
+      <SeedInput value={seed} onChange={setSeed} />
+      <button type="button" onClick={() => restart(mind.extra, mind.kind)}>Start over with this seed</button>
+      <div className="mirror-result">
+        <strong>Recorded trial, 40 seeds: score by extra processes</strong>
+        <table>
+          <thead><tr><th>Company and filter</th>{EXTRAS.map((n) => <th key={n}>{n}</th>)}</tr></thead>
+          <tbody>{RECORDED_FILTER.scores.map((r) => <tr key={r.label}><td>{r.label}</td>{r.worth.map((v, i) => <td key={i}>{v === null ? '' : v.toFixed(2)}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <div className="mirror-result">
+        <strong>Best-valued move points to something truly there, 20 phantoms</strong>
+        <table><tbody>{RECORDED_FILTER.followed.map((r) => <tr key={r.label}><td>{r.label}</td><td>{Math.round(r.share * 100)}%</td></tr>)}</tbody></table>
+      </div>
+      <div className="hint">The crowd was not the problem: truthful company raised the score. Made-up reports halved it, and trust earned by checking brought all of it back. Trust given to the wrong processes did not. When a trained creature lost its filter, its score fell by more than half and its choices pointed to real things less often.</div>
+      <div className="hint">A toy, not a model of any drug or illness. Scores for finding food say nothing about presence or experience.</div>
+      <button type="button" onClick={close}>Close</button>
+    </div>
+  )
+}
