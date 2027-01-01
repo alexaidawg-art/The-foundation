@@ -1,0 +1,48 @@
+# Gemini challenge #1 and #2 — silent swap and memory budgets (protocol v1)
+
+Issue #28. These are deterministic headless comparisons of explicit algorithms, not consciousness or new subjective memory mechanisms. The two experiments use disjoint practice/held-out cohorts. No map, chamber registry, or existing experiment is modified.
+
+## 1. Silent swap: does surprise-gated overwrite revise stale beliefs?
+
+A hidden target is either left or right (balanced random starting side); the learner chooses one direction every step without gaining additional information from its choice. Each life has 100 moments, with a uniformly randomized hidden intervention boundary in 40–60. Before ordinary steps, a cue is visible with probability .55, and visible cues are correct with probability .85. A forced contradictory cue at the boundary is identical between **swap** (target actually relocates) and **falseCue** (target stays put). Sham keeps target and forces a correct cue. Thereafter ordinary emissions resume. Each world uses paired independent RNG streams for cue visibility/accuracy and tie choices; swap and falseCue are observationally identical through the intervention. The true location, intervention time, world label and result correctness are not given to the learner. This models choosing a direction from noisy observations with body motion disabled, not navigation or recurrent biological memory.
+
+All learners implement one scalar state, update once per moment, and choose its sign relative to neutral (or posterior .5). Exact ties use paired randomized choices:
+- **FixedDecay:** accumulated observed signed cues with retention .95 per moment and 0 input when absent.
+- **SurpriseOverwrite:** same decay and input except an observed cue conflicting with decayed accumulator by magnitude >1 replaces that accumulator with the new cue.
+- **Recency:** same accumulation with .65 decay; ordinary faster-forgetting baseline.
+- **Bayes:** two-state hidden Markov filter using a fixed .02 state-switch hazard and the .85 measurement accuracy, initialized uniform. This baseline has the observation likelihood supplied, not the true boundary or world process; its hazard is an approximate prior, not the actual intervention distribution. Compare to distinguish the value of structured update from overwrite.
+
+Primary endpoints, per seed and paired across policies, are error counts in moments boundary through boundary+11:
+1. SurpriseOverwrite minus FixedDecay in true swap: predict negative signed difference (fewer stale errors), approximate 95% paired interval entirely below zero.
+2. SurpriseOverwrite minus FixedDecay in falseCue: predict positive signed difference (cost of reacting to a single misleading cue), interval entirely above zero.
+Descriptive: pre-boundary errors over equally long window; boundary wrong-choice share; first t with three consecutive correct choices (censor at life end, report failures and restricted mean with null assigned horizon+1 = 101-boundary-1; i.e. boundary to latest first possible run has STEPS-boundary-3, substitute STEPS-boundary for null); recency and Bayes comparisons; sham false errors; pre-boundary initial-direction choices. No inference about "self" or motivation. The interventions change truth and cue process by design, making adaptation-vs-stability tradeoffs testable, not proving surprise gating is generally better.
+
+## 2. Prediction-error memory budget: does keeping surprises improve delayed recall?
+
+Each of 512 moments produces a unique event ID (moment index), one of four observed contexts, a binary sensory signal, and an independently random 16-bit payload. For each seed a context's preferred signal is counterbalanced randomly. With .12 probability an event's sensory signal differs from its context's preferred sign (**rare**), otherwise routine. Rare status is scoring-only. Neither the signal nor rarity predicts the payload or future query; the payload is unpredictable and an unavailable item must abstain, not guess. A common online Beta(1,1) frequency predictor estimates probability of observed signal based only on previous visible signals in that context; surprise priority = 1 minus that probability, before updating. All policies carry the same four predictor count pairs. This predictor is hand-designed; no future event labels, query keys or rare tags leak into storage rules.
+
+Matched exogenous requests: after a warmup of 128 moments, one live delayed query per moment, delay sampled uniformly from 4,16,64,128 (independent of signal rarity, payload, store and other RNG streams); it returns a payload if resident and touches that stored entry. A separate incidental access every eligible moment samples an earlier event from last 128, with .7 probability favoring IDs divisible by seven (if any), otherwise uniform. This creates meaningful repeated access without a future-relevance leak; incidental retrieval has its own hit/trial counts, independently from the live-query metric. Before live query, four read-only diagnostic probes at each delay after warmup have no effect on policy state or operation accounting. All accesses occur before insertion of the current event; exact payload match counts. A policy can see a query's event ID but not its target payload absent a stored entry. The event generator is not available to the storage policy.
+
+Every policy has K in {8,24,64} payload slots with identical types of metadata (ID, payload, stored surprise, last touch, read count). One insertion opportunity per observed item per time, exact same streams and total actions. Policies:
+- FIFO evicts oldest event.
+- LRU evicts least recent successful access/insertion, age tie-break.
+- Surprise retains top-K by its observation-time priority (tie admits newer).
+- Reservoir standard uniform sampling over all arrivals.
+- LFU evicts lowest successful-read count, age tie-break (ordinary baseline with no aging; can lock early).
+Every slot is a full record; all except reservoir scan slots at eviction for simple auditability rather than optimized data structures; retrieval scans slots. Count actual writes, retrieval slot visits and eviction comparisons, max occupancy, and final resident IDs; these operational counts are not precise CPU equivalence and do not claim optimized systems fairness. Memory metadata/counters are constant common overhead; random functions use independent per-seed RNG. No event history beyond the slots and shared predictor is available to learner.
+
+Main endpoints at K=24:
+1. Surprise minus FIFO live delayed-query accuracy, paired per seed. Predict negative (rarity does not predict future usefulness; long-lived surprises displace recent items), 95% interval below zero.
+2. For diagnostic probes aggregated over delays 64 and 128, compare (surprise minus reservoir rare hit fraction) minus (surprise minus reservoir routine hit fraction), paired per seed. Predict positive, 95% interval above zero (selective rarity retention rather than globally useful memory). If a seed lacks rare or routine probes for these delays, keep the record; report missing metric and count rather than fabricate a success/failure. This is very unlikely with 768 probes per seed.
+Descriptive: all capacities, policies, live and incidental accuracy, rare/routine per delay, operation costs. A strong result for rare retention is not general memory superiority; diagnostic queries are deliberately class-neutral and independent of future utility. Separating rare from routine detects bias that an overall average could miss. There is no retrieval reconstruction or reward-learning claim; abstention from random payload guessing is hard-coded across all arms.
+
+## Locked cohorts and analysis
+
+Practice seeds 280001–280003 only, viewed before preregistration. Practice #1 post-window errors for swap: fixed 8.33, surprise 1.33, recency 1.33, Bayes 2.00; falseCue fixed 0, surprise 2.67, recency 3.33, Bayes 2.00. Practice #2 K24 live: FIFO .511, LRU .508, surprise .096, reservoir .074, LFU .030. These previews informed predictions; confirmatory predictions are not blind to this pattern.
+
+Run once: #1 seeds 280101–280200 × 3 worlds × 4 rules = 1,200 lives; #2 seeds 280201–280300 × 3 capacities × 5 rules = 1,500 lives. No excluded seed or optional stopping. No confirmatory runs before implementation and this protocol are published on GitHub, and exact branch content is verified. Fixed point estimate is mean of seed-level contrasts, approximate paired 95% normal interval = mean ± 1.96 × sample SD/√n; no pooling timesteps as independent observations. No multiplicity adjustment; four primary contrasts are separately scoped to questions, descriptive endpoints not confirmatory tests.
+
+Run: Node 24+ `node --experimental-strip-types scripts/run-gemini-memory.ts`; for practice only append `--practice`. Every seed-condition-policy record will be archived in `docs/data/gemini-memory-revision.json` and `docs/data/gemini-memory-budget.json`. The revision archive contains full choices/cues, boundary and initial truth sufficient to reconstruct errors; the memory archive contains all strata, operation counts and final slots, with each event and query generated exactly by `memoryEvidence(seed)`. Deterministic replay can regenerate every result; archive tests cover roster uniqueness/completeness and first held-out seed exact replay per experiment. Before the archives are published, practice tests only run on practice seeds. Final archive tests require both files.
+
+No simulated suffering, no real-world agents, no claim that an overwrite heuristic, novelty score or bounded store demonstrates subjective experience.
+
