@@ -109,7 +109,7 @@ export function makeCase(family: LayoutFamily, seed: number): MapCase {
   throw new Error('map generation exhausted')
 }
 function blockedMask(grid: Grid, p: number): number {
-  return ACTIONS.reduce((m, a) => m | (grid[move(p, a)] ? 1 << a : 0), 0)
+  return ACTIONS.reduce<number>((m, a) => m | (grid[move(p, a)] ? 1 << a : 0), 0)
 }
 function feature(p: number, goal: number, mask: number): number {
   const dx = Math.sign(goal % SIDE - p % SIDE) + 1

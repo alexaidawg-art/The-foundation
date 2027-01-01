@@ -34,3 +34,75 @@ Primary paired contrast disrupted hybrid-minus-pure-habit success (predict posit
 ## Archived runs
 
 The public plan and code precede the confirmatory data. Use Node 24+: `node --experimental-strip-types scripts/run-gemini-transfer.ts`. All rows retained in the JSON files; no subjective awareness/intuition claim.
+
+---
+
+## Results added after the fixed runs
+
+The preregistration and exact implementation were publicly published and verified at commit [a4e63c7](https://github.com/alexaidawg-art/The-foundation/commit/a4e63c7a1974dea4eeab24808542452501121637) (tree `4b8ad22897760b0d3b64e6855f653f2c52385de6`) before executing either held-out cohort. All 100 seeds per trial were retained. Complete [transfer archive](data/gemini-transfer.json) and [habit archive](data/gemini-habit.json). Reproduction uses the original implementation and script; focused test replays both full cohorts exactly.
+
+### Test 7: zero-shot layout transfer
+
+4,800 distinct training occupancy bitstrings and 400 distinct exam bitstrings: **zero overlap**, independently confirmed by the layout hashes as well (4,800 and 400 distinct hashes, zero shared). We assessed all seeds jointly, not just the corresponding seed's training layouts.
+
+| Test family | Policy | Success | Capped steps | Moves | BFS calls | Nodes popped | Candidate action scores |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Open | Trained | 79% | 39.09 | 39.09 | 0 | 0 | 113.01 |
+| | Greedy | 97% | 14.52 | 14.52 | 0 | 0 | 42.01 |
+| | Optimistic | 100% | 8.98 | 8.98 | 8.98 | 317.52 | 0 |
+| | Oracle (privileged) | 100% | 8.42 | 8.42 | 8.42 | 267.74 | 0 |
+| Maze | Trained | 17% | 128.51 | 128.51 | 0 | 0 | 250.06 |
+| | Greedy | 18% | 124.88 | 124.88 | 0 | 0 | 233.22 |
+| | Optimistic | 100% | 27.43 | 27.43 | 27.43 | 1,012.71 | 0 |
+| | Oracle (privileged) | 100% | 18.19 | 18.19 | 18.19 | 440.79 | 0 |
+| Loop | Trained | 43% | 92.48 | 92.48 | 0 | 0 | 241.38 |
+| | Greedy | 55% | 74.97 | 74.97 | 0 | 0 | 186.53 |
+| | Optimistic | 100% | 15.73 | 15.73 | 15.73 | 598.43 | 0 |
+| | Oracle (privileged) | 100% | 10.53 | 10.53 | 10.53 | 255.81 | 0 |
+| Moving | Trained | 81% | 41.59 | 41.18 | 0 | 0 | 121.22 |
+| | Greedy | 98% | 19.98 | 19.53 | 0 | 0 | 64.30 |
+| | Optimistic | 100% | 15.74 | 15.28 | 15.28 | 523.37 | 0 |
+| | Oracle (privileged) | 100% | 15.43 | 14.88 | 14.88 | 456.05 | 0 |
+
+No collisions (all arms can see the next cell). Capped steps include failures. Oracle knows the current goal, not the future moving goal. Nodes popped and candidate scores are different units, not a compute-matched comparison.
+
+| Trained success difference (paired seed) | Mean | Approximate 95% interval |
+|---|---:|---:|
+| **Maze − open (primary)** | **−62 pp** | −72.34 to −51.66 pp |
+| Loop − open | −36 pp | −48.62 to −23.38 pp |
+| Moving − open | +2 pp | −8.78 to +12.78 pp |
+| Open − greedy | −18 pp | −26.06 to −9.94 pp |
+| Maze − greedy | −1 pp | −6.91 to +4.91 pp |
+| Loop − greedy | −12 pp | −21.76 to −2.24 pp |
+| Moving − greedy | −17 pp | −24.91 to −9.09 pp |
+| Open − optimistic | −21 pp | −29.02 to −12.98 pp |
+| Maze − optimistic | −83 pp | −90.40 to −75.60 pp |
+| Loop − optimistic | −57 pp | −66.75 to −47.25 pp |
+| Moving − optimistic | −19 pp | −26.73 to −11.27 pp |
+
+The predicted structural transfer failure is observed for maze and loop. But the local table is not a strong policy even on independently drawn open rooms (79% vs ordinary greedy 97%); frozen supervised action counts may be a poor design outright. Moving the known goal beacon without changing structural family did not measurably hurt the table: no evidence for a general moving-goal weakness in this design. The ordinary optimistic planner with the **same locally observed wall bits, pose, and current-goal beacon** succeeded on all 400 tested layouts; it retains a map and searches, which requires more computation. Its maze/loop paths were longer than the privileged oracle's, as expected when unknown walls are optimistically open. These data identify sensitivity to changed layout structure, not a generalizable intelligence deficit or a unique cognitive mechanism. A recurrent/local-map learner that is compute-matched to the optimistic planner would make a stronger mechanistic comparison.
+
+### Test 9: habit-to-replan switch
+
+| Event | Policy | Success | Capped steps | Moves | Failed contacts | BFS calls | Nodes popped |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Sham | Habit | 100% | 8.77 | 8.77 | 0 | 0 | 0 |
+| | Full replan | 100% | 8.77 | 8.77 | 0 | 8.77 | 280.54 |
+| | Hybrid | 100% | 8.77 | 8.77 | 0 | 0 | 0 |
+| Blocked | Habit | 0% | 100.00 | 3.68 | 96.32 | 0 | 0 |
+| | Full replan | 100% | 11.17 | 10.17 | 1.00 | 11.17 | 367.94 |
+| | Hybrid | 100% | 13.17 | 10.17 | 3.00 | 1.00 | 40.41 |
+
+| Paired contrast | Mean | Approximate 95% interval |
+|---|---:|---:|
+| **Blocked hybrid − habit success** | +100 pp | +100 to +100 pp |
+| Sham hybrid − habit success | 0 pp | 0 to 0 pp |
+| Blocked hybrid − full replan capped steps | +2 | +2 to +2 |
+| Blocked full replan − hybrid BFS calls | +10.17 | +9.65 to +10.69 |
+| Blocked full replan − hybrid nodes popped | +327.53 | +296.43 to +358.63 |
+| Sham full replan − hybrid BFS calls | +8.77 | +8.32 to +9.22 |
+| Sham full replan − hybrid nodes popped | +280.54 | +252.94 to +308.14 |
+
+All blocked hybrids first replanned exactly 3 trials after their first failed movement, all full replanners first planned at time zero, and pure habit never planned. The hybrid's two-step disadvantage is exactly the two extra failed contact attempts forced by N=3; the mean successful route length (10.17 moves) was identical to full replanning. In the sham, hybrid and habit have identical trajectories and no exam planning calls. Under these particular conditions the trigger saves ~89% of disrupted planning-node pops at a cost of two attempted moves. Full replan may be wasteful because it searches every step; a stronger comparator could replan immediately at the **first contact error** and then cache the route. That alternative is an obvious improvement worth registering next, rather than claiming novelty from beating this intentionally expensive baseline. The all-zero-width intervals describe identical observed paired values and the deterministic estimand; they are not population guarantees. One planned obstacle, known old map, guaranteed detour and contact feedback limit all conclusions. No evidence of subjective habit, thought, or awareness.
+
+Build-only correction: after the held-out run, the wall-mask reducer received an explicit TypeScript generic annotation `reduce<number>` to satisfy the build. This is erased at runtime and does not change the executable protocol; both complete archives replay byte-for-byte with it.
