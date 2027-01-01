@@ -3,6 +3,7 @@ import { FACT_IDS, readFact } from '../consciousness/mnemosyne'
 import { BOXES, keyBox } from '../consciousness/observer'
 import { ROOM as FLOOR } from '../consciousness/chorus'
 import { weights } from '../consciousness/filter'
+import { weight } from '../consciousness/gatekeeper'
 import { onShow } from '../consciousness/perceptronLive'
 import { TILE_SIZE, VIEW_H, VIEW_W } from '../constants'
 import { collisionMask, isWalkableTile, worldToTile } from '../map/collision'
@@ -253,6 +254,24 @@ function drawProp(
       px(ctx, tx + 2, ty + 2, 4, 4, '#151b25')
     }
     px(ctx, x + 14, y + ph - 15, pw - 28, 3, PAL.teal)
+    return
+  }
+  if (kind === 'ensemble') {
+    // Left, the small room from above, with made-up places as in HC-20 and the hunch as a white frame. Right, one lamp for each part.
+    const { gate, build, goal, speaking } = hub.ensemble.self
+    const cell = 10
+    px(ctx, x + 1, y + 1, pw - 2, ph - 2, '#2b3540')
+    px(ctx, x + 4, y + 4, FLOOR * cell, FLOOR * cell, '#0b0f14')
+    const dot = (at: { x: number; y: number }, size: number, color: string) => px(ctx, x + 4 + at.x * cell + (cell - size) / 2, y + 4 + at.y * cell + (cell - size) / 2, size, size, color)
+    gate.voices.forEach((v, n) => { if (!v.real) v.claims.forEach((c, i) => { if (c) dot(c, 8, `rgba(190, 120, 200, ${(0.1 + 0.6 * weight(gate, n, i)).toFixed(2)})`) }) })
+    dot(gate.world.sites[0], 6, '#d98a4e')
+    dot(gate.world.sites[1], 6, PAL.teal)
+    if (speaking && goal) {
+      dot(goal, 8, '#ffffff')
+      dot(goal, 6, '#0b0f14')
+    }
+    dot(gate.world.me, 6, PAL.yellow)
+    ;[...build].forEach((on, i) => px(ctx, x + pw - 24, y + 14 + i * 18, 12, 10, on === '1' ? PAL.yellow : '#11161b'))
     return
   }
   if (kind === 'filter') {

@@ -1,10 +1,10 @@
-// HC-22: three parts that each did well alone, in one creature. Do they help each other, or get in each other's way?
+// HC-23: three parts that each did well alone, in one creature. Do they help each other, or get in each other's way?
 import { act, ACTIONS, Layer, same, spot, toward, type Net, type Spot, type World } from './chorus'
 import { Fusion, knowingFair } from './chorusFair'
 import { INPUTS, Judge, live, makeGate, type Brain, type Gate } from './gatekeeper'
 import { deriveSeed, seededRandom } from './random'
 
-export const ENSEMBLE_PROTOCOL = 'HC-22-v1'
+export const ENSEMBLE_PROTOCOL = 'HC-23-v1'
 /** A filter learned from checks (HC-20 v2), a hunch for moments in which nothing is trusted (HC-20 v3), a small layer in which the processes meet (HC-19 v2). */
 export const PARTS = ['filter', 'hunch', 'meeting'] as const
 export type Part = (typeof PARTS)[number]
@@ -34,11 +34,11 @@ export function makeEnsembleBrain(seed: number, build: Build): Brain {
   return { layer, judge: new Judge(seededRandom(deriveSeed(seed, 601))) }
 }
 
-export interface Ensemble { gate: Gate; build: Build; goal: Spot | null; /** Moments in which the hunch spoke. */ hunches: number }
+export interface Ensemble { gate: Gate; build: Build; goal: Spot | null; /** Moments in which the hunch spoke, and whether it does now. */ hunches: number; speaking: boolean }
 
 export function makeEnsemble(seed: number, build: Build, around: Surroundings, brain = makeEnsembleBrain(seed, build), heldBack = false, rate = ENSEMBLE_RATE): Ensemble {
   const gate = makeGate(seed, around === 'noisy' ? 'phantom' : 'none', build[0] === '1' ? 'learned' : 'open', brain, heldBack, true)
-  const self: Ensemble = { gate, build, goal: null, hunches: 0 }
+  const self: Ensemble = { gate, build, goal: null, hunches: 0, speaking: false }
   const random = seededRandom(deriveSeed(seed, heldBack ? 611 : 610))
   gate.forgets = true
   gate.rate = { start: rate, end: rate / 10 }
@@ -46,7 +46,8 @@ export function makeEnsemble(seed: number, build: Build, around: Surroundings, b
     gate.hint = ({ world }, x) => {
       if (!self.goal || world.trip === 0 || same(self.goal, world.me)) self.goal = spot(random)
       // It goes only by how sure the creature's own filter is. An open filter is always sure as soon as anybody reports.
-      if (x[27] >= TRUSTED || x[28] >= TRUSTED) return
+      self.speaking = x[27] < TRUSTED && x[28] < TRUSTED
+      if (!self.speaking) return
       self.hunches++
       for (const i of [0, 1]) {
         x.fill(0, 5 * i, 5 * i + 5)

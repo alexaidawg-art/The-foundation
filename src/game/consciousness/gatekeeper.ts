@@ -87,7 +87,7 @@ export interface Gate extends Brain {
   steer?: (gate: Gate) => number | null
   /** Third trial only: finds from the last room are forgotten in a new one. */
   forgets?: boolean
-  /** HC-22 only. */
+  /** HC-23 only. */
   rate?: { start: number; end: number }
   x: Float64Array
   /** How many processes name each place now, for food and for water, and how many name any. */

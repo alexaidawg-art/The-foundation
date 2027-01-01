@@ -82,6 +82,7 @@ export function createFacilityMap(): FacilityMap {
     { id: 'chamber5', name: 'Chamber 5 — Wheel-Lock Vault', label: 'HC-05', x: 59, y: 2, w: 10, h: 10 },
     { id: 'servers', name: 'Server / Mainframe Room', label: 'MAINFRAME', x: 70, y: 2, w: 8, h: 10 },
     { id: 'chamber6', name: 'Chamber 6 — Counterfactual Mirror', label: 'HC-06', x: 79, y: 2, w: 11, h: 10 },
+    { id: 'chamber23', name: 'Chamber 23 — The Ensemble', label: 'HC-23', x: 103, y: 2, w: 11, h: 10 },
     { id: 'chamber9', name: 'Chamber 9 — The Observer', label: 'HC-09', x: 79, y: 15, w: 11, h: 12 },
     { id: 'chamber7', name: 'Chamber 7 — The Mnemosyne', label: 'HC-07', x: 79, y: 28, w: 11, h: 12 },
     { id: 'chamber18', name: 'Chamber 18 — The Perceptron', label: 'HC-18', x: 91, y: 15, w: 11, h: 12 },
@@ -116,7 +117,7 @@ export function createFacilityMap(): FacilityMap {
   fillRect(tiles, 37, 49, 9, 1, TILE.FLOOR)
 
   // Chamber glass fronts sit on the south interior edge, facing the patrol hall.
-  for (const id of ['chamber1', 'chamber2', 'chamber3', 'chamber4', 'chamber5', 'chamber6']) {
+  for (const id of ['chamber1', 'chamber2', 'chamber3', 'chamber4', 'chamber5', 'chamber6', 'chamber23']) {
     const room = rooms.find((r) => r.id === id)!
     for (let xx = room.x + 1; xx < room.x + room.w - 1; xx++) {
       setTile(tiles, xx, room.y + room.h - 2, TILE.GLASS)
@@ -163,6 +164,7 @@ export function createFacilityMap(): FacilityMap {
     door('door-hc4', [{ x: 52, y: 10 }, { x: 53, y: 10 }], 4, 'containment', 'HC-04'),
     door('door-hc5', [{ x: 63, y: 10 }, { x: 64, y: 10 }], 5, 'containment', 'HC-05'),
     door('door-hc6', [{ x: 83, y: 10 }, { x: 84, y: 10 }], 4, 'containment', 'HC-06'),
+    door('door-hc23', [{ x: 105, y: 10 }, { x: 106, y: 10 }], 4, 'containment', 'HC-23'),
     door('door-hc9', [{ x: 87, y: 16 }, { x: 88, y: 16 }], 4, 'containment', 'HC-09'),
     door('door-hc7', [{ x: 84, y: 29 }, { x: 85, y: 29 }], 4, 'containment', 'HC-07'),
     door('door-hc18', [{ x: 96, y: 16 }, { x: 97, y: 16 }], 4, 'containment', 'HC-18'),
@@ -213,6 +215,8 @@ export function createFacilityMap(): FacilityMap {
     { x: 63, y: 12 }, { x: 64, y: 12 },
     { x: 83, y: 11 }, { x: 84, y: 11 },
     { x: 83, y: 12 }, { x: 84, y: 12 },
+    { x: 105, y: 11 }, { x: 106, y: 11 },
+    { x: 105, y: 12 }, { x: 106, y: 12 },
     { x: 87, y: 14 }, { x: 88, y: 14 },
     { x: 87, y: 15 }, { x: 88, y: 15 },
     { x: 96, y: 14 }, { x: 97, y: 14 },
@@ -274,6 +278,7 @@ export function createFacilityMap(): FacilityMap {
   markFurniture(tiles, props, { id: 'perceptron', kind: 'perceptron', x: 93, y: 19, w: 7, h: 4, solid: true })
   markFurniture(tiles, props, { id: 'chorus', kind: 'chorus', x: 93, y: 32, w: 7, h: 5, solid: true })
   markFurniture(tiles, props, { id: 'ear', kind: 'ear', x: 105, y: 32, w: 7, h: 5, solid: true })
+  markFurniture(tiles, props, { id: 'ensemble', kind: 'ensemble', x: 105, y: 3, w: 7, h: 5, solid: true })
   markFurniture(tiles, props, { id: 'filter', kind: 'filter', x: 105, y: 19, w: 7, h: 5, solid: true })
   markFurniture(tiles, props, { id: 'spotlight', kind: 'spotlight', x: 20, y: 45, w: 7, h: 4, solid: true })
   markFurniture(tiles, props, { id: 'blank', kind: 'blank', x: 58, y: 45, w: 5, h: 5, solid: true })
@@ -372,6 +377,7 @@ export function createFacilityMap(): FacilityMap {
     { id: 'mnemosyne', chamber: 7, name: 'The Mnemosyne', x: 84, y: 34, interactTiles: [{ x: 84, y: 27 }, { x: 85, y: 27 }, { x: 84, y: 28 }, { x: 85, y: 28 }] },
     { id: 'perceptron', chamber: 18, name: 'The Perceptron', x: 96, y: 21, interactTiles: [{ x: 96, y: 13 }, { x: 97, y: 13 }, { x: 96, y: 14 }, { x: 97, y: 14 }] },
     { id: 'chorus', chamber: 19, name: 'The Chorus', x: 96, y: 34, interactTiles: [{ x: 96, y: 27 }, { x: 97, y: 27 }, { x: 96, y: 28 }, { x: 97, y: 28 }] },
+    { id: 'ensemble', chamber: 23, name: 'The Ensemble', x: 108, y: 5, interactTiles: [{ x: 105, y: 12 }, { x: 106, y: 12 }, { x: 105, y: 13 }, { x: 106, y: 13 }] },
     { id: 'filter', chamber: 20, name: 'The Filter', x: 108, y: 21, interactTiles: [{ x: 108, y: 13 }, { x: 109, y: 13 }, { x: 108, y: 14 }, { x: 109, y: 14 }] },
     { id: 'ear', chamber: 21, name: 'The Ear', x: 108, y: 34, interactTiles: [{ x: 108, y: 27 }, { x: 109, y: 27 }, { x: 108, y: 28 }, { x: 109, y: 28 }] },
     { id: 'spotlight', chamber: 14, name: 'The Spotlight', x: 23, y: 47, interactTiles: [{ x: 30, y: 45 }, { x: 30, y: 46 }, { x: 31, y: 45 }, { x: 31, y: 46 }, { x: 32, y: 45 }, { x: 32, y: 46 }] },

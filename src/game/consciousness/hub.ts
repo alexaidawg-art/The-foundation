@@ -7,6 +7,7 @@ import { createStatueState, GRID, statueReport, tickStatue, type StatueState } f
 import { createLiveTree, treeReport, type LiveTree } from './tree'
 import { blankReport, createLiveBlank, LEARNED, TEST, tickBlank, wiringByTurn, type LiveBlank } from './blank'
 import { chorusReport, createLiveChorus, tickChorus, worthLately, type LiveChorus } from './chorusLive'
+import { createLiveEnsemble, ensembleReport, ensembleWorth, tickEnsemble, type LiveEnsemble } from './ensembleLive'
 import { createLiveFilter, filterReport, filterWorth, tickFilter, weightOnReal, type LiveFilter } from './filterLive'
 import { createLivePerceptron, perceptronReport, rightLately, tickPerceptron, type LivePerceptron } from './perceptronLive'
 import { createLiveSpotlight, spotlightReport, tickSpotlight, type LiveSpotlight } from './spotlight'
@@ -43,6 +44,7 @@ export interface ConsciousnessHub {
   perceptron: LivePerceptron
   chorus: LiveChorus
   filter: LiveFilter
+  ensemble: LiveEnsemble
   stimuli: {
     sonar: number
     light: number
@@ -71,6 +73,7 @@ export function createConsciousnessHub(): ConsciousnessHub {
     perceptron: createLivePerceptron(),
     chorus: createLiveChorus(),
     filter: createLiveFilter(),
+    ensemble: createLiveEnsemble(),
     stimuli: {
       sonar: 0.1,
       light: 0.2,
@@ -106,6 +109,7 @@ function stepChambers(hub: ConsciousnessHub, dt: number): ConsciousnessHub {
   tickPerceptron(hub.perceptron, dt)
   tickChorus(hub.chorus, dt)
   tickFilter(hub.filter, dt)
+  tickEnsemble(hub.ensemble, dt)
   const statue = tickStatue(hub.statue, dt)
   const rift = tickKuramoto(hub.rift, dt)
   const abyss = tickIit(hub.abyss, dt, {
@@ -261,6 +265,19 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
     return { id, title: 'HC-21 The Ear', theory: 'Outcome-driven sensory channel selection (inspired by Gordon Pask)',
       metrics: {}, labels: {}, waveform: [], report: 'Twelve available channels; two acquired per trial.', status: 'EXPERIMENT READY' }
   }
+  if (id === 'ensemble') {
+    const { x } = hub.ensemble.self.gate
+    return {
+      id,
+      title: 'HC-23 The Ensemble',
+      theory: 'Filter, hunch and meeting place in one creature: do tested parts help each other?',
+      metrics: { food: x[27], water: x[28], worth: Math.max(0, Math.min(1, ensembleWorth(hub.ensemble) / 3)) },
+      labels: { food: 'How sure of food', water: 'How sure of water', worth: 'Recent success' },
+      waveform: [],
+      report: ensembleReport(hub.ensemble),
+      status: `${[...hub.ensemble.self.build].filter((c) => c === '1').length} OF 3 PARTS`,
+    }
+  }
   if (id === 'filter') {
     return {
       id,
@@ -349,6 +366,7 @@ export const CASE_FILE: Record<AnomalyId, string> = {
   observer: 'A sealed booth with one window. The visitor log has entries in the same handwriting for every night shift.',
   mnemosyne: 'A filing room found bricked up behind the service hall. Every folder describes the same visitor differently.',
   ear: 'A bank of twelve unmarked terminals. The maintenance card calls for two connections at a time.',
+  ensemble: 'Three crates from three closed chambers, bolted together by the night shift. The work order is missing.',
   filter: 'A switchboard where every line rings at once. The operator left a list of numbers not to answer.',
   chorus: 'Five radios in one crate, tuned to different stations. Carried together, they are said to keep better time.',
   perceptron: 'A room-sized cabinet of lamps and wires, delivered from a Navy store. The dust on it is newer than the crate.',
