@@ -37,3 +37,66 @@ Registered predictions (not claims about real-world consciousness):
 Important limits: an independently calibrated fixture and finite, correctly specified deterministic delay/drift models are supplied by design. Unresolved confounds include timing jitter, real dynamics outside this family, different measurement costs, unknown noise, and uncertain calibration. No subjective selfhood, identity, experience, or consciousness is measured.
 
 Reproduce with `node --experimental-strip-types scripts/run-gemini-delay.ts`; targeted tests with `npm test -- src/game/consciousness/geminiDelay.test.ts`. The full held-out replay test will be added alongside archived data after collection.
+
+---
+
+## Recorded results
+
+The fixed protocol and implementation were published at [`dbd364e`](https://github.com/alexaidawg-art/The-foundation/commit/dbd364e7d2afe8c616a87e057e5c07177908b1e6) (2027-01-01 05:53:12 UTC, exact tree `211a2f91f7a8381e2952229a2eff942dc99e648a`) and verified before any held-out seeds ran. Practice seed 45003 checked the implementation, and the structural checks used 45001–45002. No held-out tuning. All 1,152 episodes (96 seeds × six strata × two schedules, six learners per episode = 6,912 scores) are in [data/gemini-delay.json](data/gemini-delay.json).
+
+### Registered comparisons
+
+| Difference (unit: paired seed) | Mean | Approximate 95% interval |
+| --- | ---: | ---: |
+| True body probability, anchor minus active-only, pure twins | +.784803 | [.776231, .793374] |
+| External target hit fraction, factor minus residual, active-only | +.594618 | [.584772, .604464] |
+| External target hit fraction, factor minus direct, active-only | .000000 | [.000000, .000000] |
+| Physical target hit fraction, anchor minus active-only, pure twins | +.559570 | [.531746, .587394] |
+
+**1 held:** factor true body probability in the pure ambiguity strata rises from .210119 to .994922 with the anchor. No joint declaration in any of the 384 pure active-only episodes. (Some mixed active-only maps are uniquely identifiable within this discrete family, as discussed below.)  
+**2 held:** residual flag sensitivity 100% (480/480) and false-positive fraction 0% (0/96 intact) in each schedule. The two lag and drift observational pairs have identical active-only reports and flags. These are not source-specific diagnoses.  
+**3 held:** the direct, factor and ordinary composition learners all achieved 100% external target success in this held-out temporal family. The local factor and ordinary composition arm matched every discrete metric/declaration and differed at most 6.11e-16 in recorded probability diagnostics. The equal point estimates for the direct and factor external-control arms are a ceiling result, not general equivalence across tasks.  
+**4 held:** relative to active evidence alone, independent calibration substantially improves physical-target control across the pure ambiguity strata.
+
+### All registered arms, averaged across all six conditions
+
+Mean hit fractions are over 32 decisions per episode, then averaged across episodes; no error bars treat the 32 decisions as independent seeds. Prediction Brier is multiclass sum of squared error against noisy held-out observations. Body Brier is the multiclass posterior squared error for the physical map: lower is better. Dashes mean the arm does not represent body/source attribution, not that its body score is zero.
+
+| Schedule | Arm | Prediction hits | Prediction Brier | External hits | Physical hits | True body mass | Body Brier | True joint mass |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| active-only | residual | .4014 | .9511 | .4054 | — | — | — | — |
+| | ordinary direct | 1.0000 | .3484 | 1.0000 | — | — | — | — |
+| | factor / composition | 1.0000 | .3484 | 1.0000 | .4917 | .2723 | .7277 | .2723 |
+| | frozen identity | .4125 | .9788 | .3990 | .6353 | .5000 | 1.0000 | .1667 |
+| | oracle | 1.0000 | .3484 | 1.0000 | 1.0000 | 1.0000 | .0000 | 1.0000 |
+| anchor | residual | .4058 | .9411 | .4056 | — | — | — | — |
+| | ordinary direct | 1.0000 | .3484 | 1.0000 | — | — | — | — |
+| | factor / composition | 1.0000 | .3484 | 1.0000 | .9983 | .9946 | .0044 | .9946 |
+| | frozen identity | .4125 | .9788 | .3990 | .6353 | .5000 | 1.0000 | .1667 |
+| | oracle | 1.0000 | .3484 | 1.0000 | 1.0000 | 1.0000 | .0000 | 1.0000 |
+
+| Schedule | Arm | Body declarations / 576 | Body correct | Body wrong | Complete declarations / 576 | Complete correct | Complete wrong |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| active-only | factor / composition | 25 | 25 | 0 | 25 | 25 | 0 |
+| anchor | factor / composition | 571 | 571 | 0 | 571 | 571 | 0 |
+| both (per schedule) | frozen | 576 | 288 | 288 | 576 | 96 | 480 |
+| both (per schedule) | oracle | 576 | 576 | 0 | 576 | 576 | 0 |
+
+The residual/direct arms make neither body nor joint declarations by design. Active-only factor's 25 confident declarations come from identifiable mixed maps, not the pure twins. The anchor still abstained in five episodes; no confidently wrong source declaration was observed in this run, not evidence that such mistakes are impossible.
+
+| Condition | Active-only true body mass | Active-only physical hits | Anchor true body mass | Anchor physical hits |
+| --- | ---: | ---: | ---: | ---: |
+| intact | .2500 | .4844 | .9934 | 1.0000 |
+| bodyLag | .1702 | .4697 | .9933 | 1.0000 |
+| worldLag | .1702 | .3545 | .9996 | 1.0000 |
+| bodyDrift | .2500 | .4479 | .9934 | .9948 |
+| worldDrift | .2500 | .4844 | .9934 | 1.0000 |
+| mixed | .5434 | .7093 | .9946 | .9948 |
+
+### Interpretation
+
+The forward residual detected departures from its expected readout but did not identify their cause. Identical observations from differently changed bodies/readouts provide a structural limitation; no active-only inference rule can correctly identify both paired truths with certainty from those reports. Nevertheless, ordinary temporal-map fitting predicts the external signals and controls their target arrival perfectly in this finite task without a body model. **Predictive success is not proof of source attribution.**
+
+The independent fixture supplies new information, and both exact factor inference and ordinary constrained composition exploit it just as well. Nothing here supports a unique self-model mechanism. One deceptive aggregate: frozen identity physical control (.6353) exceeds the unanchored factor model (.4917) across the study mixture, because half the conditions leave the body intact and the simple target exam has chance success for different arrival offsets. Frozen's body probability score (.5000) likewise exceeds factor's unanchored mean (.2723) but its body Brier is worse (1.0000 versus .7277) and it declares the wrong body in half the episodes. The hypothesis prior does not encode the experiment's unequal distribution over physical maps. Therefore neither aggregate control nor probability assigned to truth alone establishes calibrated causal belief.
+
+The model family, noise, known reliable passive fixture, and rich command schedule are explicit assumptions. The residual threshold is selected with knowledge of the model's noise floor, and its perfect detection here does not establish general change detection. Future tests should corrupt or randomize the fixture independently, use variable delays/drift outside this finite family, and compare cost-matched active verification. Held-out command histories are not unseen physical dynamics. No consciousness claim.

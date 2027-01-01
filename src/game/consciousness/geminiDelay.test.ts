@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { applyMap, externalMap, fitDelayedComposition, fitDelayedFactor, fixtureMap,
-  makeDelayReports, physicalMap, REPORT_BUDGET, runDelayEpisode, truthFor } from './geminiDelay.ts'
+  makeDelayReports, physicalMap, REPORT_BUDGET, runDelayEpisode, runDelayExperiment, truthFor } from './geminiDelay.ts'
 
 describe('delayed actuator attribution', () => {
   it('composes physical drift at the actual past time, then external drift', () => {
@@ -43,4 +44,25 @@ describe('delayed actuator attribution', () => {
     expect(record.arms.oracle.nextPredictionHits).toBe(32)
     expect(record).toEqual(runDelayEpisode(seed, 'mixed', 'anchor'))
   })
+})
+
+describe('publicly preregistered held-out data', () => {
+  it('replays every archived row and preserves causal ambiguity, target and composition controls', () => {
+    const rows = JSON.parse(readFileSync('docs/data/gemini-delay.json', 'utf8')) as ReturnType<typeof runDelayExperiment>
+    expect(rows.length).toBe(1152)
+    expect(new Set(rows.map(r => `${r.seed}/${r.condition}/${r.schedule}`)).size).toBe(1152)
+    expect(runDelayExperiment()).toEqual(rows)
+    for (const row of rows) {
+      const f = row.arms.factor, c = row.arms.composition
+      expect(f.externalHits).toBe(c.externalHits)
+      expect(f.physicalHits).toBe(c.physicalHits)
+      expect(f.declaration).toBe(c.declaration)
+      expect(f.trueBodyMass).toBeCloseTo(c.trueBodyMass!, 10)
+      const pair = row.condition === 'bodyLag' || row.condition === 'worldLag'
+        || row.condition === 'bodyDrift' || row.condition === 'worldDrift'
+      if (pair && row.schedule === 'activeOnly') expect(f.declaration).toBeNull()
+      expect(row.arms.oracle.externalHits).toBe(32)
+      expect(row.arms.oracle.physicalHits).toBe(32)
+    }
+  }, 60000)
 })
