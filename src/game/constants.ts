@@ -1,5 +1,5 @@
 export const TILE_SIZE = 16
-export const MAP_W = 92
+export const MAP_W = 104
 export const MAP_H = 56
 export const VIEW_W = 640
 export const VIEW_H = 360

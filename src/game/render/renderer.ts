@@ -1,6 +1,7 @@
 import { ROOM } from '../consciousness/blank'
 import { FACT_IDS, readFact } from '../consciousness/mnemosyne'
 import { BOXES, keyBox } from '../consciousness/observer'
+import { onShow } from '../consciousness/perceptronLive'
 import { TILE_SIZE, VIEW_H, VIEW_W } from '../constants'
 import { collisionMask, isWalkableTile, worldToTile } from '../map/collision'
 import { GRID } from '../consciousness/statue'
@@ -237,6 +238,18 @@ function drawProp(
       px(ctx, x + 8 + i * 17, y + 36, 13, 13, { red: '#c8504a', blue: '#4a86d0', green: '#4fa463', yellow: '#d8b94a' }[name])
       if (name === box) px(ctx, x + 12 + i * 17, y + 40, 5, 5, '#ffffff')
     })
+    return
+  }
+  if (kind === 'perceptron') {
+    // Left, what the eye sees now. Right, a lamp for each answer: lit is the reply given, green if it is right.
+    px(ctx, x + 1, y + 1, pw - 2, ph - 2, '#3a3f45')
+    px(ctx, x + 6, y + 6, 6 * 8 + 2, 6 * 8 + 2, '#0b0f14')
+    const seen = onShow(hub.perceptron)
+    for (let i = 0; i < seen.length; i++) if (seen[i]) px(ctx, x + 7 + (i % 6) * 8, y + 7 + Math.floor(i / 6) * 8, 7, 7, PAL.yellow)
+    const { reply, now } = hub.perceptron
+    const lamp = reply * now.answer > 0 ? PAL.teal : '#d98a4e'
+    px(ctx, x + pw - 30, y + 14, 14, 14, reply > 0 ? lamp : '#1b2127')
+    px(ctx, x + pw - 30, y + 36, 14, 14, reply > 0 ? '#1b2127' : lamp)
     return
   }
   if (kind === 'spotlight') {
