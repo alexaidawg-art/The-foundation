@@ -5,6 +5,8 @@ import { createLiveFilter, PACES, setGate, type LiveFilter } from './filterLive'
 import { RECORDED_FILTER } from './filterTrial'
 import { COMPANIES, COMPANY_LABELS, KEEPER_LABELS, KEEPERS } from './gatekeeper'
 import { RECORDED_GATE } from './gatekeeperTrial'
+import { HUNCH_LABELS } from './hunch'
+import { RECORDED_FOLLOW_UP, RECORDED_HUNCH } from './hunchTrial'
 
 /** The table leaves out the neutral company, to fit a phone. */
 const SHOWN = COMPANIES.filter((c) => c !== 'neutral')
@@ -60,6 +62,14 @@ export function FilterControls({ state, update, close }: { state: LiveFilter; up
         </table>
       </div>
       <div className="hint">Twenty extra processes. Matched ones make things up, but only when a truthful one would report. The choir agrees on one made-up place. Saying "I don't know" helped alone and in truthful company, and did harm among phantoms and the choir. Why phantoms helped the first filter a little is open. A filter learned only from what the body found repaired most of the damage, and the choir did not fool it. The creature in this chamber is the one from the first trial.</div>
+      <div className="mirror-result">
+        <strong>Third trial, 80 seeds: a hunch while nothing is known</strong>
+        {[RECORDED_HUNCH, RECORDED_FOLLOW_UP].map((rows, n) => <table key={n}>
+          <thead><tr><th>{n ? 'Follow-up, 80 other seeds' : 'Hunch'}</th><th>Moments to first find</th><th>Score</th></tr></thead>
+          <tbody>{rows.map((r) => <tr key={r.hunch}><td>{HUNCH_LABELS[r.hunch]}</td><td>{r.wait.toFixed(1)}</td><td>{r.worth.toFixed(2)}</td></tr>)}</tbody>
+        </table>)}
+      </div>
+      <div className="hint">Here the creature forgets its finds in a new room. Heading for one made-up place found something sooner than having no hunch, and sooner than random moves. It took a direction, and keeping to it. Heading for what it had not seen yet was better still, most of all with an up-to-date record. In the follow-up, a hunch worked best when it was kept for moments in which neither food nor water was known. Whether this is why phantoms helped is open.</div>
       <div className="hint">A toy, not a model of any drug or illness. Scores for finding food say nothing about presence or experience.</div>
       <button type="button" onClick={close}>Close</button>
     </div>
