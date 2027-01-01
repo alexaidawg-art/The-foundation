@@ -26,3 +26,62 @@ For each exam measure share choosing the arbitrarily designated initially richer
 Observe both **signed reference alignment** and **absolute selectivity**. An agent steering toward a family in both independent exam sets after equal-variable training would be a genuine operational choice pattern in this model, but because outcomes are equal, the model can latch onto chance correlations. No subjective liking inference follows. Constant outcome may rule out such fitting in this particular rule by construction, not prove that preferences cannot form otherwise. Reward-based preference from actual utility alone is learned choice under designer-defined consequences, not spontaneous taste pleasure. Generalization is to a novel mixture magnitude/nuisance regime within a designer-defined two-family world, not unknown physical compounds.
 
 Reproduce the archive on Node 24+ with `node --experimental-strip-types scripts/run-palate.ts`; per-seed traces replay using `runPalateFamily(seed, world)`. The 2,000 summary records compactly store all pre/after outcomes and diagnostics; full traces replay deterministically. This is a taste-only toy; later smell/touch benchmarks remain separate.
+
+---
+
+## Recorded results (added only after confirmatory run)
+
+The public preregistration (including exact implementation and analysis) was verified on branch before running the held-out seeds: GitHub commit `5b1072624e509eb0b1e2b454856d7fd7307d1caf`, tree `e73c2b67d92065e0a821eecd8eb2cd5c48cb11e1`, timestamp 2027-01-01T03:52:12Z. All 2,000 lives are retained in [data/palate-v1.json](data/palate-v1.json). No tuning, exclusions, or changes to the locked engine after that run.
+
+### Choice and discrimination results
+
+Reference share = fraction choosing the initially designated richer family (an arbitrary label in no-differential-utility worlds). All pre, familiar, novel and post-B exams lack any outcome or update. Values below are percentages, including absolute selectivity and same-family consistency as defined above.
+
+| World / learner | Pre | Familiar A | Novel A | Novel B | Absolute selectivity, novel A | Same family familiar/novel |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Reversal local | 50.77 | 100 | 99.63 | 0.25 | 49.63 | 100 |
+| Reversal linear | 50.77 | 100 | 99.64 | 0.44 | 49.64 | 100 |
+| Reversal frozen | 50.77 | 100 | 99.63 | 99.69 | 49.63 | 100 |
+| Reversal random | 50.77 | 50.55 | 50.63 | 50.55 | 4.91 | 48.5 |
+| Stationary local | 50.77 | 100 | 99.63 | 99.75 | 49.63 | 100 |
+| Stationary linear | 50.77 | 100 | 99.64 | 99.72 | 49.64 | 100 |
+| Stationary frozen | 50.77 | 100 | 99.63 | 99.69 | 49.63 | 100 |
+| Stationary random | 50.77 | 50.55 | 50.63 | 50.55 | 4.91 | 48.5 |
+| Equal-variable local | 50.77 | 55.59 | 55.11 | 52.53 | **35.30** | **93.5** |
+| Equal-variable linear | 50.77 | 44.44 | 47.05 | 47.98 | 23.36 | 95.0 |
+| Equal-variable frozen | 50.77 | 55.59 | 55.11 | 54.22 | 35.30 | 93.5 |
+| Equal-variable random | 50.77 | 50.55 | 50.63 | 50.55 | 4.91 | 48.5 |
+| Constant (all four) | 50.77 | 50.55 | 50.63 | 50.55 | 4.91 | 48.5 |
+| Shuffled local | 50.77 | 57.73 | 54.70 | 49.39 | 36.98 | 97.0 |
+| Shuffled linear | 50.77 | 52.84 | 52.27 | 48.86 | 23.89 | 88.5 |
+| Shuffled frozen | 50.77 | 57.73 | 54.70 | 54.48 | 36.98 | 97.0 |
+| Shuffled random | 50.77 | 50.55 | 50.63 | 50.55 | 4.91 | 48.5 |
+
+Local differential reversal training mean utility A .71250, B .64379; ordinary linear .71247 and .64287; frozen .71250 and .28866; random .49958 and .50043. All exact-constant outcomes .5. All equal-variable arms received precisely the same resource sequence within phase/seed irrespective of choices (mean A .49955; B .49944). Local mean novel left-side selection in reversal was .49938 and equal-variable .50766, despite strong family-selective choices. Raw records contain every arm's training utility and left shares.
+
+Separate anonymous chemical matching accuracy: familiar 99.86%, novel 97.28%, shuffled reference labels 50.67%. This measures the supplied sensor space's separability using a separate diagnostic, not an achievement of taste valuation.
+
+### Planned contrasts
+
+| Contrast (percentage points) | Mean | Approximate paired 95% interval |
+| --- | ---: | ---: |
+| **Primary: local (novel A−pre) reversal minus equal-variable** | +44.516 | +36.988 to +52.043 |
+| Local acquisition | +48.859 | +47.714 to +50.005 |
+| Local minus random novel A | +49.000 | +47.772 to +50.228 |
+| Local minus ordinary linear novel A | −0.016 | −0.150 to +0.119 |
+| Reversal decline from A to B minus stationary decline | +99.500 | +99.279 to +99.721 |
+| Frozen minus adaptive after reversal | +99.438 | +99.222 to +99.653 |
+| Equal-variable signed reference minus chance | +5.109 | −2.427 to +12.646 |
+| Equal-variable absolute selectivity minus random | +30.391 | +27.163 to +33.619 |
+| Shuffled signed reference minus chance | +4.703 | −3.116 to +12.522 |
+| Exact-constant minus random novel A | 0 | 0 to 0 |
+| Novel chemical matching minus shuffled diagnostic | +46.609 | +45.081 to +48.137 |
+
+### Interpretation
+
+1. Differential outcomes taught an initially neutral controller to select predictive chemical patterns, including novel mixtures. Its preference persisted during outcome-free exams and reversed after the consequence association changed. A frozen learner failed to reverse. **The conventional linear baseline was effectively identical** in this task; no identified advantage of local memory. The primary planned contrast passed.
+2. **Choice consistency can emerge even with no differential utility.** Local equal-variable lives were strongly skewed toward some family (mean absolute selectivity 35.30 percentage points instead of 4.91 for random) and familiar/novel choices favored the same arbitrary family in 93.5% by the declared consistency score. Since both choices always yielded the exact same resource value within each trial, this is a demonstration of fitting incidental correlations between chosen measurements and common fluctuating feedback. It is not objective advantage, intrinsic sensory reward, or evidence of liking. Ordinary linear regression also reproduced substantial arbitrary selectivity. Shuffled utility likewise produced arbitrary selective behavior.
+3. Equal-variable and shuffled signed mean reference alignment intervals include zero, but **both missed the planned ±10 percentage-point equivalence criterion**. There is no detected designated-family advantage, yet no demonstrated equivalence to chance at that tolerance. The exact-constant control is mathematically neutral under these centered update rules and exactly matches random, including all seed-level exam traces. This is not proof that no other architecture could form preferences without differential outcomes.
+4. The diagnostic, built from the known synthetic chemistry, shows separability that could support choice. It is independent of learned outcome valuation. The experiment does not establish subjective gustation or pleasure; no animal, person or physical substance participated.
+
+The in-game HC-22 room is a seed-selectable paired trial console. The implementation and full archived summaries provide replayable behavioral evidence only.
