@@ -82,6 +82,11 @@ export interface Gate extends Brain {
   explore: () => number
   trade: () => number
   coin: () => number
+  /** Third trial only: adds to the input, or takes over the move. Without them everything runs as in the second trial. */
+  hint?: (gate: Gate, x: Float64Array) => void
+  steer?: (gate: Gate) => number | null
+  /** Third trial only: finds from the last room are forgotten in a new one. */
+  forgets?: boolean
   x: Float64Array
   moment: number
   tally: { near: number; closer: number; share: number; shares: number; blind: number; blinds: number; brier: number; checks: number }
@@ -191,6 +196,7 @@ function join(gate: Gate): Float64Array {
   x.set(senses.subarray(10, 15), 10)
   x.set(senses.subarray(35, 43), 15)
   walls(world, x, 23)
+  gate.hint?.(gate, x)
   return x
 }
 
@@ -218,7 +224,7 @@ function check(gate: Gate, ate: number, known: (number[] | null)[][], learning: 
 export function live(gate: Gate, learning: boolean, length = LIFE): number {
   const { layer, world, x, voices, explore, tally } = gate
   const [chance, any] = [explore(), Math.floor(explore() * ACTIONS)]
-  const action = chance < (learning ? EXPLORE : 0.05) ? any : best(layer.run(x))
+  const action = gate.steer?.(gate) ?? (chance < (learning ? EXPLORE : 0.05) ? any : best(layer.run(x)))
   const real = world.sites.filter((s, i) => voices.slice(0, 3).some((v) => v.claims[i] && same(v.claims[i]!, s)))
   if (real.length) {
     const [dx, dy] = MOVES[action]
@@ -229,6 +235,7 @@ export function live(gate: Gate, learning: boolean, length = LIFE): number {
   }
   const learns = gate.keeper === 'learned' || gate.keeper === 'coin'
   const known = learns ? voices.map((v, n) => [0, 1].map((i) => (v.claims[i] ? facts(gate, n, i) : null))) : []
+  const room = world.sites
   const worth = act(world, action)
   check(gate, world.needs.indexOf(0), known, learning)
   if (++gate.moment % TRADE === 0) {
@@ -238,6 +245,7 @@ export function live(gate: Gate, learning: boolean, length = LIFE): number {
     for (const list of [gate.right, gate.wrong]) list.set(order.map((o) => list[o]))
     if (gate.keeper === 'sham') shuffle(gate.owner, gate.trade)
   }
+  if (gate.forgets && world.sites !== room) world.found = [null, null]
   claim(gate)
   const next = join(gate)
   if (learning) {
