@@ -31,3 +31,89 @@ Primary: fixed minus learned mean realized search loss across six equally weight
 ## Reproduction
 
 Node 24+: `node --experimental-strip-types scripts/run-gemini-trust.ts`. JSON files: gemini-abstention.json (400 rows), gemini-dynamic-trust.json (1200 rows), gemini-hunch-gate.json (500 rows). Each row summarizes all recorded decisions for one seed/world/arm with no suppressed seeds; exact individual trials regenerate from the deterministic generators and seed. Focused tests replay all 2100 summaries exactly.
+
+---
+
+# Recorded results (added after the run)
+
+The exact plan and implementation were published in commit [7c7b8e1](https://github.com/alexaidawg-art/The-foundation/commit/7c7b8e104f79f438ac8a0fb515c2938b3c567c4a) (identical local/remote tree 255caafeefcf1ca8d4b20a14e52bc6d67494d1ad, GitHub timestamp 2027-01-01T05:53:01Z) **before running the confirmatory seeds**. All 2,100 rows recorded in [abstention](data/gemini-abstention.json), [dynamic trust](data/gemini-dynamic-trust.json), and [hunch gate](data/gemini-hunch-gate.json). No seeds removed or implementation altered. Each archive contains every preregistered seed/arm; replay tests independently execute all three seeded suites and compare all records exactly. These are replications/diagnostics with known mathematical constraints, not evidence of conscious states.
+
+## #3 results: abstention
+
+Equally weighted across nine test costs:
+
+| Policy | Realized loss | Expected loss | Cue probability Brier |
+|---|---:|---:|---:|
+| Fixed .20 | .17006 | .16972 | .16300 |
+| Cost-aware learned | .14549 | .14531 | .16300 |
+| Bayes known p | .14442 | .14426 | .16175 |
+| Always guess | .25242 | .25240 | .16300 |
+
+Primary paired fixed minus learned realized loss = **+.024566 [.023841,.025291]** per decision. As designed, all nonoracle arms have identical confidence Brier, and learned reliability MSE to true bin probabilities is .001225. Learning confidence is separate from using it in decisions.
+
+| Cost | Fixed loss | Learned loss | Bayes loss | Guess loss | Learned audit fraction | Bayes audit fraction | Learned boundary mismatches |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | .0357 | .0000 | .0000 | .2524 | 1.000 | 1.000 | .000 |
+| .05 | .0652 | .0453 | .0449 | .2524 | .837 | .833 | .010 |
+| .10 | .0947 | .0867 | .0870 | .2524 | .768 | .667 | .102 |
+| .15 | .1242 | .1214 | .1203 | .2524 | .678 | .667 | .022 |
+| .20 | .1537 | .1537 | .1534 | .2524 | .590 | .500 | .090 |
+| .25 | .1832 | .1793 | .1784 | .2524 | .510 | .500 | .017 |
+| .35 | .2422 | .2227 | .2206 | .2524 | .343 | .333 | .043 |
+| .45 | .3012 | .2479 | .2453 | .2524 | .138 | .167 | .068 |
+| .50 | .3307 | .2524 | .2499 | .2524 | .000 | .000 | .000 |
+
+Cost-aware gating reduces loss relative to always-guess/fixed across the weighted sweep. At zero audit cost, every audit is correct by construction. At .50, no audit is beneficial under the chosen utility function. The .10 realized loss is marginally below oracle for sampled noise, not a contradiction: the oracle bounds expected loss, not outcome noise. The expected loss table is slightly higher for the learned controller; the primary is not an assertion that learned performance is optimal. Fixed and learned are exactly identical at the fixed reference cost .20. No general conclusion about real-world abstention once checks are costly and imperfect.
+
+## #4 results: dynamic source reliability
+
+Reversal world after unannounced change:
+
+| Policy | Truth Brier | Accuracy | Source Brier | Reliability MSE | Early sign accuracy | Late sign accuracy | Recovered | Censored delay |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cumulative | .58745 | .224 | .32538 | .17835 | .003 | .652 | .47 | 251.69 |
+| EMA | .07195 | .911 | .17855 | .03176 | .672 | .981 | 1 | 36.01 |
+| Window | .11222 | .863 | .18675 | .04011 | .407 | .982 | 1 | 53.01 |
+| Residual reset | .06329 | .923 | .18198 | .03520 | .681 | .958 | 1 | 38.45 |
+| HMM | .06248 | .926 | .17356 | .02667 | .731 | .979 | 1 | 32.05 |
+| Sham | .25833 | .537 | .25116 | .10412 | .481 | .510 | .13 | 251.31 |
+
+Primary cumulative minus EMA Brier **+.515505 [.500912,.530098]**. EMA, HMM, window and heuristic recovery in all 100 seeds; fixed cumulative sign recovery in 47. The preregistered recovery criterion gives an occasional false alarm even with independent coin learning (13% after reversal). This illustrates why score and calibration are more informative than the recovery label alone.
+
+Stationary/sham world, same audit and boundary schedule:
+
+| Policy | Truth Brier | Accuracy | Source Brier | Reliability MSE | Late sign accuracy |
+|---|---:|---:|---:|---:|---:|
+| Cumulative | .01298 | .983 | .15012 | .00191 | 1.000 |
+| EMA | .02179 | .972 | .16055 | .01222 | .972 |
+| Window | .01833 | .976 | .15707 | .00894 | .973 |
+| Residual reset | .02205 | .972 | .16839 | .02071 | .950 |
+| HMM | .01733 | .977 | .15742 | .00961 | .972 |
+| Sham | .28525 | .455 | .25470 | .10773 | .451 |
+
+Residual-reset averaged **21.32 false pre-boundary resets** over the eight sources, plus **27.71 stationary post-boundary resets** and 32.78 reversal post-boundary resets. The HMM slightly outperformed it on post-reversal truth Brier; the descriptive mean is not a registered special-mechanism advantage. Cumulative has the smallest stationary expected calibration error, so there is a clear adaptation/variance tradeoff. With matched audits, simple recency and known-form probabilistic change inference suffice for this simulated recovery. The 25% externally scheduled audit budget is generous, and all eight report accuracies flip simultaneously. Individual or gradual drift and sparse endogenous verification remain distinct future tests; no claim about real-world source intent.
+
+## #8 results: hunch shutoff
+
+| Gate | Mean realized route loss | Mean expected loss | Cue Brier |
+|---|---:|---:|---:|
+| Stay | 2.00147 | 1.99897 | .18242 |
+| Always cue | 1.73864 | 1.73417 | .18242 |
+| Fixed .75 | 1.68263 | 1.67903 | .18242 |
+| Learned confidence gate | 1.63276 | 1.63173 | .18242 |
+| Bayes known p | 1.62645 | 1.62649 | .18156 |
+
+Primary fixed minus learned **+.049870 [.042389,.057351]** travel-equivalent loss. Each missed cue was handled identically (stay). The weak regimes reward persistence, the strong regimes reward switching. The cost-aware learned policy is already a standard Bayes decision using estimated reliability, not a new cognitive mechanism.
+
+| Reliability | Stay loss | Always cue loss | Fixed loss | Learned loss | Bayes loss | Learned switch rate |
+|---|---:|---:|---:|---:|---:|---:|
+| .50 | 1.998 | 2.403 | 1.998 | 1.998 | 1.998 | .000 |
+| .55 | 1.991 | 2.258 | 1.991 | 1.998 | 1.991 | .012 |
+| .65 | 2.024 | 1.923 | 2.024 | 1.953 | 1.923 | .281 |
+| .75 | 2.001 | 1.602 | 1.838 | 1.602 | 1.602 | .400 |
+| .85 | 1.990 | 1.271 | 1.271 | 1.271 | 1.271 | .399 |
+| .95 | 2.005 | .974 | .974 | .974 | .974 | .399 |
+
+The prediction that weak cues favor persistence and strong cues favor switching held here. Calibration uncertainty near the known .625 boundary leads to avoidable changes at .55 (.012 rate) and incomplete switching at .65. That is a measurable ordinary error/commitment tradeoff, not "intuition." The two-route abstraction deliberately isolates one change cost; unlike HC-20, there is no memory of visited squares, perception while traversing, or learning from actual spatial movement. Generalization to sequential navigation remains open.
+
+Validation: focused Vitest 8/8 tests (all archive rows replayed, plus conditions), TypeScript app compile, targeted oxlint and production Vite build passed. Full repository suite is left to the combined integration check because concurrent experiment branches were run separately.
