@@ -1,0 +1,100 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { mealGap } from './blankHidden'
+import { isHeldBack, same } from './chorus'
+import { HUNCHES, lost, makeSeeker, runHunch, seek, type Hunch, type HunchResult, type Trip } from './hunch'
+import { RECORDED_HUNCH } from './hunchTrial'
+
+const data = JSON.parse(readFileSync('docs/data/hc20-hunch.json', 'utf8')) as HunchResult[]
+const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length
+const of = (hunch: Hunch, key: keyof Trip) => data.filter((r) => r.hunch === hunch).map((r) => r[key])
+const gap = (a: number[], b: number[]) => mealGap(a.map((v, i) => [v, b[i]]))
+
+describe('HC-20 hunch', () => {
+  it('fills the gap only where nothing is reported, and never claims to be sure', () => {
+    for (const hunch of HUNCHES) {
+      const self = makeSeeker(1, hunch)
+      let gaps = 0
+      for (let t = 0; t < 3000; t++) {
+        seek(self, false)
+        const { x, voices } = self.gate
+        for (const i of [0, 1]) {
+          const known = voices.some((v) => v.claims[i])
+          expect(x[27 + i]).toBe(Number(known))
+          if (known) continue
+          gaps++
+          expect(x[5 * i]).toBe(hunch === 'none' || hunch === 'wander' ? 0 : 1)
+          if (hunch === 'none' || hunch === 'wander' || hunch === 'presence') expect([...x.slice(5 * i + 1, 5 * i + 5)].some(Boolean)).toBe(false)
+        }
+      }
+      expect(gaps).toBeGreaterThan(100)
+    }
+  })
+
+  it('keeps a steady hunch until it is reached or the body is put elsewhere', () => {
+    const self = makeSeeker(2, 'steady')
+    let kept = 0
+    for (let t = 0; t < 3000; t++) {
+      const goal = self.goal!
+      seek(self, false)
+      const { me, trip } = self.gate.world
+      if (trip !== 0 && !same(goal, me)) {
+        expect(self.goal).toBe(goal)
+        kept++
+      }
+    }
+    expect(kept).toBeGreaterThan(1000)
+  })
+
+  it('forgets finds in a new room, tests only in held-back rooms, and hunches know nothing of the truth', () => {
+    const self = makeSeeker(3, 'steady', undefined, true)
+    let [rooms, blank, hits] = [0, 0, 0]
+    for (let t = 0; t < 20000; t++) {
+      const before = self.gate.world.sites
+      seek(self, false)
+      const { world } = self.gate
+      expect(isHeldBack(world.sites)).toBe(true)
+      if (world.sites !== before) {
+        rooms++
+        expect(world.found).toEqual([null, null])
+      }
+      if (lost(self.gate)) {
+        blank++
+        hits += Number(world.sites.some((s) => same(s, self.goal!)))
+      }
+    }
+    expect(rooms).toBe(133)
+    expect(blank).toBeGreaterThan(200)
+    expect(hits / blank).toBeLessThan(0.15)
+  })
+})
+
+describe('HC-20 hunch, the recorded trial', () => {
+  it('is complete and matches the summary shown in the chamber', () => {
+    expect(data).toHaveLength(80 * HUNCHES.length)
+    for (const r of RECORDED_HUNCH) {
+      expect(mean(of(r.hunch, 'wait'))).toBeCloseTo(r.wait, 2)
+      expect(mean(of(r.hunch, 'views'))).toBeCloseTo(r.views, 1)
+      expect(mean(of(r.hunch, 'worth'))).toBeCloseTo(r.worth, 3)
+    }
+  })
+
+  it('shows that a steady direction helps, and searching helps more', () => {
+    const steady = of('steady', 'wait')
+    expect(gap(of('none', 'wait'), steady).low).toBeGreaterThan(5)
+    for (const h of ['presence', 'restless', 'wander'] as const) expect(gap(of(h, 'wait'), steady).low).toBeGreaterThan(1)
+    expect(gap(steady, of('search', 'wait')).low).toBeGreaterThan(1)
+    expect(gap(of('none', 'wait'), of('presence', 'wait')).low).toBeLessThan(0)
+    const without = data.filter((r) => r.hunch === 'steady').map((r) => r.swapped!.none!.wait)
+    expect(gap(without, of('none', 'wait')).low).toBeGreaterThan(15)
+  })
+
+  it('replays recorded lives', () => {
+    for (const hunch of ['steady', 'wander'] as const) {
+      const r = data.find((d) => d.seed === 15001 && d.hunch === hunch)!
+      const again = runHunch(15001, hunch)
+      expect(again.wait).toBeCloseTo(r.wait, 3)
+      expect(again.worth).toBeCloseTo(r.worth, 3)
+    }
+  }, 60000)
+})

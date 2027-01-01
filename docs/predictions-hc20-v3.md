@@ -51,3 +51,61 @@ Paired by seed, 95% intervals.
 - The made-up place is given by a generator. The creature learns to follow it, not to invent it.
 - *Search* uses a hand-made record of where the body has looked.
 - "Hunch" is a name for a made-up destination. Nothing here measures intuition or experience.
+
+---
+
+# Results
+
+Added after the run. Everything above is as committed in `734edf3`. All 480 records are in [`data/hc20-hunch.json`](data/hc20-hunch.json). 80 seeds, 95% intervals.
+
+| Hunch | Moments to the first find | New squares per 100 blank moments | Worth per 100 moments | Time knowing nothing |
+| --- | --- | --- | --- | --- |
+| none | 21.9 | 48 | 2.67 | 11.0% |
+| presence | 22.3 | 46 | 2.66 | 10.9% |
+| restless | 20.4 | 74 | 2.70 | 6.8% |
+| wander | 15.8 | 77 | 2.72 | 6.7% |
+| **steady** | **13.6** | 160 | 2.77 | 3.6% |
+| **search** | **11.5** | 216 | 2.82 | 2.9% |
+
+| Grown with a steady hunch, tested with | Moments to the first find |
+| --- | --- |
+| none | 41.4 |
+| presence | 32.5 |
+| restless | 16.4 |
+| steady | 13.6 |
+| search | 11.9 |
+
+| Question | Result |
+| --- | --- |
+| Main 1, none minus steady | +8.3 (7.4 to 9.2) |
+| Main 2, presence minus steady | +8.7 (7.8 to 9.5) |
+| Main 2, restless minus steady | +6.8 (6.0 to 7.6) |
+| Main 3, steady minus search | +2.2 (1.5 to 2.8) |
+| Main 4, wander minus steady | +2.2 (1.5 to 2.9) |
+
+| Prediction | Outcome |
+| --- | --- |
+| H1 a hunch saves at least 5 moments | Held |
+| H2 it takes a direction, and keeping to it | Held |
+| H3 searching beats a guess | Held |
+| H4 a hunch beats random moves | Held |
+| H5 at least twice as many new squares | Held: 3.4 times |
+| H6 worth rises by less than 0.25 | Held: +0.104 (0.071 to 0.137) |
+| H7 losing a hunch is worse than never having had one | Held: +19.5 moments (17.5 to 21.6) |
+
+All predictions held. They were made after looking at practice seeds, so this confirms them on fresh creatures but is no bold forecast.
+
+## What this says
+
+- **While nothing is known, a made-up destination helps.** It cut the time to the first find by more than a third.
+- **It works by keeping to one direction.** Presence alone brought nothing measurable (-0.4, -1.4 to 0.7), and a new place every moment brought little (1.5, 0.5 to 2.5). The steady hunch brought far more new ground into view.
+- **Knowing where one has looked is better still.**
+- **The creature without a hunch searches badly.** Even random moves beat it, by 6.1 moments (5.1 to 7.0). So part of the gain comes from a weakness of this learner, which has no memory of having searched. A better learner might need hunches less.
+- **The creature comes to depend on its hunch.** Without it, it took three times as long.
+- **The gain in worth is small,** because only about a tenth of life is spent knowing nothing.
+
+## Limits
+
+- Whether this is what made phantoms help in the earlier trials is still open, as stated above.
+- One small room that can be searched in a few steps, one learner, and one way to forget.
+- Nothing here measures intuition or experience.
