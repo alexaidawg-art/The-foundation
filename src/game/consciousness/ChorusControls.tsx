@@ -3,6 +3,8 @@ import { isSeed, SeedInput } from './ChamberExperiments'
 import { MODE_LABELS, MODES, PROCESS_LABELS, PROCESSES, type Mode } from './chorus'
 import { createLiveChorus, LIFE_SPEEDS, switchProcess, type LiveChorus } from './chorusLive'
 import { RECORDED_CHORUS } from './chorusTrial'
+import { DESIGN_LABELS, DESIGNS } from './chorusFair'
+import { RECORDED_FAIR } from './chorusFairTrial'
 
 export function ChorusControls({ state, update, close }: { state: LiveChorus; update: (next: LiveChorus) => void; close: () => void }) {
   const [seed, setSeed] = useState('2026')
@@ -52,6 +54,23 @@ export function ChorusControls({ state, update, close }: { state: LiveChorus; up
         </table>
       </div>
       <div className="hint">Score: needs met, minus gusts, per 100 moments. A simple player who knows everything gets about 3.1. There was no jump at five: each added report brought less than the one before. Reporting one after another beat a common beat, and sharing did not help. Habit kept about 78% of the improvement at home, and about 5% in a new room.</div>
+      <div className="mirror-result">
+        <strong>Second trial, 32 seeds</strong>
+        {([['Process switches enabled', RECORDED_FAIR.number], ['Processes that can contribute', RECORDED_FAIR.contributing]] as const).map(([title, scores]) => (
+          <table key={title}>
+            <thead><tr><th>{title}</th>{scores.choosy.map((_, n) => <th key={n}>{n}</th>)}</tr></thead>
+            <tbody>
+              <tr><td>Only the greater need pays</td>{scores.choosy.map((v, n) => <td key={n}>{v.toFixed(2)}</td>)}</tr>
+              <tr><td>Both always pay</td>{scores.simple.map((v, n) => <td key={n}>{v.toFixed(2)}</td>)}</tr>
+            </tbody>
+          </table>
+        ))}
+        <table>
+          <thead><tr><th>All five</th><th>Greater need</th><th>Both pay</th></tr></thead>
+          <tbody>{DESIGNS.map((d) => <tr key={d}><td>{DESIGN_LABELS[d]}</td><td>{RECORDED_FAIR.designs[d].choosy.toFixed(2)}</td><td>{RECORDED_FAIR.designs[d].simple.toFixed(2)}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <div className="hint">Here sight is switched off at its source, so memory of glimpses and the forecast are empty too. The other switches cut off reports. The test rooms were held back. Each further switch brought more than the one before. But without sight, other switches have nothing to pass on. Counted by processes that can contribute, the fifth brought nothing extra. When needs and places had to be combined, private processes that meet in one small layer did almost as well as full sharing. The creature in this chamber is the one from the first trial.</div>
       <div className="hint">These are scores for finding food. They say nothing about presence or experience.</div>
       <button type="button" onClick={close}>Close</button>
     </div>
