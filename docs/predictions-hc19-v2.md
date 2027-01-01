@@ -52,7 +52,7 @@ Paired by seed, 95% intervals, on the choosy task unless noted.
 
 Added after the run. Everything above is as committed in `369b40f`. All 1,600 records are in [`data/hc19-fair.json`](data/hc19-fair.json). 32 seeds, 95% intervals.
 
-| Processes really running | 0 | 1 | 2 | 3 | 4 | 5 |
+| Process switches enabled | 0 | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Choosy task | -0.29 | -0.08 | 0.19 | 0.60 | 1.18 | 1.94 |
 | Simple task | 0.17 | 0.53 | 0.97 | 1.45 | 2.01 | 2.66 |
@@ -83,9 +83,9 @@ Added after the run. Everything above is as committed in `369b40f`. All 1,600 re
 
 ## What this says
 
-- **The more processes really run, the more the next one adds.** This is the opposite of the first trial. By the criterion set beforehand, Alex's first idea passed and my prediction failed.
+- **The more switches are on, the more the next one adds.** By the criterion set beforehand, Alex's first idea passed and my prediction failed. **But this does not hold for the number of processes that can actually contribute** (see below).
 - **But it is a growing slope, not a switch at five.** Every step is larger than the one before: 0.22, 0.27, 0.40, 0.59, 0.75 in the choosy task.
-- **The reason seems to be that some processes unlock others** (looked at afterwards, so not a planned test). Without sight almost nothing works, and in the choosy task the places are of little use without drive. Averaged over all orders, a late process is more likely to find its partners present. With sight and drive always on, the extra gain of the last process is gone: +0.004 (-0.108 to 0.116) in the choosy task and +0.057 (-0.003 to 0.116) in the simple one.
+- **The result is consistent with dependencies between processes** (looked at afterwards, so not a planned test). Without sight almost nothing works, and in the choosy task the places are of little use without drive. Averaged over all orders, a late process is more likely to find its partners present. With sight and drive always on, the extra gain of the last process is gone: +0.004 (-0.108 to 0.116) in the choosy task and +0.057 (-0.003 to 0.116) in the simple one.
 - **Part of this was built in.** That memory and forecast need sight is a rule of this world, and so is the need for drive in the choosy task.
 - **At the same moment still loses** to one after another, in both tasks.
 - **A narrow meeting point is almost enough.** Private processes that meet in one small layer beat added votes by 0.643 (0.558 to 0.728) in the choosy task, and not measurably in the simple one: +0.027 (-0.067 to 0.122). Full sharing is a little better than the meeting point in both.
@@ -96,3 +96,18 @@ Added after the run. Everything above is as committed in `369b40f`. All 1,600 re
 - One small world, five processes chosen by hand, one learning rule. The rates were chosen for shared, fusion and votes, not for the two schedules.
 - Creatures without sight learned without sight. Nothing here shows what happens when a grown creature loses it.
 - Nothing here measures presence, experience or brains.
+
+## Added after review
+
+ChatGPT's review of PR #19 led to these corrections. Plan and data were not changed.
+
+1. **Switches are not running processes.** Without sight, working memory and prediction have nothing to report, even with their switches on. So the 32 settings of the switches give only 20 different creatures. For example, "all but sight" has four switches on, but only episodic memory and drive contribute. Switching sight on then brings back three inputs at once, and the planned test counts that as one step.
+2. **Counted by contributing processes, there is no extra gain at the fifth.** Each of the 20 creatures counts once (looked at afterwards; which processes are present also changes with the number, so this is no clean effect of number either):
+
+| Contributing processes | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Choosy task | -0.29 | 0.07 | 0.67 | 1.16 | 1.53 | 1.94 |
+| Simple task | 0.17 | 0.77 | 1.67 | 2.25 | 2.45 | 2.66 |
+
+   The gain of the fifth minus the average gain before it is -0.052 (-0.150 to 0.046) in the choosy task and -0.365 (-0.418 to -0.313) in the simple one.
+3. **Only sight is switched off at its source.** That also empties what depends on it. For the other four, the switch cuts off the report, while the bookkeeping behind it goes on: the world still records what was found, for example. "Off means off" in the plan is therefore too strong. Switching off every process at its source would be a separate trial.

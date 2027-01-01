@@ -84,7 +84,7 @@ Predictions were committed before each run. See [predictions and results](predic
 - **Versions:** all 32 combinations of five reports; all five at once, on a shared beat, taking turns, or with private cells; and a habit that takes over after practice.
 - **Result:** no jump at the fifth report, and no gain from a common beat or from sharing. Habit alone kept 78% of the improvement in the practiced room.
 - **Not tested:** the number of processes that really run. A switched-off process still fed the others.
-- **Second trial (HC-19-v2):** processes off at the source, and a task in which places and needs must be combined. Each further process then brought more than the one before. This passed the planned test for a jump, against prediction. Looked at afterwards, it is because sight and drive unlock the others: with both always on, the last process was nothing special. Sharing helped where combining was needed, and one small meeting layer was almost enough.
+- **Second trial (HC-19-v2):** sight off at its source, the other reports cut off, and a task in which places and needs must be combined. Each further *switch* brought more than the one before. This passed the planned test for a jump, against prediction. But without sight, other switches have nothing to pass on. Counted by processes that can contribute, the fifth brought nothing extra. Sharing helped where combining was needed, and one small meeting layer was almost enough.
 
 Predictions were committed before each run. See [first trial](predictions-hc19.md) and [second trial](predictions-hc19-v2.md).
 

@@ -77,7 +77,7 @@ describe('HC-19 fair test, the recorded trial', () => {
     }
   })
 
-  it('passes the planned test for a jump, but only because some processes unlock others', () => {
+  it('passes the planned test for a jump, which is consistent with dependencies between processes', () => {
     for (const task of TASKS) {
       const extra = (n: number, chosen?: (on: string) => boolean, first = 0) => {
         const [last, before, none] = [level(task, n, chosen), level(task, n - 1, chosen), level(task, first, chosen)]
@@ -87,6 +87,22 @@ describe('HC-19 fair test, the recorded trial', () => {
       const unlocked = extra(5, (on) => on[0] === '1' && on[3] === '1', 2)
       expect(unlocked.low).toBeLessThan(0)
       expect(unlocked.high).toBeLessThan(0.12)
+    }
+  })
+
+  it('shows no extra gain at the fifth when counted by processes that can contribute', () => {
+    const creatures = [...new Set(COMBOS.map(running))]
+    expect(creatures).toHaveLength(20)
+    expect(running('01111')).toBe('00110')
+    for (const task of TASKS) {
+      const levels = [0, 1, 2, 3, 4, 5].map((n) => {
+        const all = creatures.filter((on) => size(on) === n).map((on) => of(task, on))
+        return all[0].map((_, i) => mean(all.map((v) => v[i])))
+      })
+      levels.forEach((v, n) => expect(mean(v)).toBeCloseTo(RECORDED_FAIR.contributing[task][n], 2))
+      const extra = levels[5].map((v, i) => v - levels[4][i] - (levels[4][i] - levels[0][i]) / 4)
+      expect(gap(extra).low).toBeLessThan(0)
+      expect(gap(extra).high).toBeLessThan(0.06)
     }
   })
 

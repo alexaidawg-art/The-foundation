@@ -1,4 +1,4 @@
-// HC-19, second trial: processes are switched off at the source, the right move may depend on combining reports,
+// HC-19, second trial: sight can be switched off at its source, the right move may depend on combining reports,
 // and the rooms used for testing are held back while learning.
 import {
   chooser, Layer, liveOn, makeCreature, makeWorld, MOVES, PROCESSES, ROOM, SENSES, START, startLife, TEST, test, WALLS, WIDTH,
@@ -83,7 +83,7 @@ const far = (w: World, i: number) => Math.abs(w.sites[i].x - w.me.x) + Math.abs(
 export const learningRoom = (seed: number, task: Task, blind = false) => world(seed, 90, task, false, blind)
 export const examRoom = (seed: number, task: Task, blind = false) => world(seed, 100, task, true, blind)
 
-/** `source`: a process that is off does not run. Otherwise only its report is cut, as in the first trial. */
+/** Each switch cuts off a report. With `source`, switching off sight also stops seeing itself, so working memory and the forecast stay empty. */
 export function makeFair(seed: number, on: string, design: Design) {
   const mode: Mode = design === 'votes' ? 'apart' : design === 'beat' || design === 'turns' ? design : 'together'
   const creature = makeCreature(seed, [...on].map((c) => c === '1'), mode)
@@ -106,7 +106,7 @@ export function runFair(seed: number, task: Task, on = '11111', design: Design =
   return { seed, task, design, on, source, score: test(seed, chooser(creature), TEST, examRoom(seed, task, blind)) }
 }
 
-/** Without sight, working memory and prediction have nothing to work with. So only episodic memory and drive can still differ. */
+/** Without sight, working memory and prediction have nothing to work with. So only episodic memory and drive can still differ: 32 settings of the switches give 20 different creatures. */
 export const running = (on: string): string => (on[0] === '1' ? on : `00${on[2]}${on[3]}0`)
 const COMBOS = [...new Set(Array.from({ length: 32 }, (_, n) => running(n.toString(2).padStart(5, '0'))))]
 /** Every condition of the trial, for one seed and one task. */
