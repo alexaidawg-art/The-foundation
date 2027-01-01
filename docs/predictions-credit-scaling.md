@@ -22,3 +22,49 @@ Limitations: global perturbation and local/trace learners use different update f
 ## Reproduction
 
 Node 24+: `node --experimental-strip-types scripts/run-credit-scaling.ts`. All recorded learning-curve rows will be saved in `docs/data/credit-scaling-v1.json`. Tests replay the first full held-out seed and check row coverage, expected tie behavior, and update counts.
+
+---
+
+## Results (added after the run)
+
+The plan and exact code were publicly committed at [`4e66bcf`](https://github.com/alexaidawg-art/The-foundation/commit/4e66bcf5d3737791214bac2f1ccf6041d85e88b3) before confirmatory seeds. All 480 rows / 24 independent seeds retained; see [raw JSON](data/credit-scaling-v1.json). The plotted checkpoint averages below are reproduced with `node --experimental-strip-types scripts/render-credit-scaling.ts`.
+
+![Held-out accuracy over training exposures for all four widths](data/credit-scaling-v1.svg)
+
+| Width | Learner | AUC | Final exam accuracy | Reached 80% (of 24) | First checkpoint among achievers, mean exposures |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 16 | Global perturbation | .5391 | .5332 | 0 | — |
+| 16 | Eligibility | .7436 | .7988 | 9 | 620 |
+| 16 | Local error | .8152 | .8818 | 20 | 477 |
+| 64 | Global perturbation | .5389 | .5856 | 1 | 1800 |
+| 64 | Eligibility | .8056 | .8893 | 16 | 596.2 |
+| 64 | Local error | .9145 | .9840 | 24 | 322.5 |
+| 256 | Global perturbation | .5190 | .5550 | 0 | — |
+| 256 | Eligibility | .8418 | .9238 | 18 | 520 |
+| 256 | Local error | .9385 | .9977 | 24 | 292.5 |
+| 1000 | Global perturbation | .5357 | .5430 | 0 | — |
+| 1000 | Eligibility | .8613 | .9508 | 20 | 513 |
+| 1000 | Local error | .9447 | 1.0000 | 24 | 270 |
+| Each | Interaction prior, one weight | .9750 | 1.0000 | 24 | 180 |
+| Each | Frozen | .5000 | .5000 | 0 | — |
+
+The conditional time among achievers does not describe convergence speed among failed runs. The interaction comparator has identical values at each width; this is not 96 independent seeds.
+
+| Contrast (paired seed means) | Difference in AUC | Approx. 95% interval |
+| --- | ---: | ---: |
+| **Primary: local−global gap at 1000, minus gap at 16** | +.13286 | +.09735 to +.16837 |
+| Local−global, 16 | +.27606 | +.24269 to +.30942 |
+| Local−global, 64 | +.37562 | +.35113 to +.40011 |
+| Local−global, 256 | +.41947 | +.40089 to +.43804 |
+| Local−global, 1000 | +.40892 | +.38174 to +.43609 |
+| Eligibility−global, 1000 | +.32560 | +.29137 to +.35983 |
+| Local−eligibility, 1000 | +.08332 | +.05690 to +.10974 |
+| Global, 1000−16 | −.00335 | −.03518 to +.02847 |
+| Eligibility, 1000−16 | +.11779 | +.07826 to +.15732 |
+| Local, 1000−16 | +.12951 | +.09815 to +.16087 |
+
+All planned directions held, including the primary gap increase. **Global perturbation itself did not show a detectable decrease across the endpoints.** The increasing gap is primarily explained by improved local (and eligibility) learning as the feature bank grows, not evidence that wider circuits necessarily harm global reward learning. Means and intervals compare the particular engineered algorithms, not feedback families in general. The small interaction-prior learner reaches ceiling faster than all the feature bank averages. Random-feature local final scores reach ceiling at 1000 cells, which hides any further improvement; the AUC and first-checkpoint measures retain some discrimination.
+
+**Resource bookkeeping:** each adaptive feature-bank arm had 1,800 update opportunities, covering N weights each (1,800×16 = 28,800, up to 1,800×1000 = 1,800,000 weight update terms). Global adds one random perturbation term per weight per decision. Eligibility/local retain decision information and perform vector updates. The one-weight interaction comparator uses 1,800 update terms. This is matched feedback exposure, not but-for equal arithmetic or biological credit assignment. The underlying representation is fixed random features; a learned hidden layer, true delayed action chains, and full compute-matched tuning remain distinct experiments.
+
+**Verification:** all three focused protocol and replay tests passed, including exact replay of every arm and width for the first held-out seed; new file lint and production build passed. No shared chamber/registry/map change; headless benchmark.
