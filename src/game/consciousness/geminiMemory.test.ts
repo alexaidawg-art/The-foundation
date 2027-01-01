@@ -88,13 +88,12 @@ describe('Gemini #2 budgeted memory', () => {
   })
 })
 
-// The archived held-out manifests are added only after the published preregistration.
-// Before that publication, this test file evaluates no held-out seed.
+// The archived held-out manifests are both mandatory at the recorded-results commit.
+// The preregistration version evaluated practice seeds only.
 describe('Archived records', () => {
   it('has complete unique arms and exactly replays the first seed of each archived experiment', () => {
     const rev='docs/data/gemini-memory-revision.json'
     const bud='docs/data/gemini-memory-budget.json'
-    if (!existsSync(rev) && !existsSync(bud)) return // explicitly preregistered pre-run state
     expect(existsSync(rev)).toBe(true)
     expect(existsSync(bud)).toBe(true)
     const a: RevisionRecord[] = JSON.parse(readFileSync(rev,'utf8'))

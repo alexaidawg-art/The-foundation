@@ -46,3 +46,70 @@ Run: Node 24+ `node --experimental-strip-types scripts/run-gemini-memory.ts`; fo
 
 No simulated suffering, no real-world agents, no claim that an overwrite heuristic, novelty score or bounded store demonstrates subjective experience.
 
+
+## Recorded results (added after published registration)
+
+Public protocol + implementation commit: [2464636](https://github.com/alexaidawg-art/The-foundation/commit/246463671d364ca67451533bd395628d44ccf699), Git tree `a671e3a04a5f0ecf39e6624e761dc75770dc3218`, verified branch before launching confirmatory runner. All 1,200 revision and 1,500 memory-budget lives retained; summaries below give seed-level arithmetic means. Reproduce these tables with `python scripts/summarize-gemini-memory.py`. No outcome-dependent model edits.
+
+**Preregistered primary results (#1):** surprise minus fixed, post-window error count (fewer better).
+- Swap: **-8.590** [-9.047, -8.133]. Prediction supported.
+- False cue: **+3.480** [3.057, 3.903]. Predicted stability cost supported.
+
+| World | Rule | Pre errors /12 | Post errors /12 | Boundary wrong | First-three restricted mean | Censored |
+|---|---|---:|---:|---:|---:|---:|
+| swap | fixedDecay | 0.00 | 10.25 | 100.0% | 13.33 | 0 |
+| swap | surpriseOverwrite | 1.66 | 1.66 | 0.0% | 0.95 | 0 |
+| swap | recency | 1.08 | 2.15 | 33.0% | 1.88 | 0 |
+| swap | bayes | 0.43 | 3.31 | 84.0% | 3.26 | 0 |
+| falseCue | fixedDecay | 0.00 | 0.05 | 0.0% | 0.00 | 0 |
+| falseCue | surpriseOverwrite | 1.66 | 3.53 | 100.0% | 2.95 | 0 |
+| falseCue | recency | 1.08 | 2.65 | 67.0% | 2.07 | 0 |
+| falseCue | bayes | 0.43 | 1.06 | 16.0% | 0.99 | 0 |
+| sham | fixedDecay | 0.00 | 0.01 | 0.0% | 0.00 | 0 |
+| sham | surpriseOverwrite | 1.66 | 1.66 | 0.0% | 0.95 | 0 |
+| sham | recency | 1.08 | 1.18 | 0.0% | 0.58 | 0 |
+| sham | bayes | 0.43 | 0.22 | 0.0% | 0.02 | 0 |
+
+The same contradictory observation instantly moved the surprise policy in both swap and falseCue. It cannot identify which intervention occurred at that moment; it accepts the new cue in both cases. Fixed decay resisted false cues but persisted with the wrong location after a real swap. Recency and Bayes were less vulnerable to false cues than the overwrite rule, and Bayes was slower after the swap; this is a speed–stability tradeoff in the supplied model, not evidence of superior self-updating or the necessity of a new mechanism. The first-three metric uses the explicit null replacement STEPS-boundary stated at the end of the preregistration sentence; there were no censored lives, so the inconsistent wording about horizon+1 does not affect the calculation.
+
+**Preregistered primary results (#2, K24):**
+- Surprise minus FIFO live query accuracy: **-41.02 percentage points** [-41.61, -40.43]. Prediction supported.
+- Long-delay (64 and 128) rare vs routine interaction: (surprise−reservoir rare)−(surprise−reservoir routine) = **+72.35 pp** [70.36, 74.33], n=100, no missing strata. Prediction supported.
+
+| K | Rule | Live % | Live routine % | Live rare % | Incidental % | Mean writes | Mean read visits | Mean eviction comparisons |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 8 | fifo | 25.39 | 25.40 | 25.47 | 10.23 | 512.0 | 6625.7 | 3528.0 |
+| 8 | lru | 25.48 | 25.50 | 25.52 | 12.24 | 512.0 | 6572.7 | 3528.0 |
+| 8 | surprise | 2.85 | 0.00 | 25.42 | 8.14 | 35.4 | 6951.8 | 3528.0 |
+| 8 | reservoir | 2.80 | 2.79 | 2.99 | 8.18 | 41.2 | 6951.4 | 0.0 |
+| 8 | lfu | 0.68 | 0.67 | 0.79 | 13.23 | 512.0 | 6900.0 | 3528.0 |
+| 24 | fifo | 50.20 | 50.18 | 50.74 | 25.99 | 512.0 | 17588.3 | 11224.0 |
+| 24 | lru | 49.53 | 49.51 | 50.08 | 33.34 | 512.0 | 17142.0 | 11224.0 |
+| 24 | surprise | 9.18 | 0.57 | 75.44 | 19.54 | 79.5 | 19708.8 | 11224.0 |
+| 24 | reservoir | 8.77 | 8.72 | 9.21 | 19.18 | 97.7 | 19803.0 | 0.0 |
+| 24 | lfu | 3.27 | 3.25 | 3.62 | 25.77 | 512.0 | 19726.3 | 11224.0 |
+| 64 | fifo | 75.02 | 74.96 | 75.56 | 58.25 | 512.0 | 37791.1 | 28224.0 |
+| 64 | lru | 57.48 | 57.40 | 58.28 | 76.80 | 512.0 | 36742.5 | 28224.0 |
+| 64 | surprise | 16.24 | 5.21 | 99.91 | 33.30 | 149.0 | 49202.6 | 28224.0 |
+| 64 | reservoir | 23.15 | 23.20 | 22.63 | 38.65 | 196.1 | 47166.2 | 0.0 |
+| 64 | lfu | 13.98 | 13.86 | 14.97 | 41.49 | 512.0 | 48262.0 | 28224.0 |
+| K | Rule | d4 routine / rare | d16 | d64 | d128 |
+|---:|---|---:|---:|---:|---:|
+| 8 | fifo | 100.0 / 100.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.0 |
+| 8 | lru | 100.0 / 100.0 | 0.5 / 0.5 | 0.0 / 0.0 | 0.0 / 0.0 |
+| 8 | surprise | 0.0 / 25.4 | 0.0 / 25.9 | 0.0 / 27.2 | 0.0 / 23.8 |
+| 8 | reservoir | 2.8 / 2.7 | 2.8 / 2.8 | 2.8 / 3.1 | 2.8 / 2.9 |
+| 8 | lfu | 0.2 / 0.2 | 0.2 / 0.2 | 0.3 / 0.3 | 1.9 / 1.8 |
+| 24 | fifo | 100.0 / 100.0 | 100.0 / 100.0 | 0.0 / 0.0 | 0.0 / 0.0 |
+| 24 | lru | 100.0 / 100.0 | 96.9 / 96.9 | 0.6 / 0.6 | 0.0 / 0.1 |
+| 24 | surprise | 0.0 / 74.7 | 0.0 / 75.2 | 0.0 / 75.1 | 2.2 / 73.1 |
+| 24 | reservoir | 8.7 / 9.0 | 8.6 / 9.0 | 8.6 / 9.4 | 8.5 / 9.0 |
+| 24 | lfu | 2.6 / 2.6 | 1.5 / 1.6 | 2.2 / 2.3 | 6.2 / 6.6 |
+| 64 | fifo | 100.0 / 100.0 | 100.0 / 100.0 | 100.0 / 100.0 | 0.0 / 0.0 |
+| 64 | lru | 100.0 / 100.0 | 100.0 / 100.0 | 22.1 / 21.6 | 7.6 / 8.1 |
+| 64 | surprise | 2.2 / 99.9 | 2.4 / 99.9 | 4.4 / 99.8 | 11.6 / 99.9 |
+| 64 | reservoir | 23.1 / 22.9 | 23.0 / 22.7 | 22.9 / 22.8 | 23.1 / 23.1 |
+| 64 | lfu | 16.8 / 17.5 | 12.4 / 12.8 | 10.1 / 10.2 | 16.5 / 17.0 |
+
+Every store respected K. At K24 surprise stores recalled many rare payloads (75.44% live) yet only .57% routine, leaving overall accuracy 9.18%, far below FIFO 50.20%. At K64 LRU was worse on independent live queries than FIFO but better on the repeated incidental requests; LFU's unaged count can entrench older items. This is a workload-dependent memory allocation tradeoff, not a proof one policy is generally optimal. All query schedules were independent of rarity; turning surprise into future utility by construction would answer a different question. Timing and costs report visits/comparisons/writes as modeled operations, not wall-clock or byte equivalence. Diagnostics are not extra learner experiences. The data demonstrate selective retention and the knowledge-cost of novelty bias, not episodic recollection or subjective surprise.
+
