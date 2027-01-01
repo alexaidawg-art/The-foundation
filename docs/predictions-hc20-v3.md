@@ -128,3 +128,33 @@ Written and committed before this run. ChatGPT's review of PR #22 found two thin
 - **Main 7:** steady minus survey. Above zero means that looking where one has not looked beats a guess, now with a proper record.
 
 **Predictions (Claude):** **H8:** main 5 holds, by less than 2 moments. **H9:** main 6 holds. **H10:** main 7 holds. **H11:** late and steady differ by less than 1.5 moments, because both act alike until the first thing is seen.
+
+## Follow-up results
+
+Added after the run. The plan is as committed in `0ed7a45`. All 400 records are in [`data/hc20-hunch-follow-up.json`](data/hc20-hunch-follow-up.json). 80 fresh seeds.
+
+| Hunch | Moments to the first find | New squares per 100 blank moments | Worth per 100 moments |
+| --- | --- | --- | --- |
+| wander | 16.0 | 77 | 2.73 |
+| steady | 12.9 | 168 | 2.79 |
+| search, outdated record | 11.6 | 205 | 2.79 |
+| late: steady, only while neither is known | 11.5 | 175 | 2.78 |
+| **survey: search, up to date** | **10.7** | 262 | 2.80 |
+
+| Question | Result |
+| --- | --- |
+| Main 5, search minus survey | +0.9 (0.3 to 1.6) |
+| Main 6, wander minus late | +4.5 (3.8 to 5.2) |
+| Main 7, steady minus survey | +2.2 (1.6 to 2.9) |
+
+| Prediction | Outcome |
+| --- | --- |
+| H8 the outdated record did harm, by less than 2 moments | Held |
+| H9 a steady direction beats random moves with the same trigger | Held, and by more than in the whole comparison (3.1, 2.3 to 3.9) |
+| H10 looking where one has not looked beats a guess | Held |
+| H11 late and steady differ by less than 1.5 moments | Held on average, but the reason given was wrong: late was faster, by 1.4 (0.7 to 2.2) |
+
+- **With the same trigger, keeping to one direction clearly beats moving at random.**
+- **A hunch is best kept for when nothing at all is known.** Once food or water has been seen, a made-up place for the other one seems to distract. This reading came after the result.
+- **The correct record helps a little.** The advantage of searching over guessing was there with the outdated one too.
+- None of this changed worth measurably between steady, late and survey.

@@ -20,7 +20,7 @@ export const FOLLOW_UP = ['steady', 'late', 'wander', 'search', 'survey'] as con
 export type Hunch = (typeof HUNCHES)[number] | (typeof FOLLOW_UP)[number]
 export const HUNCH_LABELS: Record<Hunch, string> = {
   none: 'No hunch', presence: 'Only "there is something"', restless: 'A new made-up place every moment', steady: 'One made-up place until reached',
-  search: 'Heads for what it has not seen', survey: 'Heads for what it has not seen, up to date', late: 'One made-up place, only if neither is known', wander: 'Moves at random',
+  search: 'Heads for the unseen, outdated record', survey: 'Heads for the unseen, up to date', late: 'One made-up place, only if neither is known', wander: 'Moves at random',
 }
 export const HUNCH_TEST = 24000
 const CELLS = ROOM * ROOM

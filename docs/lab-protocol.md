@@ -94,7 +94,7 @@ Predictions were committed before each run. See [first trial](predictions-hc19.m
 - **Versions:** 0 to 20 extra processes that are truthful, hold on to made-up places, or make up new ones all the time. The filter is open, earned by checking, given to the wrong ones, or set by hand.
 - **Result:** numbers did no harm. Made-up reports halved the score, a filter of earned trust repaired it, and taking that filter away undid it.
 - **Second trial (HC-20-v2):** saying "I don't know" helped alone and in truthful company, and did harm among phantoms. A filter learned only from checks repaired most of the damage. Phantoms helped a little again. Phantoms stripped of direction and presence did harm, against prediction.
-- **Third trial (HC-20-v3):** while nothing was known, heading for one made-up place cut the time to the first find from 21.9 to 13.6 moments. Presence alone, or a new place every moment, brought little. Heading for what had not been in view was best.
+- **Third trial (HC-20-v3):** while nothing was known, heading for one made-up place cut the time to the first find from 21.9 to 13.6 moments. Presence alone, or a new place every moment, brought little. Heading for what had not been in view was best. Review found that this creature used an outdated record. A follow-up with a correct one, and with random moves at exactly the same moments, confirmed both results on fresh seeds.
 - **Open:** whether that is why phantoms helped. They spoke all the time, and their creatures did not forget.
 
 Predictions were committed before each run. See [first trial](predictions-hc20.md), [second trial](predictions-hc20-v2.md) and [third trial](predictions-hc20-v3.md).

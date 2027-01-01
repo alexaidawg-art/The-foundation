@@ -9,3 +9,12 @@ export const RECORDED_HUNCH: { hunch: Hunch; wait: number; views: number; worth:
   { hunch: 'steady', wait: 13.633, views: 160.36, worth: 2.7727 },
   { hunch: 'search', wait: 11.463, views: 215.60, worth: 2.8154 },
 ]
+
+/** Summary of docs/data/hc20-hunch-follow-up.json, 80 other seeds. */
+export const RECORDED_FOLLOW_UP: typeof RECORDED_HUNCH = [
+  { hunch: 'wander', wait: 16.019, views: 76.53, worth: 2.7323 },
+  { hunch: 'steady', wait: 12.902, views: 168.07, worth: 2.7950 },
+  { hunch: 'search', wait: 11.630, views: 205.37, worth: 2.7947 },
+  { hunch: 'late', wait: 11.491, views: 174.64, worth: 2.7839 },
+  { hunch: 'survey', wait: 10.692, views: 261.61, worth: 2.8030 },
+]
