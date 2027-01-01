@@ -17,6 +17,7 @@ import { cloneDoors, toggleDoor } from './game/map/doors'
 import { createFacilityMap, roomAt } from './game/map/facilityMap'
 import { completeNpcDialogue, normalizeSettings } from './game/npc/localLlm'
 import { ChorusControls } from './game/consciousness/ChorusControls'
+import { EarControls } from './game/consciousness/EarControls'
 import { FilterControls } from './game/consciousness/FilterControls'
 import { PerceptronControls } from './game/consciousness/PerceptronControls'
 import { SpotlightControls } from './game/consciousness/SpotlightControls'
@@ -463,6 +464,8 @@ export default function App() {
               }}
               close={() => setAnomalyId(null)}
             />
+          ) : anomalyId === 'ear' ? (
+            <EarControls close={() => setAnomalyId(null)} />
           ) : anomalyId === 'filter' ? (
             <FilterControls
               state={hubRef.current.filter}
