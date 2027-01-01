@@ -85,6 +85,7 @@ export function createFacilityMap(): FacilityMap {
     { id: 'chamber9', name: 'Chamber 9 — The Observer', label: 'HC-09', x: 79, y: 15, w: 11, h: 12 },
     { id: 'chamber7', name: 'Chamber 7 — The Mnemosyne', label: 'HC-07', x: 79, y: 28, w: 11, h: 12 },
     { id: 'chamber18', name: 'Chamber 18 — The Perceptron', label: 'HC-18', x: 91, y: 15, w: 11, h: 12 },
+    { id: 'chamber19', name: 'Chamber 19 — The Chorus', label: 'HC-19', x: 91, y: 28, w: 11, h: 12 },
     { id: 'chamber14', name: 'Chamber 14 — The Spotlight', label: 'HC-14', x: 17, y: 43, w: 13, h: 9 },
     { id: 'chamber15', name: 'Chamber 15 — The Blank', label: 'HC-15', x: 53, y: 43, w: 13, h: 9 },
     { id: 'patrol', name: 'Heavy Containment Patrol Corridor', label: 'HC PATROL', x: 2, y: 12, w: 100, h: 3 },
@@ -121,8 +122,8 @@ export function createFacilityMap(): FacilityMap {
     }
     beacons.push({ x: room.x + Math.floor(room.w / 2), y: room.y })
   }
-  // Chambers 9, 7 and 18 are south of their halls, so their glass fronts face north.
-  for (const [x, y] of [[79, 15], [79, 28], [91, 15]]) {
+  // Chambers 9, 7, 18 and 19 are south of their halls, so their glass fronts face north.
+  for (const [x, y] of [[79, 15], [79, 28], [91, 15], [91, 28]]) {
     for (let xx = x + 1; xx < x + 10; xx++) {
       setTile(tiles, xx, y + 1, TILE.GLASS)
       setTile(tiles, xx, y, TILE.HAZARD)
@@ -163,6 +164,7 @@ export function createFacilityMap(): FacilityMap {
     door('door-hc9', [{ x: 87, y: 16 }, { x: 88, y: 16 }], 4, 'containment', 'HC-09'),
     door('door-hc7', [{ x: 84, y: 29 }, { x: 85, y: 29 }], 4, 'containment', 'HC-07'),
     door('door-hc18', [{ x: 96, y: 16 }, { x: 97, y: 16 }], 4, 'containment', 'HC-18'),
+    door('door-hc19', [{ x: 96, y: 29 }, { x: 97, y: 29 }], 4, 'containment', 'HC-19'),
     door('door-hc14', [{ x: 29, y: 45 }, { x: 29, y: 46 }], 4, 'containment', 'HC-14'),
     door('door-hc15', [{ x: 53, y: 45 }, { x: 53, y: 46 }], 4, 'containment', 'HC-15'),
     door('door-servers', [{ x: 73, y: 11 }, { x: 74, y: 11 }], 3, 'sliding', 'Mainframe'),
@@ -211,6 +213,7 @@ export function createFacilityMap(): FacilityMap {
     { x: 87, y: 15 }, { x: 88, y: 15 },
     { x: 96, y: 14 }, { x: 97, y: 14 },
     { x: 96, y: 15 }, { x: 97, y: 15 },
+    { x: 96, y: 28 }, { x: 97, y: 28 },
     { x: 84, y: 28 }, { x: 85, y: 28 },
     { x: 30, y: 45 }, { x: 30, y: 46 },
     { x: 31, y: 45 }, { x: 31, y: 46 },
@@ -262,6 +265,7 @@ export function createFacilityMap(): FacilityMap {
   markFurniture(tiles, props, { id: 'observer', kind: 'observer', x: 82, y: 19, w: 5, h: 4, solid: true })
   markFurniture(tiles, props, { id: 'mnemosyne', kind: 'mnemosyne', x: 82, y: 32, w: 5, h: 4, solid: true })
   markFurniture(tiles, props, { id: 'perceptron', kind: 'perceptron', x: 93, y: 19, w: 7, h: 4, solid: true })
+  markFurniture(tiles, props, { id: 'chorus', kind: 'chorus', x: 93, y: 32, w: 7, h: 5, solid: true })
   markFurniture(tiles, props, { id: 'spotlight', kind: 'spotlight', x: 20, y: 45, w: 7, h: 4, solid: true })
   markFurniture(tiles, props, { id: 'blank', kind: 'blank', x: 58, y: 45, w: 5, h: 5, solid: true })
 
@@ -358,6 +362,7 @@ export function createFacilityMap(): FacilityMap {
     { id: 'observer', chamber: 9, name: 'The Observer', x: 84, y: 21, interactTiles: [{ x: 87, y: 13 }, { x: 88, y: 13 }, { x: 87, y: 14 }, { x: 88, y: 14 }] },
     { id: 'mnemosyne', chamber: 7, name: 'The Mnemosyne', x: 84, y: 34, interactTiles: [{ x: 84, y: 27 }, { x: 85, y: 27 }, { x: 84, y: 28 }, { x: 85, y: 28 }] },
     { id: 'perceptron', chamber: 18, name: 'The Perceptron', x: 96, y: 21, interactTiles: [{ x: 96, y: 13 }, { x: 97, y: 13 }, { x: 96, y: 14 }, { x: 97, y: 14 }] },
+    { id: 'chorus', chamber: 19, name: 'The Chorus', x: 96, y: 34, interactTiles: [{ x: 96, y: 27 }, { x: 97, y: 27 }, { x: 96, y: 28 }, { x: 97, y: 28 }] },
     { id: 'spotlight', chamber: 14, name: 'The Spotlight', x: 23, y: 47, interactTiles: [{ x: 30, y: 45 }, { x: 30, y: 46 }, { x: 31, y: 45 }, { x: 31, y: 46 }, { x: 32, y: 45 }, { x: 32, y: 46 }] },
     { id: 'blank', chamber: 15, name: 'The Blank', x: 60, y: 47, interactTiles: [{ x: 50, y: 45 }, { x: 50, y: 46 }, { x: 51, y: 45 }, { x: 51, y: 46 }, { x: 52, y: 45 }, { x: 52, y: 46 }] },
   ]

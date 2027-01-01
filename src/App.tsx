@@ -16,6 +16,7 @@ import { nearestDoor, worldToTile } from './game/map/collision'
 import { cloneDoors, toggleDoor } from './game/map/doors'
 import { createFacilityMap, roomAt } from './game/map/facilityMap'
 import { completeNpcDialogue, normalizeSettings } from './game/npc/localLlm'
+import { ChorusControls } from './game/consciousness/ChorusControls'
 import { PerceptronControls } from './game/consciousness/PerceptronControls'
 import { SpotlightControls } from './game/consciousness/SpotlightControls'
 import { BlankControls } from './game/consciousness/BlankControls'
@@ -457,6 +458,15 @@ export default function App() {
               state={hubRef.current.blank}
               update={(blank) => {
                 hubRef.current = { ...hubRef.current, blank }
+                setConsoleTick((n) => n + 1)
+              }}
+              close={() => setAnomalyId(null)}
+            />
+          ) : anomalyId === 'chorus' ? (
+            <ChorusControls
+              state={hubRef.current.chorus}
+              update={(chorus) => {
+                hubRef.current = { ...hubRef.current, chorus }
                 setConsoleTick((n) => n + 1)
               }}
               close={() => setAnomalyId(null)}

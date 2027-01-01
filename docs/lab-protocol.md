@@ -78,6 +78,16 @@ Predictions were committed before each run. See [predictions and results](predic
 
 Predictions were committed before each run. See [predictions and results](predictions-hc18.md).
 
+## HC-19 — The Chorus (protocol HC-19-v1)
+
+- **Question:** suggested by Alex: does something change when five or more processes run at once? What still works, like a subconscious, when they are cut off?
+- **Versions:** all 32 combinations of five reports; all five at once, on a shared beat, taking turns, or with private cells; and a habit that takes over after practice.
+- **Result:** no jump at the fifth report, and no gain from a common beat or from sharing. Habit alone kept 78% of the improvement in the practiced room.
+- **Not tested:** the number of processes that really run. A switched-off process still fed the others.
+- **Next:** switch processes off at the source, and use a task in which the right move depends on combining reports.
+
+Predictions were committed before the run. See [predictions and results](predictions-hc19.md).
+
 ## Research proposals and collaboration
 
 - Every chamber should declare its hypothesis, signals, intervention, control, predicted outcome, limitations, and reproducibility plan.
