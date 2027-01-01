@@ -47,6 +47,14 @@ describe('HC-20 gatekeeper', () => {
     expect(right / reports).toBeLessThan(0.1)
   })
 
+  it('leaves out the presence of neutral company as well as its direction', () => {
+    const [phantom, neutral] = (['phantom', 'neutral'] as const).map((c) => makeGate(1, c, 'relative'))
+    expect(neutral.voices.map((v) => v.claims)).toEqual(phantom.voices.map((v) => v.claims))
+    expect([phantom.x[0], phantom.x[5]].map((v) => Math.round(v * 100))).toEqual([100, 100])
+    expect([...neutral.x.slice(0, 10)].some(Boolean)).toBe(false)
+    expect([neutral.x[27], neutral.x[28]]).toEqual([1, 1])
+  })
+
   it('keeps test rooms out of learning, and lets the choir agree', () => {
     for (const heldBack of [false, true]) {
       const gate = makeGate(7, 'choir', 'learned', undefined, heldBack)
@@ -76,7 +84,7 @@ describe('HC-20 gatekeeper, the recorded trial', () => {
     }
   })
 
-  it('shows when abstaining helps, and that phantoms do not help by dilution', () => {
+  it('shows when abstaining helps, and that neutral company does not keep the phantom advantage', () => {
     const advantage = (k: Keeper, c: Company = 'phantom') => minus(of(c, k), of('none', k))
     expect(gap(of('none', 'abstain'), of('none', 'relative')).low).toBeGreaterThan(0.1)
     expect(gap(of('phantom', 'abstain'), of('phantom', 'relative')).high).toBeLessThan(0)

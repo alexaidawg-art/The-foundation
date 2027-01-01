@@ -79,7 +79,7 @@ Added after the run. Everything above is as committed in `dff1bde`. All 1,520 re
 | G1 abstain helps alone, by at least 0.2 | Held on average; the interval starts at 0.156 |
 | G2 phantom advantage again, and main 2 | Held: +0.099 (0.036 to 0.163) with relative, -0.346 (-0.457 to -0.234) with abstain |
 | G3 learned beats coin by at least 1 | Held |
-| G4 learned as good as the hand-made rule | Held, and better on average |
+| G4 learned as good as the hand-made rule | Held on average over the three kinds, not shown for each: phantoms +0.094 (-0.062 to 0.251), matched +0.139 (-0.014 to 0.291), choir +0.222 (0.094 to 0.350) |
 | G5 neutral company helps too | **Wrong.** It harms: -0.238 (-0.345 to -0.130) |
 | G6 the choir does not fool the learned rule | Held: +0.093 (-0.057 to 0.243) compared with phantoms |
 | G7 sham stays below 1.3 with phantoms | Held: 1.00 |
@@ -87,11 +87,11 @@ Added after the run. Everything above is as committed in `dff1bde`. All 1,520 re
 
 ## What this says
 
-- **Saying "I don't know" helps in honest company:** alone (+0.23) and with truthful processes (+0.25, 0.19 to 0.31). Being *told* how sure the filter is did not help: -0.04 (-0.15 to 0.06). The direction itself had to get weaker.
+- **Saying "I don't know" helps in honest company:** alone (+0.23) and with truthful processes (+0.25, 0.19 to 0.31). Being *told* how sure the filter is did not help: -0.04 (-0.15 to 0.06). The report itself, its direction and its presence, had to get weaker.
 - **It harms among phantoms and a choir** (-0.21 and -0.29), and makes no clear difference with matched company.
 - **The phantom advantage is real but small,** about half of the first trial's.
-- **It is not dilution.** My explanation was wrong: phantoms without a direction do harm. So their made-up directions are what helps, by 0.337 (0.240 to 0.435).
-- **A possible reason, not tested:** a steady made-up destination may be better than none while searching. This fits that phantoms and the choir always report and help a little, that matched company, which cannot report before a truthful process would have seen something, does not, and that abstaining removes the advantage. A direct test would count new places visited while nothing is known.
+- **Phantoms without a direction did not keep the advantage.** They did harm, so my prediction was wrong. Phantoms scored 0.337 (0.240 to 0.435) higher than they did. What exactly makes the difference is open (see below).
+- **A possible reason, not tested:** a steady made-up destination may be better than none while searching. This would fit that phantoms and the choir always report and help a little, that matched company, which cannot report before a truthful process would have seen something, does not, and that abstaining removes the advantage. A direct test would count new places visited while nothing is known.
 - **A creature can learn how to use its own filter.** Taught only by what its body finds, the learned rule repaired most of the damage in all three kinds of made-up company. Agreement among twenty wrong processes did not fool it.
 - **No keeper is best everywhere.** Compared with relative, the learned rule is better alone and with matched company, and not clearly different otherwise. With truthful company it is worse than abstain, by 0.232 (0.180 to 0.284).
 
@@ -101,3 +101,12 @@ Added after the run. Everything above is as committed in `dff1bde`. All 1,520 re
 - The learned rule reads a record kept by a hand-made formula. It is a learned *use* of trust, not trust from nothing.
 - The creature learned with its keeper and company, and was tested with the same ones.
 - "Searching" was not measured. Nothing here measures presence or experience.
+
+## Added after review
+
+ChatGPT's review of PR #20 led to these corrections. Plan and data were not changed.
+
+1. **The neutral company lost more than its direction.** Its weight counted, but the input that says "there is a report" was left out together with the four directions. So the comparison does not show that the made-up *directions* are what helps. Having a report at all, or what the creature learned from it, may matter too. An earlier version of this page claimed more.
+2. **The learned rule was frozen during the test,** while the record of right and wrong went on. The rooms were new, but not the way in which processes were reliable or not.
+
+**For a future trial:** keep presence, weights, history and chance equal, and take away only the direction. Compare a steady made-up direction with one that changes at random. Turn reliability around, and measure the recovery.

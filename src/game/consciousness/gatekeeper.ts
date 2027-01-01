@@ -8,19 +8,19 @@ export const EXTRA = 20
 /**
  * none: no extra processes. truthful and phantom: as in the first trial, and phantoms always report.
  * matched: made-up places, reported exactly when a truthful process would report. choir: all phantoms agree on one made-up place.
- * neutral: phantoms whose direction is left out. They only water down the others.
+ * neutral: phantoms that count, but whose direction and presence are both left out of the input.
  */
 export const COMPANIES = ['none', 'truthful', 'phantom', 'matched', 'choir', 'neutral'] as const
 export type Company = (typeof COMPANIES)[number]
 /**
  * How reports are joined. Every keeper hands over the same inputs: two directions and two numbers for how sure it is.
  * open: all count the same. relative: earned trust, always "sure" (the first trial). told: the same direction, and how sure it is.
- * abstain: an unsure direction also gets weaker. sham: as abstain, but the trust belongs to other processes.
+ * abstain: an unsure report, direction and presence, also gets weaker. sham: as abstain, but the trust belongs to other processes.
  * learned: as abstain, with a rule learned from checks. coin: the same learner, taught by coin flips.
  */
 export const KEEPERS = ['open', 'relative', 'told', 'abstain', 'sham', 'learned', 'coin'] as const
 export type Keeper = (typeof KEEPERS)[number]
-export const COMPANY_LABELS: Record<Company, string> = { none: 'Alone', truthful: 'Truthful', phantom: 'Phantoms', matched: 'Matched', choir: 'Choir', neutral: 'No direction' }
+export const COMPANY_LABELS: Record<Company, string> = { none: 'Alone', truthful: 'Truthful', phantom: 'Phantoms', matched: 'Matched', choir: 'Choir', neutral: 'Neutral' }
 export const KEEPER_LABELS: Record<Keeper, string> = {
   open: 'All count the same', relative: 'Trust, always sure', told: 'Trust, says how sure', abstain: 'Trust, weaker when unsure', sham: 'Trust of another process',
   learned: 'Learned from checks', coin: 'Learned from coin flips',
