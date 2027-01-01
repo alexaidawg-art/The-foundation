@@ -26,3 +26,40 @@ Report each arm's pre/post accuracy, mean net post-return, informative pair occu
 Artifacts: `docs/data/hc21-ear.json` contains every seed/world/selector summary. Full block-level histories regenerate from `runEarFamily(seed, kind)` in `src/game/consciousness/ear.ts`; `node --experimental-strip-types scripts/run-ear.ts` at the locked implementation regenerates data and prints statistics. Run only with Node 24+ for direct TS loading.
 
 Limits: this is a two-choice toy world with hidden but prespecified input pairs, continuous learning, fixed candidate channel universe. Selecting useful pairs from a fixed menu is not creating new physical sensors. Binary correctness identifies the target (strong feedback); all arms receive it. The resource rule is engineered, not a model of biochemical growth, consciousness or suffering. “Learning what to sense” means choosing from the allowed channels under acquisition costs. No external connections, paid models, actual harm or privacy exposure.
+
+---
+
+## Recorded results
+
+Added after the fixed run. Everything above was locked in commit `936209ce76f9597fb137a91192b92a182641ff51`. All 2,700 records are in [data/hc21-ear.json](data/hc21-ear.json). No held-out tuning or excluded seeds.
+
+| Selector | Switch accuracy before | Switch accuracy after | Net after switch | Informative pair occupancy after | Recovery fraction |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Resource | .630 | .580 | .533 | 19.0% | 67% |
+| Fixed | .500 | .504 | .484 | 1.0% | 1% |
+| Blind | .507 | .505 | .454 | 1.4% | 0% |
+| Blind-yoked | .507 | .506 | .460 | 1.5% | 6% |
+| Pair-UCB | .646 | .713 | .674 | 49.8% | 100% |
+| Channel-UCB | .667 | .685 | .655 | 43.4% | 76% |
+| Shuffled | .509 | .508 | .458 | 1.9% | 8% |
+| Frozen | .630 | .504 | .484 | 1.0% | 1% |
+| Oracle | .927 | .927 | .907 | 100% | 100% |
+
+Primary result, resource minus exactly change-matched blind: **+0.07382 [0.05948, 0.08815]** reward per trial after boundary. Both changed pairs an average of 187.14 times after the boundary and had exactly matched change and sensing costs within seed. All lives used identical trial budgets.
+
+| Paired contrast, resource minus | Mean | Approximate paired 95% interval |
+| --- | ---: | ---: |
+| Fixed | +.04906 | +.03123 to +.06690 |
+| Blind | +.07911 | +.06445 to +.09378 |
+| Blind-yoked (primary) | +.07382 | +.05948 to +.08815 |
+| Pair-UCB | **−.14062** | −.15611 to −.12512 |
+| Channel-UCB | **−.12132** | −.14916 to −.09349 |
+| Shuffled | +.07522 | +.06084 to +.08959 |
+| Frozen | +.04922 | +.03158 to +.06686 |
+| Oracle (privileged) | −.37387 | −.38861 to −.35914 |
+
+Secondary intervals are descriptive. In stationary/sham worlds the post-boundary net means were resource .714, fixed .480, blind .455, blind-yoked .467, pair-UCB .710, channel-UCB .775, shuffled .459, frozen .681, oracle .908. These are not evidence that resource has an advantage over UCB in stationary worlds; the table is descriptive. In uninformative worlds every arm's mean post-boundary accuracy is between .4994 and .5004, and no life reaches the planned recovery criterion. Different net values there reflect different change costs. All other metrics can be computed from the raw summaries.
+
+**Interpretation:** outcome-linked resource competition improved acquisition relative to blind, matched-cost changes. The shuffled-credit and frozen-selection controls support that result within this engineered model. But **both conventional discounted UCB selectors outperformed resource competition after the change, by a substantially larger margin than resource beat blind-yoked.** The strong-baseline comparison matters most for deciding whether to advance this resource rule. It did not show a special advantage beyond ordinary adaptive selection. The uninformative worlds stayed at chance as predicted. Recovery is a threshold-based measure, not evidence of awareness or subjective experience; an informative fixed pair occasionally occurs by chance.
+
+The experiment tests which channels to obtain from a designer-specified menu. It does not explore unrestricted physical transduction or establish a mechanism for consciousness. The new in-game HC-21 room is a seed-selectable paired experiment console, not a continuous creature simulation.

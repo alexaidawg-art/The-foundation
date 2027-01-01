@@ -257,6 +257,10 @@ export function snapshotAnomaly(hub: ConsciousnessHub, id: AnomalyId): Conscious
       status: recent.length === TEST && meals >= LEARNED ? 'FINDING FOOD' : net.world.meals ? 'EATING NOW AND THEN' : 'NOTHING EATEN YET',
     }
   }
+  if (id === 'ear') {
+    return { id, title: 'HC-21 The Ear', theory: 'Outcome-driven sensory channel selection (inspired by Gordon Pask)',
+      metrics: {}, labels: {}, waveform: [], report: 'Twelve available channels; two acquired per trial.', status: 'EXPERIMENT READY' }
+  }
   if (id === 'filter') {
     return {
       id,
@@ -344,6 +348,7 @@ export const CASE_FILE: Record<AnomalyId, string> = {
   mirror: 'A mirror whose reflection was once logged moving the wrong way.',
   observer: 'A sealed booth with one window. The visitor log has entries in the same handwriting for every night shift.',
   mnemosyne: 'A filing room found bricked up behind the service hall. Every folder describes the same visitor differently.',
+  ear: 'A bank of twelve unmarked terminals. The maintenance card calls for two connections at a time.',
   filter: 'A switchboard where every line rings at once. The operator left a list of numbers not to answer.',
   chorus: 'Five radios in one crate, tuned to different stations. Carried together, they are said to keep better time.',
   perceptron: 'A room-sized cabinet of lamps and wires, delivered from a Navy store. The dust on it is newer than the crate.',

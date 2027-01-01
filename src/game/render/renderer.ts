@@ -242,6 +242,19 @@ function drawProp(
     })
     return
   }
+  if (kind === 'ear') {
+    // Static twelve-port terminal. Trials run only at the console.
+    px(ctx, x + 1, y + 1, pw - 2, ph - 2, '#2b3540')
+    px(ctx, x + 8, y + 8, pw - 16, ph - 16, '#0b0f14')
+    for (let i = 0; i < 12; i++) {
+      const tx = x + 14 + (i % 6) * 14
+      const ty = y + 16 + Math.floor(i / 6) * 23
+      px(ctx, tx, ty, 8, 8, '#536372')
+      px(ctx, tx + 2, ty + 2, 4, 4, '#151b25')
+    }
+    px(ctx, x + 14, y + ph - 15, pw - 28, 3, PAL.teal)
+    return
+  }
   if (kind === 'filter') {
     // The small room from above. Faint marks are places that were made up: the more a report is trusted, the brighter.
     const { mind } = hub.filter

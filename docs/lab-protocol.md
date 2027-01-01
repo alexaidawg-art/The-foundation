@@ -98,6 +98,15 @@ Predictions were committed before each run. See [first trial](predictions-hc19.m
 
 Predictions were committed before each run. See [first trial](predictions-hc20.md) and [second trial](predictions-hc20-v2.md).
 
+## HC-21 — The Ear (protocol HC-21-v1)
+
+- **Question:** can outcome-linked resource competition learn which two sensory channels to acquire, and adapt when the informative pair changes?
+- **Design:** 12 unnamed binary channels, two jointly informative; 64 observations per acquisition, shared cost and trial budgets, fixed and blind controls, actual switch-schedule-matched blind twin, yoked shuffled reward, frozen selection, ordinary pair and channel UCB, privileged oracle; randomized hidden boundary, stationary and uninformative controls. Same per-pair action tables for every arm.
+- **Result:** on 100 held-out paired seeds, the resource selector beat matched-cost blind changes by +0.07382 net reward per trial after the change, but ordinary pair UCB and channel UCB beat it by +0.14062 and +0.12132, respectively. All uninformative arms remained at chance. This is adaptive acquisition of predefined channels, not creation of physical senses or evidence of subjective experience.
+- **Console:** visit HC-21 at the east end of the service hall. Choose a seed and world, run the nine paired arms, inspect block hit rates and export the full trial. No LLM is needed and no continuous chamber process runs in the background.
+
+See [locked predictions, recorded data and limits](predictions-hc21.md).
+
 ## Research proposals and collaboration
 
 - Every chamber should declare its hypothesis, signals, intervention, control, predicted outcome, limitations, and reproducibility plan.
