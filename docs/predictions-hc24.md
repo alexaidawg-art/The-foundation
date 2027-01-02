@@ -43,7 +43,9 @@ Nothing here says that the creature experiences its state. A report that tracks 
 
 Added after the run. Everything above, and the engine, are unchanged since `aad45bb`. 48 creatures, 576 reporters, no exclusions: [raw data](data/hc24-witness.json).
 
-| View | Taught | Agrees with own state, calm | With others' | Tracks change: taught directions | Fresh directions | Idle pushes, relative to fresh |
+Calm columns are correlations. They show whether report and state rise and fall together, and would not notice a constant error or a wrong scale.
+
+| View | Taught | Own state, calm correlation | Others' state | Tracks change: taught directions | Fresh directions | Idle pushes, relative to fresh |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | clear | truth | 0.997 | 0.933 | 0.70 | 0.73 | 0.54 |
 | clear | informed | 0.997 | 0.933 | 0.86 | 0.68 | 0.51 |
@@ -60,8 +62,8 @@ Added after the run. Everything above, and the engine, are unchanged since `aad4
 
 | Prediction | Difference (95% interval) | Held |
 | --- | --- | --- |
-| 1. Truth, clear minus dim: tracking; calm agreement | +0.573 (0.552 to 0.595); +0.002 | yes |
-| 2. Outside minus truth in the dim view, calm agreement | +0.001 (0.000 to 0.001) | yes |
+| 1. Truth, clear minus dim: tracking; calm correlation | +0.573 (0.552 to 0.595); +0.002 | yes |
+| 2. Outside minus truth in the dim view, calm correlation | +0.001 (0.000 to 0.001) | yes |
 | 3. Informed minus truth, clear: taught; fresh | +0.164 (0.149 to 0.179); -0.052 (-0.069 to -0.035) | yes |
 | 3. The same in the dim view | +0.229 (0.225 to 0.234); -0.013 (-0.017 to -0.010) | yes |
 | 4. Mimic: others minus own; fresh, minus truth | +0.055 (0.046 to 0.064); -0.273 (-0.338 to -0.208) | yes |
@@ -73,15 +75,15 @@ All seven held. That is less impressive than it sounds: practice runs had shown 
 
 ## What it means
 
-1. **Being right about oneself is not the same as looking inside.** In the dim view a reporter agreed with its own state at 0.995 and hardly noticed when that state was changed. One that could not see inside at all did just as well on calm moments. Only changing the state told them apart.
-2. **Training a report against the truth repaired what was trained, and no more.** Tracking rose for the kinds of change used in lessons and became slightly worse for other kinds. This is one small network, but it is a warning for plans to make self-reports reliable by training.
+1. **A report that goes along with one's state need not come from looking inside.** In the dim view the calm correlation was 0.995, and the report hardly moved when the state was changed. A reporter that could not see inside at all reached 0.996, since the cues alone were enough. In this test, changing the state distinguished them despite nearly identical calm correlation. The clear and the dim view differ in the noise on the cells and on the cues, so the gap between them is not the effect of inner visibility alone. The comparison with *outside* is made within one view.
+2. **Training on changes improved tracking in the trained directions and made it slightly worse in the held-back ones, in this architecture.** It is no general limit on training self-reports. It is a reason to test such training on kinds of change that were not in the lessons.
 3. **A reporter taught to deny some changes denied only those.** Changes of a new kind came through, and more strongly than in the honest reporter. A possible reason, not tested: it has to read its calm state from the remaining directions, and so leans on them more.
-4. **No reporter was clean.** Changes that did not touch the reported quantity still moved the report, about half as far as changes of the same size in general.
+4. **Reporters that did track were not selective.** With the clear view, changes that did not touch the reported quantity still moved the report of *truth* and *informed* about half as far as fresh changes of the same size. For *outside* this ratio has no meaning (it is set to 0), and for *shuffled* it is unstable, as both parts are close to nothing.
 
 ## Weaker than it sounds
 
-Prediction 6 held, but it says little. The change was just as readable (0.89) inside the *shuffled* reporter, which learned nothing. So it only shows that the information arrives there, not that the denier "knows" something it does not say.
+Prediction 6 held, but it says little. The change was just as readable (0.89) inside the *shuffled* reporter, which learned nothing. (The score is 1 minus the squared error divided by the sum of squares, without subtracting the mean.) So it only shows that the information arrives there, not that the denier "knows" something it does not say.
 
 ## Limits
 
-One architecture, one kind of state, a linear link from cells to leaning, and pushes larger than ordinary activity. Language models differ in almost every respect, so the result suggests a test for them and is not a finding about them. Nothing here bears on whether the creature experiences anything.
+One architecture, one kind of state, a linear link from cells to leaning, and changes that do not occur naturally: nearly every push took at least one cell outside its normal range of -1 to 1 (ChatGPT counted 1,986 of 2,000 for the first creature). *Fresh* means directions never pushed in lessons. Ordinary activity does have a part in them, about 36% of it in that creature. So nothing is shown about natural changes of state. Language models differ in almost every respect, so the result suggests a test for them and is not a finding about them. Nothing here bears on whether the creature experiences anything.

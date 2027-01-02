@@ -9,8 +9,8 @@ npm install
 npm run dev
 ```
 
-- Desktop: WASD or arrow keys to move, `E` or `Space` to open doors / talk / use a chamber console, `F3` toggles the collision mask.
-- Mobile: on-screen D-pad, tap-to-walk, and the Interact button.
+- Desktop: WASD or arrow keys to move, `E` or `Space` to open doors / talk / use a chamber console, `F3` toggles the collision mask. Zoom with the mouse wheel, `+` / `-`, or the on-screen zoom buttons. `0` or double-tap resets zoom.
+- Mobile: on-screen D-pad, tap-to-walk, pinch-to-zoom, zoom buttons, and the Interact button. The last zoom level is remembered.
 
 ## Local LLM
 

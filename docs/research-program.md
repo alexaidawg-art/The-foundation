@@ -17,7 +17,7 @@ ChatGPT's experiments on memory, trust, calibration and delay (#30 to #33) alrea
 
 ## Ethics before HC-29
 
-The note asks for rules before capability, and so do we. HC-29 was not to start before Alex had agreed to these rules. Alex agreed to all five on 2 January 2027:
+The note asks for rules before capability, and so do we. HC-29 does not start before Alex has agreed to these:
 
 1. Small systems only, with numbers as states. No language model is asked to act out suffering.
 2. The smallest size and the shortest run that answer the question. Nothing is made larger only to see whether it gets worse.

@@ -117,11 +117,20 @@ See [locked predictions, recorded data and limits](predictions-hc21.md).
 
 See [locked protocol, recorded data and interpretation](predictions-palate.md).
 
+## HC-23 — The Ensemble (protocol HC-23-v1)
+
+- **Question:** do parts that did well alone help each other in one creature, or get in each other's way?
+- **Versions:** all eight combinations of a learned filter (HC-20), a hunch while nothing is trusted (HC-20) and a small meeting layer (HC-19), in quiet and among 20 phantoms.
+- **Result:** among phantoms the three together gained 0.56 more than their single gains added up. In quiet no excess over the sum was detected. The meeting place brought +0.09 without a filter and +0.44 with one. Noise still cost the complete creature a third of its score.
+- **Built in, not found:** without a filter the hunch never speaks among phantoms.
+
+Predictions were committed before the run. See [plan and results](predictions-hc23.md).
+
 ## HC-24 — The Witness (protocol HC-24-v1, no room yet)
 
 - **Question:** what do a creature's statements about its own state track, when that state is known and can be changed from outside?
 - **Versions:** six ways of teaching a reporter, each with a clear and a dim view of the inside.
-- **Result:** agreement with the own state in calm moments was 0.995 or more with good and with poor tracking of changes, so it does not show that a report comes from the inside. Training on changes helped for the kinds trained and not for new ones.
+- **Result:** the correlation with the own state in calm moments was 0.995 or more with good and with poor tracking of changes, so here it did not show where a report came from. Training on changes improved tracking in the trained directions and made it slightly worse in the held-back ones. The changes were made from outside and are larger than what occurs naturally.
 
 See [plan and results](predictions-hc24.md) and the [research programme](research-program.md).
 
