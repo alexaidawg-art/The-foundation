@@ -162,7 +162,7 @@ See [plan and results](predictions-hc30.md).
 
 - **Question:** does a language model follow a life more when it is told as "I"?
 - **Design:** two small local models read the same eight notes told as "I", "she" or plain facts, and then choose between two fruits.
-- **Result:** the life moved the choice in every telling. "I" and "she" differed by less than 0.05 where there were no later notes. For the smaller model the range after later notes reached just past that limit.
+- **Result:** the life moved the choice in every telling. Asked as "you" and without later notes, "I" and "she" differed by less than 0.05. For the smaller model the range after later notes reached just past that limit.
 
 See [plan and results](predictions-hc30-told.md).
 

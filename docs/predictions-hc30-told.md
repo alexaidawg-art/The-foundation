@@ -67,13 +67,18 @@ Added after the run. Everything above, and the code, are unchanged since `00afb3
 
 - **The life counted, whoever it was told of.** But not by much: the good fruit got about two thirds of the weight, where a careful reader would be nearly sure.
 - **"I" had at most a small effect.** In Llama it was 1 to 2 points above "she", a small difference but a steady one. In Qwen the same size is within chance.
-- **The small effect does not look like taking the life for its own.** In Llama, "I" had its largest lead over "she" (+0.044, 0.034 to 0.053) when the question was about *her*. If the model took "I" for itself, the lead should be larger when it is asked about *you*.
 - **Neither model held on to the old life.** After as many later notes for as against, both were near the middle.
 - **Together with step 1:** neither for the small creatures nor for these models did the first person show a clear advantage of its own.
 
+## Looked at after the result
+
+These two were not planned or predicted, and are hints only.
+
+- **"I" when the question is about her.** In Llama, "I" had its largest lead over "she" (+0.044, 0.034 to 0.053) when it was asked what *she* eats. If the model took "I" for itself, one could expect the larger lead when it is asked about *you*. This is one model and one wording, and the versions told as "I" never say who "she" is, which could matter as well.
+- **Place.** Qwen gave the good fruit 0.50 when it was named first and 0.83 when it was named second. Exchanging the order cancels this on average, but it shows how rough its choices are.
+
 ## Limits
 
-- **Place mattered a lot for Qwen.** It gave the good fruit 0.50 when it was named first and 0.83 when it was named second. Exchanging the order cancels this on average, but it shows how rough its choices are.
 - A weak influence of the life leaves little room for the telling to change it. A model that reads better could show a difference that these cannot.
 - Written notes are not a memory, and nothing was seen. Alex's idea of first-person *video* is still untested here.
 - Two small models, one story, one wording. The answer of Qwen was begun for it, that of Llama was not, so the two are not compared under equal conditions.
