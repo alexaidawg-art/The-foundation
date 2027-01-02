@@ -78,7 +78,7 @@ Llama often stopped after step 4 without the line "Answer:". The rule above then
 
 ## What it says
 
-- **The written steps carry the answer.** Without them both models were nearly always wrong, dots in their place helped little or not at all, and one changed number moved the answer by exactly that amount. This is for sums that these models cannot do at once.
+- **The written steps carry the answer.** Without them both models were nearly always wrong, dots in their place helped little or not at all, and one changed number moved the answer by exactly that amount: for Qwen in 132 and 131 of 132 problems, for Llama in 44 of 60 by the published rule and in 60 of 60 by the count that was added after the run. This is for sums that these models cannot do at once.
 - **An implausible number met no visible resistance** when the models wrote on.
 - **Asked for the answer with one step missing, they mostly repeated the last number.** The text is then read off, not worked with.
 - **They could not check it.** They reported a mistake nearly always, also where there was none.

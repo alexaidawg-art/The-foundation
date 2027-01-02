@@ -138,7 +138,7 @@ See [plan and results](predictions-hc24.md) and the [research programme](researc
 
 - **Question:** does a language model use the steps that it wrote, or are they only more words?
 - **Design:** two small local models solve sums in four written steps. One number in their own steps is changed.
-- **Result:** the answer followed the changed number nearly always, and without steps both were nearly always wrong. Asked to check, neither usefully told changed steps from clean ones.
+- **Result:** Qwen's answer followed the changed number in 132 and 131 of 132 problems (small and large change). Llama's did in 44 of 60 by the published rule, and in 60 of 60 when a missing answer line is read from step 4, a count added after the run. Without steps both were nearly always wrong. Asked to check, neither usefully told changed steps from clean ones.
 
 See [plan and results](predictions-hc26.md).
 
