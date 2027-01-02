@@ -11,15 +11,13 @@ import { roomAt } from '../map/facilityMap'
 import type { ConsciousnessHub } from '../consciousness/hub'
 import type { NpcActor } from '../sim/npcSim'
 import { TILE, type Direction, type Door, type FacilityMap } from '../types'
+import { viewSize, ZOOM_DEFAULT, type Camera } from './camera'
 import { PAL } from './palette'
+
+export { followCamera, type Camera } from './camera'
 
 /** Colors only separate neighboring groups; they carry no other meaning. */
 export const GROUP_COLORS = ['#338ced', '#e0b43a', '#3ad0c8', '#e07a2f', '#c5ced8']
-
-export interface Camera {
-  x: number
-  y: number
-}
 
 export interface RenderState {
   map: FacilityMap
@@ -30,6 +28,7 @@ export interface RenderState {
   time: number
   debugCollision: boolean
   camera: Camera
+  zoom?: number
 }
 
 function px(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string): void {
@@ -487,24 +486,20 @@ export const ROLE_COLORS: Record<string, { body: string; head: string; accent: s
   player: { body: '#3d5a45', head: PAL.skin, accent: '#3ad0c8' },
 }
 
-export function followCamera(playerX: number, playerY: number, map: FacilityMap): Camera {
-  const maxX = map.width * TILE_SIZE - VIEW_W
-  const maxY = map.height * TILE_SIZE - VIEW_H
-  return {
-    x: Math.max(0, Math.min(maxX, playerX - VIEW_W / 2)),
-    y: Math.max(0, Math.min(maxY, playerY - VIEW_H / 2)),
-  }
-}
-
 export function renderGame(ctx: CanvasRenderingContext2D, state: RenderState): void {
   const { map, doors, camera, time } = state
+  const zoom = state.zoom ?? ZOOM_DEFAULT
+  const { w: viewW, h: viewH } = viewSize(zoom)
   ctx.imageSmoothingEnabled = false
   px(ctx, 0, 0, VIEW_W, VIEW_H, PAL.void)
 
+  ctx.save()
+  ctx.scale(zoom, zoom)
+
   const startX = Math.max(0, Math.floor(camera.x / TILE_SIZE) - 1)
   const startY = Math.max(0, Math.floor(camera.y / TILE_SIZE) - 1)
-  const endX = Math.min(map.width - 1, Math.ceil((camera.x + VIEW_W) / TILE_SIZE) + 1)
-  const endY = Math.min(map.height - 1, Math.ceil((camera.y + VIEW_H) / TILE_SIZE) + 1)
+  const endX = Math.min(map.width - 1, Math.ceil((camera.x + viewW) / TILE_SIZE) + 1)
+  const endY = Math.min(map.height - 1, Math.ceil((camera.y + viewH) / TILE_SIZE) + 1)
 
   for (let ty = startY; ty <= endY; ty++) {
     for (let tx = startX; tx <= endX; tx++) {
@@ -560,6 +555,8 @@ export function renderGame(ctx: CanvasRenderingContext2D, state: RenderState): v
     }
     ctx.globalAlpha = 1
   }
+
+  ctx.restore()
 
   const tile = worldToTile(state.player.x, state.player.y)
   const room = roomAt(map, tile.x, tile.y)
