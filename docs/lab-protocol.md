@@ -142,6 +142,14 @@ See [plan and results](predictions-hc24.md) and the [research programme](researc
 
 See [plan and results](predictions-hc25.md).
 
+## HC-25, round two — The Instrument, fooled in both directions (protocol HC-25-v2, no room)
+
+- **Question:** can a hidden mechanism be found when its signals are stored in other ways, and can the instrument be made to find one that is not there?
+- **Design:** the same trained networks with their signals stored as equal, flipped, noisy or mixed copies, and a decoy in which every head has its own copy of everything. Three instruments: one unit at a time, units that agree held together, and the same only for units that do nothing alone.
+- **Result:** holding agreeing units together found hidden copies, but was fooled by the decoy. The careful version was not, until the decoy was stored in copies as well. Mixed copies hid the mechanism from all three. Neither *found* nor *absent* can be trusted without limits.
+
+See [plan and results](predictions-hc25-v2.md).
+
 ## HC-26 — The Scratchpad (protocol HC-26-v1, no room)
 
 - **Question:** does a language model use the steps that it wrote, or are they only more words?
