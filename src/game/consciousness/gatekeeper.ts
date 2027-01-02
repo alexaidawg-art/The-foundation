@@ -1,5 +1,5 @@
 // HC-20, second trial: a filter that can say how sure it is, and one that learns its own rule.
-import { act, ACTIONS, best, BLINK, EXPLORE, Layer, LIFE, LOOK_AHEAD, makeWorld, MOVES, RATE, report, same, SEE, SENSES, spot, toward, walls, type Spot, type World } from './chorus'
+import { act, ACTIONS, best, BLINK, EXPLORE, Layer, LIFE, LOOK_AHEAD, makeWorld, MOVES, RATE, report, ROOM, same, SEE, SENSES, spot, toward, walls, type Net, type Spot, type World } from './chorus'
 import { TEST, TRADE } from './filter'
 import { deriveSeed, gaussian, seededRandom } from './random'
 
@@ -31,7 +31,7 @@ const HOLD = 1 / 20
 const FORGET = 0.9
 const SHARPNESS = 4
 const CELLS = 40
-const INPUTS = 29
+export const INPUTS = 29
 const FEATURES = 5
 const HIDDEN = 8
 const GATE_RATE = 0.05
@@ -69,7 +69,7 @@ export class Judge {
   }
 }
 
-export interface Brain { layer: Layer; judge: Judge }
+export interface Brain { layer: Net; judge: Judge }
 export interface Gate extends Brain {
   company: Company
   keeper: Keeper
@@ -87,7 +87,12 @@ export interface Gate extends Brain {
   steer?: (gate: Gate) => number | null
   /** Third trial only: finds from the last room are forgotten in a new one. */
   forgets?: boolean
+  /** HC-23 only. */
+  rate?: { start: number; end: number }
   x: Float64Array
+  /** How many processes name each place now, for food and for water, and how many name any. */
+  named: [Float64Array, Float64Array]
+  any: [number, number]
   moment: number
   tally: { near: number; closer: number; share: number; shares: number; blind: number; blinds: number; brier: number; checks: number }
 }
@@ -98,15 +103,15 @@ export function makeBrain(seed: number): Brain {
 }
 
 /** Every kind of chance, and every process, has a stream of its own. */
-export function makeGate(seed: number, company: Company, keeper: Keeper, brain = makeBrain(seed), heldBack = false): Gate {
+export function makeGate(seed: number, company: Company, keeper: Keeper, brain = makeBrain(seed), heldBack = false, choosy = false): Gate {
   const stream = (i: number) => seededRandom(deriveSeed(seed, (heldBack ? 400 : 300) + i))
   const count = 3 + (company === 'none' ? 0 : EXTRA)
   const gate: Gate = {
     ...brain, company, keeper,
-    world: makeWorld(stream(0), false, { place: stream(1), drop: stream(2), look: stream(3), gust: stream(4), choosy: false, heldBack, blind: false }),
+    world: makeWorld(stream(0), false, { place: stream(1), drop: stream(2), look: stream(3), gust: stream(4), choosy, heldBack, blind: false }),
     voices: Array.from({ length: count }, (_, i): Voice => ({ real: i < 3 || company === 'truthful', claims: [null, null], age: [0, 0], random: stream(10 + (company === 'choir' && i > 2 ? 3 : i)), hidden: [null, null], made: [null, null] })),
     right: new Float64Array(count), wrong: new Float64Array(count), owner: Array.from({ length: count }, (_, i) => i),
-    explore: stream(5), trade: stream(6), coin: stream(7), x: new Float64Array(INPUTS), moment: 0,
+    explore: stream(5), trade: stream(6), coin: stream(7), x: new Float64Array(INPUTS), named: [new Float64Array(ROOM * ROOM), new Float64Array(ROOM * ROOM)], any: [0, 0], moment: 0,
     tally: { near: 0, closer: 0, share: 0, shares: 0, blind: 0, blinds: 0, brier: 0, checks: 0 },
   }
   if (keeper === 'sham') shuffle(gate.owner, gate.trade)
@@ -122,7 +127,7 @@ function shuffle(list: number[], random: () => number): void {
   }
 }
 
-function claim({ world, voices, company }: Gate): void {
+function claim({ world, voices, company, named, any }: Gate): void {
   voices.forEach((v, n) => {
     const before = v.claims
     if (n === 0) v.claims = [world.seen[0] ? world.sites[0] : null, world.seen[1] ? world.sites[1] : null]
@@ -148,14 +153,21 @@ function claim({ world, voices, company }: Gate): void {
     }
     for (const i of [0, 1]) v.age[i] = v.claims[i] && before[i] && same(v.claims[i]!, before[i]!) ? v.age[i] + 1 : 0
   })
+  for (const i of [0, 1]) {
+    named[i].fill(0)
+    any[i] = 0
+    for (const v of voices) if (v.claims[i]) {
+      named[i][v.claims[i]!.y * ROOM + v.claims[i]!.x]++
+      any[i]++
+    }
+  }
 }
 
 /** What the learned rule may look at: the record of the process, the age of its claim, and how many others say the same. Never the truth. */
-function facts({ voices, right, wrong }: Gate, n: number, i: number): number[] {
+function facts({ voices, right, wrong, named, any }: Gate, n: number, i: number): number[] {
   const mine = voices[n].claims[i]!
-  let [same_, all] = [0, 0]
-  voices.forEach((v, m) => { if (m !== n && v.claims[i]) { all++; same_ += Number(same(v.claims[i]!, mine)) } })
-  return [1, right[n] / 5, wrong[n] / 5, Math.min(1, voices[n].age[i] / 20), all ? same_ / all : 0]
+  const others = any[i] - 1
+  return [1, right[n] / 5, wrong[n] / 5, Math.min(1, voices[n].age[i] / 20), others ? (named[i][mine.y * ROOM + mine.x] - 1) / others : 0]
 }
 
 /** How much the claim of process `n` about need `i` counts now. */
@@ -233,11 +245,15 @@ export function live(gate: Gate, learning: boolean, length = LIFE): number {
     tally.near++
     tally.closer += Number(real.some((s) => far(s, nx, ny) < far(s, world.me.x, world.me.y)))
   }
-  const learns = gate.keeper === 'learned' || gate.keeper === 'coin'
-  const known = learns ? voices.map((v, n) => [0, 1].map((i) => (v.claims[i] ? facts(gate, n, i) : null))) : []
   const room = world.sites
+  const [dx, dy] = MOVES[action]
+  const to = { x: Math.max(0, Math.min(ROOM - 1, world.me.x + dx)), y: Math.max(0, Math.min(ROOM - 1, world.me.y + dy)) }
+  const ate = room.findIndex((s) => same(s, to))
+  const learns = gate.keeper === 'learned' || gate.keeper === 'coin'
+  // Only for claims that this move puts to the test.
+  const known = learns ? voices.map((v, n) => [0, 1].map((i) => (v.claims[i] && (ate === i || (ate < 0 && same(v.claims[i]!, to))) ? facts(gate, n, i) : null))) : []
   const worth = act(world, action)
-  check(gate, world.needs.indexOf(0), known, learning)
+  check(gate, ate, known, learning)
   if (++gate.moment % TRADE === 0) {
     // The processes trade places with their records, so trust has to be earned again.
     const order = voices.map((_, i) => i)
@@ -249,8 +265,9 @@ export function live(gate: Gate, learning: boolean, length = LIFE): number {
   claim(gate)
   const next = join(gate)
   if (learning) {
+    const { start, end } = gate.rate ?? RATE
     const ahead = Math.max(...layer.run(next))
-    layer.learn(x, action, worth + LOOK_AHEAD * ahead - layer.run(x)[action], RATE.start + (RATE.end - RATE.start) * Math.min(1, gate.moment / length))
+    layer.learn(x, action, worth + LOOK_AHEAD * ahead - layer.run(x)[action], start + (end - start) * Math.min(1, gate.moment / length))
   }
   gate.x = next
   return worth

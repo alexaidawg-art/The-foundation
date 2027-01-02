@@ -117,6 +117,15 @@ See [locked predictions, recorded data and limits](predictions-hc21.md).
 
 See [locked protocol, recorded data and interpretation](predictions-palate.md).
 
+## HC-23 — The Ensemble (protocol HC-23-v1)
+
+- **Question:** do parts that did well alone help each other in one creature, or get in each other's way?
+- **Versions:** all eight combinations of a learned filter (HC-20), a hunch while nothing is trusted (HC-20) and a small meeting layer (HC-19), in quiet and among 20 phantoms.
+- **Result:** among phantoms the three together gained 0.56 more than their single gains added up. In quiet no excess over the sum was detected. The meeting place brought +0.09 without a filter and +0.44 with one. Noise still cost the complete creature a third of its score.
+- **Built in, not found:** without a filter the hunch never speaks among phantoms.
+
+Predictions were committed before the run. See [plan and results](predictions-hc23.md).
+
 ## Research proposals and collaboration
 
 - Every chamber should declare its hypothesis, signals, intervention, control, predicted outcome, limitations, and reproducibility plan.

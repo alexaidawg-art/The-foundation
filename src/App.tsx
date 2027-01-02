@@ -18,6 +18,7 @@ import { anomalyNear, createFacilityMap, roomAt } from './game/map/facilityMap'
 import { completeNpcDialogue, normalizeSettings } from './game/npc/localLlm'
 import { ChorusControls } from './game/consciousness/ChorusControls'
 import { PalateControls } from './game/consciousness/PalateControls'
+import { EnsembleControls } from './game/consciousness/EnsembleControls'
 import { EarControls } from './game/consciousness/EarControls'
 import { FilterControls } from './game/consciousness/FilterControls'
 import { PerceptronControls } from './game/consciousness/PerceptronControls'
@@ -566,6 +567,15 @@ export default function App() {
             <PalateControls close={() => setAnomalyId(null)} />
           ) : anomalyId === 'ear' ? (
             <EarControls close={() => setAnomalyId(null)} />
+          ) : anomalyId === 'ensemble' ? (
+            <EnsembleControls
+              state={hubRef.current.ensemble}
+              update={(ensemble) => {
+                hubRef.current = { ...hubRef.current, ensemble }
+                setConsoleTick((n) => n + 1)
+              }}
+              close={() => setAnomalyId(null)}
+            />
           ) : anomalyId === 'filter' ? (
             <FilterControls
               state={hubRef.current.filter}

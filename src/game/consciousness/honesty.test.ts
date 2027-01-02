@@ -7,7 +7,7 @@ import { stepMirror } from './mirror'
 import { viewOf } from './statue'
 import { createLiveTree, testLive, trainLive } from './tree'
 
-const IDS: AnomalyId[] = ['statue', 'rift', 'abyss', 'tree', 'vault', 'mirror', 'observer', 'mnemosyne', 'blank', 'spotlight', 'perceptron', 'chorus', 'filter', 'ear', 'palate']
+const IDS: AnomalyId[] = ['statue', 'rift', 'abyss', 'tree', 'vault', 'mirror', 'observer', 'mnemosyne', 'blank', 'spotlight', 'perceptron', 'chorus', 'filter', 'ear', 'palate', 'ensemble']
 const PRETENDING = /\b(I|I'm|me|my|mine|we|us|our|conscious|consciousness|sentient|aware|awareness|feels?|feeling|dreams?|thinks?|thoughts?|minds?|wants?|remembers?)\b/i
 
 function run(hub: ConsciousnessHub, seconds: number, fps = 60): ConsciousnessHub {
