@@ -134,6 +134,14 @@ Predictions were committed before the run. See [plan and results](predictions-hc
 
 See [plan and results](predictions-hc24.md) and the [research programme](research-program.md).
 
+## HC-25 — The Instrument (protocol HC-25-v1, no room)
+
+- **Question:** can a mechanism that a theory names be found inside a trained network, without being fooled by networks that do the task as well without it?
+- **Design:** small networks with or without a shared workspace, and with a bet made from their own state or by an outside observer. A detector that is not told the kind exchanges units between trials.
+- **Result:** the workspace was judged correctly in all 144 networks, own uncertainty in 247 of 252. Reading the units did not separate the kinds well. Networks and detector have the same author, so others still have to try to fool it.
+
+See [plan and results](predictions-hc25.md).
+
 ## HC-26 — The Scratchpad (protocol HC-26-v1, no room)
 
 - **Question:** does a language model use the steps that it wrote, or are they only more words?

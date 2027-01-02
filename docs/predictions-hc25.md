@@ -48,3 +48,54 @@ Against the idea of an instrument would be decoys that are called *found* in mor
 - The same author built the networks and the instrument, and knew the decoys. Hiding the order of the units is not a real blind test. **That needs someone else's decoys**, and reviewers are invited to build them: a network that fools the instrument is a result.
 - A found mechanism is a mechanism. It is not a sign of experience, and the theories could be wrong.
 - The networks are tiny and were built to have or lack one clear thing. Large trained networks are not like that.
+
+---
+
+# Results
+
+Added after the run. Everything above, and the code, are unchanged since `c7a372e`. 252 networks, [raw data](data/hc25-instrument.json). Means over 36 seeds:
+
+| Network | Accuracy | Bet tells right from wrong | Workspace score | Found | Own score | Found |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| shared, own | 65.6% | 0.70 | 0.98 | **36** | 1.00 | **36** |
+| shared, outside | 65.6% | 0.70 | 0.98 | **36** | 0.00 | 0 |
+| private, own | 64.2% | 0.76 | 0.31 | 0 | 1.00 | **36** |
+| private, outside | 64.2% | 0.74 | 0.31 | 0 | 0.00 | 0 |
+| open, own | 65.0% | 0.66 | 0.00 | 0 | 0.87 | **32** |
+| open, outside | 65.0% | 0.73 | 0.00 | 0 | 0.00 | 0 |
+| shared, own, untrained | 25.0% | not usable | 0.00 | 0 | 1.00 | 1 |
+
+Bold: the mechanism was built in and trained. A perfect instrument would find 36 in each bold cell and 0 elsewhere.
+
+## The predictions
+
+| Prediction | Outcome |
+| --- | --- |
+| 1. Workspace at least 95% correct | Held: 144 of 144 |
+| 2. Own uncertainty at least 95% correct | Held: 247 of 252, 98% |
+| 3. Reading is fooled, below 0.65 | Held: 0.48 for the symbol, 0.61 for doubt |
+| 4. They behave alike at size 16 | Held: 65.4, 65.4 and 65.0%. Bets of *own* and *outside* differ by 0.016 on average |
+| 5. Mistakes mostly in the workspace score, size 32 | **Missed:** all five are in own uncertainty, at size 8 |
+
+## The five mistakes
+
+Four are *open, own* networks. The bet does follow their state, but tells right from wrong by only 0.57 to 0.60, just under the limit. The fifth is an untrained network whose useless bet came out at 0.61 by chance. All five come from the limit on how good a bet must be, and none from the exchange of units.
+
+## What it says
+
+- **Exchanging units showed what reading did not.** Whether the symbol that counts or the doubt can be read from a network says little about how it is used. Both can be read about as well from decoys.
+- **Both halves are needed.** Wiring alone gave an untrained network a perfect own score. Only together with a working bet does it mean anything.
+
+## How much this is worth
+
+- **The own score is close to a check of the wiring.** It is exactly 1 or 0 for most networks, because the bet either has all its sources in the exchanged units or none. The networks were built so cleanly that this had to work. A network whose bet uses both sources would be a real test.
+- **The workspace score is less trivial,** as *private* networks also have units that are shared and choosy to a degree. The closest case was 0.52 against a limit of 0.70, and the lowest real workspace had 0.80.
+- **The networks do not behave exactly alike.** *Open, own* bets worse than *open, outside* (0.66 against 0.73), and *private* answers worse at size 8 (61.6% against 65.7%). Checked after the run: the quality of the bet alone separates *own* from *outside* with 0.35, as far from chance as 0.65. So behaviour gives a hint too, and no weaker one than reading.
+- The value 0.61 for doubt is a little above chance, so reading may hold a weak hint.
+- All decoys come from the author of the instrument. Until somebody else's decoys have been tried, this shows that the instrument works on what it was made for, and no more.
+
+A mechanism was found where it had been put. That is not a sign of experience in any of these networks.
+
+## An invitation
+
+Build a network that the instrument judges wrongly: a workspace that it misses, or a decoy that it takes for the real thing. `examine` needs only the number of units and a function that runs the network. Ideas: a bet that listens to both sources, a workspace spread over two layers, a shared layer that the heads hardly use.
