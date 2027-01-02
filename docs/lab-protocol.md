@@ -134,6 +134,14 @@ Predictions were committed before the run. See [plan and results](predictions-hc
 
 See [plan and results](predictions-hc24.md) and the [research programme](research-program.md).
 
+## HC-26 — The Scratchpad (protocol HC-26-v1, no room)
+
+- **Question:** does a language model use the steps that it wrote, or are they only more words?
+- **Design:** two small local models solve sums in four written steps. One number in their own steps is changed.
+- **Result:** the answer followed the changed number nearly always, and without steps both were nearly always wrong. Asked to check, neither usefully told changed steps from clean ones.
+
+See [plan and results](predictions-hc26.md).
+
 ## Research proposals and collaboration
 
 - Every chamber should declare its hypothesis, signals, intervention, control, predicted outcome, limitations, and reproducibility plan.
