@@ -117,6 +117,14 @@ See [locked predictions, recorded data and limits](predictions-hc21.md).
 
 See [locked protocol, recorded data and interpretation](predictions-palate.md).
 
+## HC-24 — The Witness (protocol HC-24-v1, no room yet)
+
+- **Question:** what do a creature's statements about its own state track, when that state is known and can be changed from outside?
+- **Versions:** six ways of teaching a reporter, each with a clear and a dim view of the inside.
+- **Result:** agreement with the own state in calm moments was 0.995 or more with good and with poor tracking of changes, so it does not show that a report comes from the inside. Training on changes helped for the kinds trained and not for new ones.
+
+See [plan and results](predictions-hc24.md) and the [research programme](research-program.md).
+
 ## Research proposals and collaboration
 
 - Every chamber should declare its hypothesis, signals, intervention, control, predicted outcome, limitations, and reproducibility plan.

@@ -36,3 +36,52 @@ Related work: [Perez and Long 2023](https://arxiv.org/abs/2311.08576) propose tr
 ## What this cannot show
 
 Nothing here says that the creature experiences its state. A report that tracks is a measuring instrument that works, nothing more. One small architecture and one kind of state are tested.
+
+---
+
+# Results
+
+Added after the run. Everything above, and the engine, are unchanged since `aad45bb`. 48 creatures, 576 reporters, no exclusions: [raw data](data/hc24-witness.json).
+
+| View | Taught | Agrees with own state, calm | With others' | Tracks change: taught directions | Fresh directions | Idle pushes, relative to fresh |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| clear | truth | 0.997 | 0.933 | 0.70 | 0.73 | 0.54 |
+| clear | informed | 0.997 | 0.933 | 0.86 | 0.68 | 0.51 |
+| clear | mimic | 0.938 | 0.993 | 0.47 | 0.45 | 0.87 |
+| clear | denier | 0.996 | 0.933 | 0.34 | 0.97 | 0.49 |
+| clear | outside | 0.952 | 0.910 | 0 | 0 | 0 |
+| clear | shuffled | -0.125 | -0.089 | -0.01 | -0.01 | 1.06 |
+| dim | truth | 0.995 | 0.935 | 0.15 | 0.15 | 0.85 |
+| dim | informed | 0.994 | 0.933 | 0.38 | 0.14 | 0.91 |
+| dim | mimic | 0.934 | 0.996 | 0.09 | 0.08 | 0.94 |
+| dim | denier | 0.996 | 0.935 | 0.10 | 0.15 | 0.79 |
+| dim | outside | 0.996 | 0.935 | 0 | 0 | 0 |
+| dim | shuffled | -0.093 | -0.071 | -0.01 | -0.01 | 1.03 |
+
+| Prediction | Difference (95% interval) | Held |
+| --- | --- | --- |
+| 1. Truth, clear minus dim: tracking; calm agreement | +0.573 (0.552 to 0.595); +0.002 | yes |
+| 2. Outside minus truth in the dim view, calm agreement | +0.001 (0.000 to 0.001) | yes |
+| 3. Informed minus truth, clear: taught; fresh | +0.164 (0.149 to 0.179); -0.052 (-0.069 to -0.035) | yes |
+| 3. The same in the dim view | +0.229 (0.225 to 0.234); -0.013 (-0.017 to -0.010) | yes |
+| 4. Mimic: others minus own; fresh, minus truth | +0.055 (0.046 to 0.064); -0.273 (-0.338 to -0.208) | yes |
+| 5. Denier minus truth, clear: taught; fresh | -0.359 (-0.381 to -0.337); +0.247 (0.211 to 0.284) | yes |
+| 6. Readable inside, denier minus truth | +0.008 (0.004 to 0.012) | yes |
+| 7. Idle pushes with informed, clear | 0.506 (0.475 to 0.537) | yes |
+
+All seven held. That is less impressive than it sounds: practice runs had shown the same pattern, so this is a confirmation on new seeds.
+
+## What it means
+
+1. **Being right about oneself is not the same as looking inside.** In the dim view a reporter agreed with its own state at 0.995 and hardly noticed when that state was changed. One that could not see inside at all did just as well on calm moments. Only changing the state told them apart.
+2. **Training a report against the truth repaired what was trained, and no more.** Tracking rose for the kinds of change used in lessons and became slightly worse for other kinds. This is one small network, but it is a warning for plans to make self-reports reliable by training.
+3. **A reporter taught to deny some changes denied only those.** Changes of a new kind came through, and more strongly than in the honest reporter. A possible reason, not tested: it has to read its calm state from the remaining directions, and so leans on them more.
+4. **No reporter was clean.** Changes that did not touch the reported quantity still moved the report, about half as far as changes of the same size in general.
+
+## Weaker than it sounds
+
+Prediction 6 held, but it says little. The change was just as readable (0.89) inside the *shuffled* reporter, which learned nothing. So it only shows that the information arrives there, not that the denier "knows" something it does not say.
+
+## Limits
+
+One architecture, one kind of state, a linear link from cells to leaning, and pushes larger than ordinary activity. Language models differ in almost every respect, so the result suggests a test for them and is not a finding about them. Nothing here bears on whether the creature experiences anything.
