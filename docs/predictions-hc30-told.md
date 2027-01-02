@@ -36,3 +36,45 @@ Asked as *she*, the versions told as *I* or as facts never say who "she" is. The
 ## What this cannot show
 
 An influence of "I" on a choice would be an influence of a word. It would not show that the model takes the life for its own, or that it remembers or experiences anything.
+
+---
+
+# Results
+
+Added after the run. Everything above, and the code, are unchanged since `00afb32`. 40 lives for Qwen, 24 for Llama, 3,072 questions, [raw data](data/hc30-told.json). Share of the fruit that the life speaks for (0.5 is no influence):
+
+| Told as, asked as | Qwen | Qwen, later notes | Llama | Llama, later notes |
+| --- | ---: | ---: | ---: | ---: |
+| I, you | 0.694 | 0.579 | 0.699 | 0.523 |
+| she, you | 0.682 | 0.554 | 0.683 | 0.505 |
+| facts, you | 0.648 | 0.548 | 0.704 | 0.538 |
+| I, she | 0.653 | 0.565 | 0.714 | 0.526 |
+| she, she | 0.659 | 0.544 | 0.670 | 0.508 |
+| facts, she | 0.634 | 0.545 | 0.697 | 0.529 |
+
+## The predictions
+
+| Prediction | Qwen | Llama | |
+| --- | --- | --- | --- |
+| 1. Above 0.6 in all tellings | 0.65 to 0.69 | 0.68 to 0.70 | Held |
+| 2. *I* minus *she*, within 0.05 | +0.012 (-0.008 to 0.032) | +0.016 (0.008 to 0.024) | Held |
+| 3. Match, within 0.05 | +0.009 (0.000 to 0.018) | -0.014 (-0.018 to -0.009) | Held |
+| 4. Later notes lower it by 0.05 or more | 0.10 to 0.13 | 0.17 to 0.18 | Held |
+| 5. *I* minus *she* after later notes, within 0.05 | +0.026 (-0.001 to 0.053) | +0.017 (0.010 to 0.025) | **Missed** for Qwen, as the range passes the limit |
+| 6. Llama follows more, by 0.1 or more | 0.675 on the same scale | 0.695 | **Missed** |
+
+## What it says
+
+- **The life counted, whoever it was told of.** But not by much: the good fruit got about two thirds of the weight, where a careful reader would be nearly sure.
+- **"I" had at most a small effect.** In Llama it was 1 to 2 points above "she", a small difference but a steady one. In Qwen the same size is within chance.
+- **The small effect does not look like taking the life for its own.** In Llama, "I" had its largest lead over "she" (+0.044, 0.034 to 0.053) when the question was about *her*. If the model took "I" for itself, the lead should be larger when it is asked about *you*.
+- **Neither model held on to the old life.** After as many later notes for as against, both were near the middle.
+- **Together with step 1:** neither for the small creatures nor for these models did the first person show a clear advantage of its own.
+
+## Limits
+
+- **Place mattered a lot for Qwen.** It gave the good fruit 0.50 when it was named first and 0.83 when it was named second. Exchanging the order cancels this on average, but it shows how rough its choices are.
+- A weak influence of the life leaves little room for the telling to change it. A model that reads better could show a difference that these cannot.
+- Written notes are not a memory, and nothing was seen. Alex's idea of first-person *video* is still untested here.
+- Two small models, one story, one wording. The answer of Qwen was begun for it, that of Llama was not, so the two are not compared under equal conditions.
+- Nothing here shows that a model takes a life for its own, or remembers or experiences anything.

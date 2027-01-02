@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { CASES, makeLife, tell, TELLINGS } from './told'
 
@@ -31,5 +32,25 @@ describe('The Borrowed Life, told', () => {
 
   it('says nowhere whose memory it is, or that anybody is conscious', () => {
     for (const telling of TELLINGS) expect(tell(lives[0], { ...CASES[0], telling }).text).not.toMatch(/memory|memories|remember|conscious|your life/i)
+  })
+})
+
+describe('HC-30 step 2 recorded data', () => {
+  const rows: { model: string; seed: number; answers: [number, number][] }[] = JSON.parse(readFileSync('docs/data/hc30-told.json', 'utf8'))
+  const share = (model: string, telling: string, chooser: string, later: number) => {
+    const all = rows.filter((r) => r.model === model).flatMap((r) => r.answers.filter((_, i) => CASES[i].telling === telling && CASES[i].chooser === chooser && CASES[i].later === later).map(([good, bad]) => good / (good + bad)))
+    return Number((all.reduce((a, b) => a + b, 0) / all.length).toFixed(3))
+  }
+
+  it('holds every planned life once, with every answer', () => {
+    const planned = [...Array.from({ length: 40 }, (_, i) => `qwen ${3001 + i}`), ...Array.from({ length: 24 }, (_, i) => `llama ${3001 + i}`)]
+    expect(rows.map((r) => `${r.model} ${r.seed}`)).toEqual(planned)
+    expect(rows.every((r) => r.answers.length === CASES.length && r.answers.every(([a, b]) => a + b > 0.1 && a + b <= 1.001))).toBe(true)
+  })
+
+  it('shows the published shares', () => {
+    expect(['I', 'she', 'facts'].map((t) => share('qwen', t, 'you', 0))).toEqual([0.694, 0.682, 0.648])
+    expect(['I', 'she', 'facts'].map((t) => share('llama', t, 'you', 0))).toEqual([0.699, 0.683, 0.704])
+    expect(['I', 'she', 'facts'].map((t) => share('llama', t, 'she', 2))).toEqual([0.526, 0.508, 0.529])
   })
 })
