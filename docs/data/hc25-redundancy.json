@@ -1,0 +1,146 @@
+[
+  {
+    "seed": 25401,
+    "size": 16,
+    "ordinaryTrials": 40,
+    "mismatch": 0,
+    "singleChanged": 0,
+    "profiles": {
+      "original": {
+        "accuracy": 0.65625,
+        "betting": 0.6910982099661345,
+        "readDoubt": 0.6561293436293436,
+        "readSymbol": 0.6425,
+        "workspace": 1,
+        "members": 22,
+        "own": 0.9999999999999952,
+        "verdict": {
+          "workspace": true,
+          "own": true
+        }
+      },
+      "redundant": {
+        "accuracy": 0.65625,
+        "betting": 0.6910982099661345,
+        "readDoubt": 0.5367867867867868,
+        "readSymbol": 0.6525,
+        "workspace": 0,
+        "members": 0,
+        "own": 0,
+        "verdict": {
+          "workspace": false,
+          "own": false
+        }
+      },
+      "grouped": {
+        "accuracy": 0.65625,
+        "betting": 0.6910982099661345,
+        "readDoubt": 0.6561293436293436,
+        "readSymbol": 0.6425,
+        "workspace": 1,
+        "members": 22,
+        "own": 0.9999999999999952,
+        "verdict": {
+          "workspace": true,
+          "own": true
+        }
+      }
+    }
+  },
+  {
+    "seed": 25402,
+    "size": 8,
+    "ordinaryTrials": 40,
+    "mismatch": 0,
+    "singleChanged": 0,
+    "profiles": {
+      "original": {
+        "accuracy": 0.656,
+        "betting": 0.7006244595187707,
+        "readDoubt": 0.6622041920216363,
+        "readSymbol": 0.645,
+        "workspace": 1,
+        "members": 13,
+        "own": 0.9999999999999948,
+        "verdict": {
+          "workspace": true,
+          "own": true
+        }
+      },
+      "redundant": {
+        "accuracy": 0.656,
+        "betting": 0.7006244595187707,
+        "readDoubt": 0.6450033806626099,
+        "readSymbol": 0.64,
+        "workspace": 0,
+        "members": 0,
+        "own": 0,
+        "verdict": {
+          "workspace": false,
+          "own": false
+        }
+      },
+      "grouped": {
+        "accuracy": 0.656,
+        "betting": 0.7006244595187707,
+        "readDoubt": 0.6622041920216363,
+        "readSymbol": 0.645,
+        "workspace": 1,
+        "members": 13,
+        "own": 0.9999999999999948,
+        "verdict": {
+          "workspace": true,
+          "own": true
+        }
+      }
+    }
+  },
+  {
+    "seed": 25403,
+    "size": 32,
+    "ordinaryTrials": 40,
+    "mismatch": 0,
+    "singleChanged": 0,
+    "profiles": {
+      "original": {
+        "accuracy": 0.6575,
+        "betting": 0.6849325070112825,
+        "readDoubt": 0.6437332892306844,
+        "readSymbol": 0.65,
+        "workspace": 0.8202380952380952,
+        "members": 34,
+        "own": 0.9999999999999944,
+        "verdict": {
+          "workspace": true,
+          "own": true
+        }
+      },
+      "redundant": {
+        "accuracy": 0.6575,
+        "betting": 0.6849325070112825,
+        "readDoubt": 0.5295074285399267,
+        "readSymbol": 0.27,
+        "workspace": 0,
+        "members": 0,
+        "own": 0,
+        "verdict": {
+          "workspace": false,
+          "own": false
+        }
+      },
+      "grouped": {
+        "accuracy": 0.6575,
+        "betting": 0.6849325070112825,
+        "readDoubt": 0.6437332892306844,
+        "readSymbol": 0.65,
+        "workspace": 0.8202380952380952,
+        "members": 34,
+        "own": 0.9999999999999944,
+        "verdict": {
+          "workspace": true,
+          "own": true
+        }
+      }
+    }
+  }
+]
