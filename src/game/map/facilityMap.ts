@@ -378,7 +378,7 @@ export function createFacilityMap(): FacilityMap {
     { id: 'perceptron', chamber: 18, name: 'The Perceptron', x: 96, y: 21, interactTiles: [{ x: 96, y: 13 }, { x: 97, y: 13 }, { x: 96, y: 14 }, { x: 97, y: 14 }] },
     { id: 'chorus', chamber: 19, name: 'The Chorus', x: 96, y: 34, interactTiles: [{ x: 96, y: 27 }, { x: 97, y: 27 }, { x: 96, y: 28 }, { x: 97, y: 28 }] },
     { id: 'filter', chamber: 20, name: 'The Filter', x: 108, y: 21, interactTiles: [{ x: 108, y: 13 }, { x: 109, y: 13 }, { x: 108, y: 14 }, { x: 109, y: 14 }] },
-    { id: 'palate', chamber: 22, name: 'The Palate', x: 96, y: 6, interactTiles: [{ x: 96, y: 12 }, { x: 97, y: 12 }, { x: 96, y: 13 }, { x: 97, y: 13 }] },
+    { id: 'palate', chamber: 22, name: 'The Palate', x: 96, y: 6, interactTiles: [{ x: 96, y: 11 }, { x: 97, y: 11 }, { x: 96, y: 12 }, { x: 97, y: 12 }] },
     { id: 'ear', chamber: 21, name: 'The Ear', x: 108, y: 34, interactTiles: [{ x: 108, y: 27 }, { x: 109, y: 27 }, { x: 108, y: 28 }, { x: 109, y: 28 }] },
     { id: 'spotlight', chamber: 14, name: 'The Spotlight', x: 23, y: 47, interactTiles: [{ x: 30, y: 45 }, { x: 30, y: 46 }, { x: 31, y: 45 }, { x: 31, y: 46 }, { x: 32, y: 45 }, { x: 32, y: 46 }] },
     { id: 'blank', chamber: 15, name: 'The Blank', x: 60, y: 47, interactTiles: [{ x: 50, y: 45 }, { x: 50, y: 46 }, { x: 51, y: 45 }, { x: 51, y: 46 }, { x: 52, y: 45 }, { x: 52, y: 46 }] },
@@ -417,4 +417,10 @@ export function mapToAscii(map: FacilityMap, openDoors = false): string {
     [TILE.GRATE]: ';',
   }
   return map.tiles.map((row) => row.map((t) => glyph[t] ?? '?').join('')).join('\n')
+}
+
+/** The console within reach of a tile. If there are several, the nearest: chambers on both sides of a hall can overlap. */
+export function anomalyNear(map: FacilityMap, tile: TilePos): AnomalySpawn | undefined {
+  const far = (a: AnomalySpawn) => Math.min(...a.interactTiles.map((t) => Math.abs(t.x - tile.x) + Math.abs(t.y - tile.y)))
+  return map.anomalies.filter((a) => far(a) <= 1).sort((a, b) => far(a) - far(b))[0]
 }
