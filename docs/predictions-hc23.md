@@ -110,6 +110,6 @@ Added after the run. Everything above is as committed in `8eb03f8`, apart from t
 ## Limits
 
 - More than the sum depends on the scale. As a check made after the result, main 2 was repeated on ratios of the means: the filter multiplied the score by 1.34 times as much with a meeting place as without (1.18 to 1.54, resampling seeds). So that result does not hang on using differences.
-- Creatures with and without a meeting place have nearly the same number of weights in use (1,905 and 1,880). They differ in cells, depth and starting values. What was compared is two whole designs, not one added layer.
+- Creatures with and without a meeting place have nearly the same number of weights in use (1,905 and 1,880). That counts active weights only. Computing work was not matched, and the two differ in cells, depth and starting values. What was compared is two whole designs, not one added layer.
 - "Knows where everything is" follows a sensible rule of thumb. It is a reference, not a proven best score.
 - The limits named in the plan stand. In particular, a person chose and connected the parts, and scoring well is not evidence of awareness or experience.
