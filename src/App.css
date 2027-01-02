@@ -34,7 +34,7 @@ canvas.game {
   z-index: 4;
 }
 
-.topbar button, .dialogue button, .console button, .panel button, .touch button, .modal button {
+.topbar button, .dialogue button, .console button, .panel button, .touch button, .modal button, .zoom-controls button {
   pointer-events: auto;
   border: 1px solid #3d4652;
   background: #151a22;
@@ -67,6 +67,26 @@ canvas.game {
 }
 
 .title-screen p { max-width: 560px; color: #b7c0cb; line-height: 1.5; }
+
+.zoom-controls {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 5;
+}
+
+.zoom-controls button {
+  width: 52px;
+  height: 52px;
+  font-size: 24px;
+  line-height: 1;
+  padding: 0;
+  touch-action: manipulation;
+}
 
 .touch {
   position: absolute;
@@ -188,6 +208,7 @@ canvas.game {
   .prompt { bottom: 228px; }
   .console { top: 56px; max-height: calc(100% - 250px); }
   .dialogue .row button { flex: 1 1 auto; }
+  .zoom-controls { top: auto; bottom: 196px; transform: none; }
 }
 
 /* Settings can be opened from inside the council panel. */

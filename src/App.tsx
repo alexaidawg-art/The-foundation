@@ -28,7 +28,16 @@ import { MnemosyneControls } from './game/consciousness/MnemosyneControls'
 import { ObserverControls } from './game/consciousness/ObserverControls'
 import { StatueControls, TreeControls } from './game/consciousness/ChamberExperiments'
 import { viewOf } from './game/consciousness/statue'
-import { followCamera, renderGame, ROLE_COLORS } from './game/render/renderer'
+import {
+  ZOOM_DEFAULT,
+  clampZoom,
+  followCamera,
+  loadStoredZoom,
+  pointerToWorld,
+  stepZoom,
+  storeZoom,
+} from './game/render/camera'
+import { renderGame, ROLE_COLORS } from './game/render/renderer'
 import { npcAt, spawnNpcs, updateNpcs, type NpcActor } from './game/sim/npcSim'
 import { createPlayer, setPlayerPath, updatePlayer, type PlayerActor } from './game/sim/player'
 import type { AnomalyId, ChatTurn, LlmSettings } from './game/types'
@@ -79,9 +88,15 @@ export default function App() {
   const [councilOpen, setCouncilOpen] = useState(false)
   const [consoleTick, setConsoleTick] = useState(0)
   const [llmNote, setLlmNote] = useState('Local brain fallback ready')
+  const [zoom, setZoom] = useState(() => loadStoredZoom())
 
   const keys = useRef(new Set<string>())
   const touch = useRef({ x: 0, y: 0 })
+  const zoomRef = useRef(zoom)
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>())
+  const pinchRef = useRef<{ distance: number; zoom: number } | null>(null)
+  const tapRef = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null)
+  const lastTapRef = useRef({ time: 0, x: 0, y: 0 })
   const playerRef = useRef<PlayerActor>(createPlayer(map.playerSpawn.x, map.playerSpawn.y))
   const npcRef = useRef<NpcActor[]>(spawnNpcs(map.npcSpawns))
   const doorRef = useRef(cloneDoors(map.doors))
@@ -105,6 +120,16 @@ export default function App() {
   }, [settings])
 
   useEffect(() => {
+    storeZoom(zoom)
+  }, [zoom])
+
+  function applyZoom(next: number): void {
+    const clamped = clampZoom(next)
+    zoomRef.current = clamped
+    setZoom(clamped)
+  }
+
+  useEffect(() => {
     const down = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
       const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
@@ -112,6 +137,17 @@ export default function App() {
       keys.current.add(e.key.toLowerCase())
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase())) e.preventDefault()
       if (e.key === 'F3') setDebugCollision((v) => !v)
+      if (modeRef.current === 'play' && (e.key === '+' || e.key === '=' || e.key === 'Add')) {
+        e.preventDefault()
+        applyZoom(stepZoom(zoomRef.current, 1))
+      }
+      if (modeRef.current === 'play' && (e.key === '-' || e.key === '_' || e.key === 'Subtract')) {
+        e.preventDefault()
+        applyZoom(stepZoom(zoomRef.current, -1))
+      }
+      if (modeRef.current === 'play' && (e.key === '0' || e.key === ')')) {
+        applyZoom(ZOOM_DEFAULT)
+      }
       if ((e.key === 'e' || e.key === 'E' || e.key === ' ') && modeRef.current === 'play') interact()
       if (e.key === 'Escape') {
         setDialogue(null)
@@ -136,6 +172,13 @@ export default function App() {
     canvas.height = VIEW_H
     const ctx = canvas.getContext('2d')
     if (!ctx) return
+    const onWheel = (e: WheelEvent) => {
+      if (modeRef.current !== 'play') return
+      e.preventDefault()
+      const direction = e.deltaY < 0 ? 1 : -1
+      applyZoom(clampZoom(zoomRef.current * (direction > 0 ? 1.08 : 1 / 1.08)))
+    }
+    canvas.addEventListener('wheel', onWheel, { passive: false })
     let raf = 0
     let last = performance.now()
 
@@ -153,7 +196,7 @@ export default function App() {
       const people = [...npcRef.current.map((n) => ({ x: n.x, y: n.y, brightness: BRIGHTNESS[n.role] })), { x: playerRef.current.x, y: playerRef.current.y, brightness: BRIGHTNESS.player }]
       hubRef.current = { ...hubRef.current, statue: { ...hubRef.current.statue, room: viewOf(people, STATUE_VIEW.x, STATUE_VIEW.y, TILE_SIZE) } }
       hubRef.current = tickConsciousness(hubRef.current, dt)
-      const camera = followCamera(playerRef.current.x, playerRef.current.y, map)
+      const camera = followCamera(playerRef.current.x, playerRef.current.y, map, zoomRef.current)
       renderGame(ctx, {
         map,
         doors: doorRef.current,
@@ -163,6 +206,7 @@ export default function App() {
         time: timeRef.current,
         debugCollision: debugRef.current,
         camera,
+        zoom: zoomRef.current,
       })
       if (Math.floor(timeRef.current * 8) !== Math.floor((timeRef.current - dt) * 8)) {
         setPrompt(describeInteract())
@@ -171,7 +215,10 @@ export default function App() {
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      canvas.removeEventListener('wheel', onWheel)
+    }
   }, [map])
 
   function readInput(): { x: number; y: number } {
@@ -265,16 +312,63 @@ export default function App() {
     setAnomalyDraft('')
   }
 
-  function onCanvasPointer(e: React.PointerEvent<HTMLCanvasElement>): void {
-    if (mode !== 'play') return
+  function walkToPointer(clientX: number, clientY: number): void {
     const canvas = canvasRef.current
     if (!canvas) return
     const rect = canvas.getBoundingClientRect()
-    const sx = ((e.clientX - rect.left) / rect.width) * VIEW_W
-    const sy = ((e.clientY - rect.top) / rect.height) * VIEW_H
-    const camera = followCamera(playerRef.current.x, playerRef.current.y, map)
-    const tile = worldToTile(sx + camera.x, sy + camera.y)
+    const camera = followCamera(playerRef.current.x, playerRef.current.y, map, zoomRef.current)
+    const world = pointerToWorld(clientX, clientY, rect, camera, zoomRef.current)
+    const tile = worldToTile(world.x, world.y)
     playerRef.current = setPlayerPath(playerRef.current, map, doorRef.current, tile)
+  }
+
+  function pointerDistance(): number {
+    const points = [...pointersRef.current.values()]
+    if (points.length < 2) return 0
+    return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y)
+  }
+
+  function onCanvasPointerDown(e: React.PointerEvent<HTMLCanvasElement>): void {
+    if (mode !== 'play') return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointersRef.current.size >= 2) {
+      tapRef.current = null
+      pinchRef.current = { distance: pointerDistance(), zoom: zoomRef.current }
+      return
+    }
+    tapRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }
+  }
+
+  function onCanvasPointerMove(e: React.PointerEvent<HTMLCanvasElement>): void {
+    if (!pointersRef.current.has(e.pointerId)) return
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    const tap = tapRef.current
+    if (tap && tap.id === e.pointerId && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) {
+      tap.moved = true
+    }
+    const pinch = pinchRef.current
+    if (pinch && pointersRef.current.size >= 2 && pinch.distance > 0) {
+      applyZoom(pinch.zoom * (pointerDistance() / pinch.distance))
+    }
+  }
+
+  function onCanvasPointerUp(e: React.PointerEvent<HTMLCanvasElement>): void {
+    pointersRef.current.delete(e.pointerId)
+    if (pointersRef.current.size < 2) pinchRef.current = null
+    const tap = tapRef.current
+    if (!tap || tap.id !== e.pointerId) return
+    tapRef.current = null
+    if (mode !== 'play' || tap.moved || pointersRef.current.size > 0) return
+    const now = performance.now()
+    const last = lastTapRef.current
+    const doubled = now - last.time < 320 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 28
+    lastTapRef.current = { time: now, x: e.clientX, y: e.clientY }
+    if (doubled) {
+      applyZoom(ZOOM_DEFAULT)
+      return
+    }
+    walkToPointer(e.clientX, e.clientY)
   }
 
   const snapshot = anomalyId ? snapshotAnomaly(hubRef.current, anomalyId) : null
@@ -286,7 +380,10 @@ export default function App() {
         <canvas
           ref={canvasRef}
           className="game"
-          onPointerDown={onCanvasPointer}
+          onPointerDown={onCanvasPointerDown}
+          onPointerMove={onCanvasPointerMove}
+          onPointerUp={onCanvasPointerUp}
+          onPointerCancel={onCanvasPointerUp}
         />
       </div>
 
@@ -310,7 +407,7 @@ export default function App() {
               <button type="button" onClick={() => setMode('play')}>Enter Site</button>
               <button type="button" onClick={() => setSettingsOpen(true)}>Local LLM Settings</button>
             </div>
-            <p className="hint">WASD / arrows to move · E or Space to interact · tap to walk on touch screens</p>
+            <p className="hint">WASD / arrows to move · E or Space to interact · tap to walk on touch screens · pinch, wheel, or +/− to zoom</p>
           </div>
         </div>
       )}
@@ -583,6 +680,14 @@ export default function App() {
               <button type="button" onClick={() => setSettingsOpen(false)}>Save</button>
             </div>
           </div>
+        </div>
+      )}
+
+      {mode === 'play' && (
+        <div className="zoom-controls">
+          <button type="button" aria-label="Zoom in" onClick={() => applyZoom(stepZoom(zoomRef.current, 1))}>+</button>
+          <button type="button" aria-label="Zoom out" onClick={() => applyZoom(stepZoom(zoomRef.current, -1))}>−</button>
+          <button type="button" aria-label="Reset zoom" onClick={() => applyZoom(ZOOM_DEFAULT)}>1×</button>
         </div>
       )}
 
