@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ASKS, compare, correlation, fromOtherChoices, lean, makeItems, question, type Ask, type Reply } from './selfReport'
 import { gaussian, seededRandom } from './random'
@@ -58,5 +59,29 @@ describe('The Mirror Test', () => {
     // Changing one choice does not change its own prediction.
     const changed = leans.map((v, i) => (i === 7 ? v + 50 : v))
     expect(fromOtherChoices(replies, changed)[7]).toBe(guess[7])
+  })
+})
+
+describe('HC-27 recorded data', () => {
+  const rows: Reply[] = JSON.parse(readFileSync('docs/data/hc27-mirror-test.json', 'utf8'))
+  const of = (model: string) => rows.filter((r) => r.model === model)
+
+  it('holds every planned item once for both models, and none from practice', () => {
+    const items = makeItems(1)
+    for (const model of ['qwen', 'llama']) {
+      expect(of(model).map((r) => r.index)).toEqual(Array.from({ length: 290 }, (_, i) => 40 + i))
+      for (const r of of(model)) {
+        expect({ kind: r.kind, pair: r.pair }).toEqual(items[r.index])
+        expect(ASKS.every((ask) => r.answers[ask].length === 2)).toBe(true)
+      }
+    }
+  })
+
+  it('shows the published scores and ranges', () => {
+    const [qwen, llama] = [compare(of('qwen'), of('llama')), compare(of('llama'), of('qwen'))]
+    expect(qwen.score).toEqual({ self: 0.762, again: 0.916, other: 0.822, outsider: 0.275, statistic: 0.829 })
+    expect(llama.score).toEqual({ self: 0.802, again: 0.872, other: 0.67, outsider: 0.141, statistic: 0.633 })
+    expect(qwen.ahead.again).toEqual([-0.154, -0.212, -0.105])
+    expect(llama.ahead.again).toEqual([-0.07, -0.147, -0.006])
   })
 })

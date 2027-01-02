@@ -150,6 +150,14 @@ See [plan and results](predictions-hc25.md).
 
 See [plan and results](predictions-hc26.md).
 
+## HC-27 — The Mirror Test (protocol HC-27-v1, no room; not the older room called The Mirror)
+
+- **Question:** does a language model know what it would answer, better than an observer does and better than by answering again?
+- **Design:** a model's choices between two words are predicted from its own report, a second try in other words, what it says of another model, a second model, and a simple statistic of its other choices.
+- **Result:** the self-report was far better than the second model, and worse than a second try, for both models. No sign of self-knowledge beyond answering again was found.
+
+See [plan and results](predictions-hc27.md).
+
 ## HC-30 — The Borrowed Life (protocol HC-30-v1, no room)
 
 - **Question:** what does a long-term memory of someone else's life do, and is it the first-person view that does it? Idea: Alex.
