@@ -47,3 +47,48 @@ None of these methods is new. Replay, guarding weights by their importance (elas
 - Guard, both, dream and noise are told when a subject ends. Replay is not, and needs no such signal.
 - The guard does some extra work to find out what matters, and needs room for it while it learns. That is not counted in its memory.
 - A store of 79 examples is large for a world this small. With real senses the balance could be different.
+
+---
+
+# Results
+
+Added after the run. Everything above, and the code, are unchanged since `cc72ce7`. 100 seeds, 700 lives, [raw data](data/hc28-sleeper.json).
+
+| Arm | Kept | Learned | Lost | Kept of the first subject | Kept of the last |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| replay | **0.860** | 0.994 | 0.160 | 0.78 | 0.99 |
+| both | 0.807 | 0.986 | 0.215 | 0.74 | 0.98 |
+| dream | 0.788 | 0.976 | 0.225 | 0.69 | 0.98 |
+| guard | 0.764 | 0.896 | 0.158 | 0.68 | 0.72 |
+| rest | 0.642 | 0.992 | 0.420 | 0.38 | 0.99 |
+| noise | 0.474 | 0.927 | 0.543 | 0.32 | 0.92 |
+| *together* | 0.972 | | | 0.97 | 0.97 |
+
+## The predictions
+
+| Prediction | Difference in *kept* | |
+| --- | --- | --- |
+| 1. Replay at least 0.15 above rest | +0.218 (0.207 to 0.229) | Held |
+| 2. Replay above guard | +0.096 (0.086 to 0.106) | Held |
+| 2. Replay above dream | +0.072 (0.063 to 0.081) | Held |
+| 3. Replay above both | +0.054 (0.047 to 0.060) | Held |
+| 4. Dream at least 0.1 above rest | +0.146 (0.136 to 0.155) | Held |
+| 5. Noise below rest | -0.168 (-0.181 to -0.156) | Held |
+| 6. Dream above guard | +0.024 (0.017 to 0.031) | Held, by little |
+
+All of them had shown in practice, on other seeds, so this confirms and does not surprise.
+
+## What it says
+
+- **Going over real examples again worked best here.** It lost little and hindered nothing new.
+- **A creature can protect what it knows with questions that make no sense,** if it answers them itself and then holds on to those answers. Dream and noise replay the same kind of random inputs. Only the answers differ, and that turned a clear gain into clear harm.
+- **Guarding the weights had a price.** It lost as little as replay, but later subjects were learned less well: 0.72 in the last one.
+- **Half of each was worse than replay alone.** With a fixed budget, the guard did not make up for the examples that it cost. Whether it would help on top of a full store was not tested.
+- **Nobody came near the mixed lessons** (0.972). The order of the lessons still cost at least 0.11.
+
+## Limits
+
+- One small world with subjects of equal size that do not contradict one another, one size of memory, one size of network.
+- The settings were chosen for *kept*. Another goal, such as learning new subjects well, would favour other ones.
+- The best rate for rest and noise was the smallest one tried, so a still smaller one could have helped them a little.
+- "Dream" is only a name. The method is known as pseudorehearsal. That it works says nothing about why people dream.

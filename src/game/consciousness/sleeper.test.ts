@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { ARMS, example, makeSubjects, measure, MEMORY, runSleeper, SETTINGS, storeSize, SUBJECTS } from './sleeper'
+import { ARMS, example, makeSubjects, measure, MEMORY, runSleeper, SETTINGS, storeSize, SUBJECTS, type SleeperResult } from './sleeper'
 import { seededRandom } from './random'
 
 describe('The Sleeper', () => {
@@ -37,4 +38,21 @@ describe('The Sleeper', () => {
     expect(m.lost).toBe(0.5)
     expect(m.kept).toBeCloseTo((5 * 0.5 + 1) / 6)
   })
+})
+
+describe('HC-28 recorded data', () => {
+  const rows: SleeperResult[] = JSON.parse(readFileSync('docs/data/hc28-sleeper.json', 'utf8'))
+
+  it('holds every planned life once', () => {
+    expect(rows.map((r) => `${r.seed} ${r.arm}`)).toEqual(Array.from({ length: 100 }, (_, i) => ARMS.map((a) => `${28001 + i} ${a}`)).flat())
+  })
+
+  it('shows the published scores', () => {
+    const kept = (arm: string) => { const all = rows.filter((r) => r.arm === arm); return Number((all.reduce((a, r) => a + measure(r).kept, 0) / all.length).toFixed(3)) }
+    expect(ARMS.map(kept)).toEqual([0.642, 0.86, 0.764, 0.807, 0.788, 0.474, 0.972])
+  })
+
+  it('replays one seed exactly', () => {
+    expect(ARMS.map((arm) => runSleeper(28001, arm, SETTINGS[arm]))).toEqual(rows.filter((r) => r.seed === 28001))
+  }, 30000)
 })

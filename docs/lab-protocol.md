@@ -158,6 +158,14 @@ See [plan and results](predictions-hc26.md).
 
 See [plan and results](predictions-hc27.md).
 
+## HC-28 — The Sleeper (protocol HC-28-v1, no room)
+
+- **Question:** what keeps old lessons from being lost when new ones come, at equal memory and equal work?
+- **Design:** a small network learns six subjects in a row with replay of real examples, a guard on important weights, half of each, replay of random inputs with its own answers ("dream"), random answers, or nothing.
+- **Result:** replay kept most, half and half less. Replaying random inputs with its own answers kept much more than nothing, without any real example. Random answers did harm.
+
+See [plan and results](predictions-hc28.md).
+
 ## HC-30 — The Borrowed Life (protocol HC-30-v1, no room)
 
 - **Question:** what does a long-term memory of someone else's life do, and is it the first-person view that does it? Idea: Alex.
