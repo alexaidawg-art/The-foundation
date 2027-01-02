@@ -3,6 +3,7 @@ import { FACT_IDS, readFact } from '../consciousness/mnemosyne'
 import { BOXES, keyBox } from '../consciousness/observer'
 import { ROOM as FLOOR } from '../consciousness/chorus'
 import { weights } from '../consciousness/filter'
+import { weight } from '../consciousness/gatekeeper'
 import { onShow } from '../consciousness/perceptronLive'
 import { TILE_SIZE, VIEW_H, VIEW_W } from '../constants'
 import { collisionMask, isWalkableTile, worldToTile } from '../map/collision'
@@ -11,15 +12,13 @@ import { roomAt } from '../map/facilityMap'
 import type { ConsciousnessHub } from '../consciousness/hub'
 import type { NpcActor } from '../sim/npcSim'
 import { TILE, type Direction, type Door, type FacilityMap } from '../types'
+import { viewSize, ZOOM_DEFAULT, type Camera } from './camera'
 import { PAL } from './palette'
+
+export { followCamera, type Camera } from './camera'
 
 /** Colors only separate neighboring groups; they carry no other meaning. */
 export const GROUP_COLORS = ['#338ced', '#e0b43a', '#3ad0c8', '#e07a2f', '#c5ced8']
-
-export interface Camera {
-  x: number
-  y: number
-}
 
 export interface RenderState {
   map: FacilityMap
@@ -30,6 +29,7 @@ export interface RenderState {
   time: number
   debugCollision: boolean
   camera: Camera
+  zoom?: number
 }
 
 function px(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string): void {
@@ -266,6 +266,24 @@ function drawProp(
     px(ctx, x + 14, y + ph - 15, pw - 28, 3, PAL.teal)
     return
   }
+  if (kind === 'ensemble') {
+    // Left, the small room from above, with made-up places as in HC-20 and the hunch as a white frame. Right, one lamp for each part.
+    const { gate, build, goal, speaking } = hub.ensemble.self
+    const cell = 10
+    px(ctx, x + 1, y + 1, pw - 2, ph - 2, '#2b3540')
+    px(ctx, x + 4, y + 4, FLOOR * cell, FLOOR * cell, '#0b0f14')
+    const dot = (at: { x: number; y: number }, size: number, color: string) => px(ctx, x + 4 + at.x * cell + (cell - size) / 2, y + 4 + at.y * cell + (cell - size) / 2, size, size, color)
+    gate.voices.forEach((v, n) => { if (!v.real) v.claims.forEach((c, i) => { if (c) dot(c, 8, `rgba(190, 120, 200, ${(0.1 + 0.6 * weight(gate, n, i)).toFixed(2)})`) }) })
+    dot(gate.world.sites[0], 6, '#d98a4e')
+    dot(gate.world.sites[1], 6, PAL.teal)
+    if (speaking && goal) {
+      dot(goal, 8, '#ffffff')
+      dot(goal, 6, '#0b0f14')
+    }
+    dot(gate.world.me, 6, PAL.yellow)
+    ;[...build].forEach((on, i) => px(ctx, x + pw - 24, y + 14 + i * 18, 12, 10, on === '1' ? PAL.yellow : '#11161b'))
+    return
+  }
   if (kind === 'filter') {
     // The small room from above. Faint marks are places that were made up: the more a report is trusted, the brighter.
     const { mind } = hub.filter
@@ -487,24 +505,20 @@ export const ROLE_COLORS: Record<string, { body: string; head: string; accent: s
   player: { body: '#3d5a45', head: PAL.skin, accent: '#3ad0c8' },
 }
 
-export function followCamera(playerX: number, playerY: number, map: FacilityMap): Camera {
-  const maxX = map.width * TILE_SIZE - VIEW_W
-  const maxY = map.height * TILE_SIZE - VIEW_H
-  return {
-    x: Math.max(0, Math.min(maxX, playerX - VIEW_W / 2)),
-    y: Math.max(0, Math.min(maxY, playerY - VIEW_H / 2)),
-  }
-}
-
 export function renderGame(ctx: CanvasRenderingContext2D, state: RenderState): void {
   const { map, doors, camera, time } = state
+  const zoom = state.zoom ?? ZOOM_DEFAULT
+  const { w: viewW, h: viewH } = viewSize(zoom)
   ctx.imageSmoothingEnabled = false
   px(ctx, 0, 0, VIEW_W, VIEW_H, PAL.void)
 
+  ctx.save()
+  ctx.scale(zoom, zoom)
+
   const startX = Math.max(0, Math.floor(camera.x / TILE_SIZE) - 1)
   const startY = Math.max(0, Math.floor(camera.y / TILE_SIZE) - 1)
-  const endX = Math.min(map.width - 1, Math.ceil((camera.x + VIEW_W) / TILE_SIZE) + 1)
-  const endY = Math.min(map.height - 1, Math.ceil((camera.y + VIEW_H) / TILE_SIZE) + 1)
+  const endX = Math.min(map.width - 1, Math.ceil((camera.x + viewW) / TILE_SIZE) + 1)
+  const endY = Math.min(map.height - 1, Math.ceil((camera.y + viewH) / TILE_SIZE) + 1)
 
   for (let ty = startY; ty <= endY; ty++) {
     for (let tx = startX; tx <= endX; tx++) {
@@ -560,6 +574,8 @@ export function renderGame(ctx: CanvasRenderingContext2D, state: RenderState): v
     }
     ctx.globalAlpha = 1
   }
+
+  ctx.restore()
 
   const tile = worldToTile(state.player.x, state.player.y)
   const room = roomAt(map, tile.x, tile.y)
