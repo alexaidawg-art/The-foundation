@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="640" viewBox="0 0 980 640" role="img" aria-label="Credit scaling held-out accuracy curves across four widths, 24 seed average"><rect width="100%" height="100%" fill="#fff"/><style>text{font-family:Arial,sans-serif;font-size:14px;fill:#212529} .title{font-size:22px;font-weight:bold} .panel{font-size:16px;font-weight:bold} .grid{stroke:#ddd;stroke-width:1}</style><text x="35" y="34" class="title">Credit assignment · 24 fresh seeds · mean held-out accuracy</text><text x="35" y="55">Same 1,800 binary feedback exposures; frozen exam at each checkpoint</text>
+<text x="65" y="87" class="panel">16 fixed feature cells</text>
+<line x1="65" x2="490" y1="298" y2="298" class="grid"/><text text-anchor="end" x="57" y="303">0%</text>
+<line x1="65" x2="490" y1="248" y2="248" class="grid"/><text text-anchor="end" x="57" y="253">25%</text>
+<line x1="65" x2="490" y1="198" y2="198" class="grid"/><text text-anchor="end" x="57" y="203">50%</text>
+<line x1="65" x2="490" y1="148" y2="148" class="grid"/><text text-anchor="end" x="57" y="153">75%</text>
+<line x1="65" x2="490" y1="98" y2="98" class="grid"/><text text-anchor="end" x="57" y="103">100%</text>
+<text text-anchor="middle" x="65" y="317">0</text>
+<text text-anchor="middle" x="171.25" y="317">450</text>
+<text text-anchor="middle" x="277.5" y="317">900</text>
+<text text-anchor="middle" x="383.75" y="317">1350</text>
+<text text-anchor="middle" x="490" y="317">1800</text>
+<polyline points="65.00,198.00 107.50,192.86 150.00,191.88 192.50,188.56 235.00,190.19 277.50,189.41 320.00,189.54 362.50,187.32 405.00,189.41 447.50,187.97 490.00,191.36" fill="none" stroke="#d94841" stroke-width="3" />
+<polyline points="65.00,198.00 107.50,168.51 150.00,155.81 192.50,150.67 235.00,145.92 277.50,143.25 320.00,141.49 362.50,140.84 405.00,139.34 447.50,138.95 490.00,138.23" fill="none" stroke="#d18419" stroke-width="3" />
+<polyline points="65.00,198.00 107.50,155.62 150.00,140.12 192.50,136.28 235.00,132.18 277.50,127.17 320.00,124.95 362.50,125.15 405.00,124.04 447.50,124.37 490.00,121.63" fill="none" stroke="#1669af" stroke-width="3" />
+<polyline points="65.00,198.00 107.50,98.00 150.00,98.00 192.50,98.00 235.00,98.00 277.50,98.00 320.00,98.00 362.50,98.00 405.00,98.00 447.50,98.00 490.00,98.00" fill="none" stroke="#178348" stroke-width="3" />
+<polyline points="65.00,198.00 107.50,198.00 150.00,198.00 192.50,198.00 235.00,198.00 277.50,198.00 320.00,198.00 362.50,198.00 405.00,198.00 447.50,198.00 490.00,198.00" fill="none" stroke="#737a82" stroke-width="3" stroke-dasharray="5 4"/>
+<text x="535" y="87" class="panel">64 fixed feature cells</text>
+<line x1="535" x2="960" y1="298" y2="298" class="grid"/><text text-anchor="end" x="527" y="303">0%</text>
+<line x1="535" x2="960" y1="248" y2="248" class="grid"/><text text-anchor="end" x="527" y="253">25%</text>
+<line x1="535" x2="960" y1="198" y2="198" class="grid"/><text text-anchor="end" x="527" y="203">50%</text>
+<line x1="535" x2="960" y1="148" y2="148" class="grid"/><text text-anchor="end" x="527" y="153">75%</text>
+<line x1="535" x2="960" y1="98" y2="98" class="grid"/><text text-anchor="end" x="527" y="103">100%</text>
+<text text-anchor="middle" x="535" y="317">0</text>
+<text text-anchor="middle" x="641.25" y="317">450</text>
+<text text-anchor="middle" x="747.5" y="317">900</text>
+<text text-anchor="middle" x="853.75" y="317">1350</text>
+<text text-anchor="middle" x="960" y="317">1800</text>
+<polyline points="535.00,198.00 577.50,192.99 620.00,189.21 662.50,190.51 705.00,191.29 747.50,191.82 790.00,188.76 832.50,192.92 875.00,187.78 917.50,187.45 960.00,180.88" fill="none" stroke="#d94841" stroke-width="3" />
+<polyline points="535.00,198.00 577.50,166.03 620.00,151.45 662.50,144.48 705.00,132.96 747.50,126.65 790.00,123.33 832.50,121.57 875.00,121.89 917.50,121.37 960.00,120.14" fill="none" stroke="#d18419" stroke-width="3" />
+<polyline points="535.00,198.00 577.50,148.07 620.00,120.53 662.50,113.43 705.00,106.66 747.50,104.38 790.00,102.30 832.50,101.65 875.00,102.49 917.50,101.84 960.00,101.19" fill="none" stroke="#1669af" stroke-width="3" />
+<polyline points="535.00,198.00 577.50,98.00 620.00,98.00 662.50,98.00 705.00,98.00 747.50,98.00 790.00,98.00 832.50,98.00 875.00,98.00 917.50,98.00 960.00,98.00" fill="none" stroke="#178348" stroke-width="3" />
+<polyline points="535.00,198.00 577.50,198.00 620.00,198.00 662.50,198.00 705.00,198.00 747.50,198.00 790.00,198.00 832.50,198.00 875.00,198.00 917.50,198.00 960.00,198.00" fill="none" stroke="#737a82" stroke-width="3" stroke-dasharray="5 4"/>
+<text x="65" y="354" class="panel">256 fixed feature cells</text>
+<line x1="65" x2="490" y1="565" y2="565" class="grid"/><text text-anchor="end" x="57" y="570">0%</text>
+<line x1="65" x2="490" y1="515" y2="515" class="grid"/><text text-anchor="end" x="57" y="520">25%</text>
+<line x1="65" x2="490" y1="465" y2="465" class="grid"/><text text-anchor="end" x="57" y="470">50%</text>
+<line x1="65" x2="490" y1="415" y2="415" class="grid"/><text text-anchor="end" x="57" y="420">75%</text>
+<line x1="65" x2="490" y1="365" y2="365" class="grid"/><text text-anchor="end" x="57" y="370">100%</text>
+<text text-anchor="middle" x="65" y="584">0</text>
+<text text-anchor="middle" x="171.25" y="584">450</text>
+<text text-anchor="middle" x="277.5" y="584">900</text>
+<text text-anchor="middle" x="383.75" y="584">1350</text>
+<text text-anchor="middle" x="490" y="584">1800</text>
+<polyline points="65.00,465.00 107.50,466.11 150.00,462.40 192.50,465.78 235.00,463.11 277.50,461.55 320.00,462.92 362.50,458.49 405.00,456.15 447.50,456.02 490.00,454.00" fill="none" stroke="#d94841" stroke-width="3" />
+<polyline points="65.00,465.00 107.50,427.76 150.00,412.72 192.50,400.87 235.00,392.08 277.50,386.22 320.00,381.86 362.50,380.82 405.00,381.02 447.50,380.49 490.00,380.23" fill="none" stroke="#d18419" stroke-width="3" />
+<polyline points="65.00,465.00 107.50,409.66 150.00,380.69 192.50,371.84 235.00,367.67 277.50,366.11 320.00,365.72 362.50,365.46 405.00,365.46 447.50,365.26 490.00,365.46" fill="none" stroke="#1669af" stroke-width="3" />
+<polyline points="65.00,465.00 107.50,365.00 150.00,365.00 192.50,365.00 235.00,365.00 277.50,365.00 320.00,365.00 362.50,365.00 405.00,365.00 447.50,365.00 490.00,365.00" fill="none" stroke="#178348" stroke-width="3" />
+<polyline points="65.00,465.00 107.50,465.00 150.00,465.00 192.50,465.00 235.00,465.00 277.50,465.00 320.00,465.00 362.50,465.00 405.00,465.00 447.50,465.00 490.00,465.00" fill="none" stroke="#737a82" stroke-width="3" stroke-dasharray="5 4"/>
+<text x="535" y="354" class="panel">1000 fixed feature cells</text>
+<line x1="535" x2="960" y1="565" y2="565" class="grid"/><text text-anchor="end" x="527" y="570">0%</text>
+<line x1="535" x2="960" y1="515" y2="515" class="grid"/><text text-anchor="end" x="527" y="520">25%</text>
+<line x1="535" x2="960" y1="465" y2="465" class="grid"/><text text-anchor="end" x="527" y="470">50%</text>
+<line x1="535" x2="960" y1="415" y2="415" class="grid"/><text text-anchor="end" x="527" y="420">75%</text>
+<line x1="535" x2="960" y1="365" y2="365" class="grid"/><text text-anchor="end" x="527" y="370">100%</text>
+<text text-anchor="middle" x="535" y="584">0</text>
+<text text-anchor="middle" x="641.25" y="584">450</text>
+<text text-anchor="middle" x="747.5" y="584">900</text>
+<text text-anchor="middle" x="853.75" y="584">1350</text>
+<text text-anchor="middle" x="960" y="584">1800</text>
+<polyline points="535.00,465.00 577.50,461.61 620.00,456.93 662.50,462.07 705.00,460.64 747.50,455.30 790.00,457.25 832.50,455.63 875.00,453.54 917.50,454.84 960.00,456.41" fill="none" stroke="#d94841" stroke-width="3" />
+<polyline points="535.00,465.00 577.50,427.17 620.00,409.53 662.50,400.48 705.00,389.61 747.50,379.06 790.00,376.13 832.50,375.35 875.00,375.09 917.50,374.96 960.00,374.83" fill="none" stroke="#d18419" stroke-width="3" />
+<polyline points="535.00,465.00 577.50,408.55 620.00,377.04 662.50,368.71 705.00,366.04 747.50,365.20 790.00,365.07 832.50,365.00 875.00,365.00 917.50,365.07 960.00,365.00" fill="none" stroke="#1669af" stroke-width="3" />
+<polyline points="535.00,465.00 577.50,365.00 620.00,365.00 662.50,365.00 705.00,365.00 747.50,365.00 790.00,365.00 832.50,365.00 875.00,365.00 917.50,365.00 960.00,365.00" fill="none" stroke="#178348" stroke-width="3" />
+<polyline points="535.00,465.00 577.50,465.00 620.00,465.00 662.50,465.00 705.00,465.00 747.50,465.00 790.00,465.00 832.50,465.00 875.00,465.00 917.50,465.00 960.00,465.00" fill="none" stroke="#737a82" stroke-width="3" stroke-dasharray="5 4"/>
+<line x1="35" x2="54" y1="618" y2="618" stroke="#d94841" stroke-width="3"/><text x="60" y="623" font-size="12">Global perturbation</text>
+<line x1="223" x2="242" y1="618" y2="618" stroke="#d18419" stroke-width="3"/><text x="248" y="623" font-size="12">Eligibility trace</text>
+<line x1="411" x2="430" y1="618" y2="618" stroke="#1669af" stroke-width="3"/><text x="436" y="623" font-size="12">Local prediction error</text>
+<line x1="599" x2="618" y1="618" y2="618" stroke="#178348" stroke-width="3"/><text x="624" y="623" font-size="12">Interaction prior</text>
+<line x1="787" x2="806" y1="618" y2="618" stroke="#737a82" stroke-width="3"/><text x="812" y="623" font-size="12">Frozen</text>
+</svg>
