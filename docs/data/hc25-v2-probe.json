@@ -1,0 +1,11 @@
+[
+{"seed":25501,"size":8,"route":"shared","bets":"own","storage":"separate-copies","instrument":"single","groups":1176,"accuracy":0.6242,"betting":0.7203,"readDoubt":0.5368,"readSymbol":0.1025,"workspace":0,"members":0,"own":0},
+{"seed":25501,"size":8,"route":"shared","bets":"own","storage":"separate-copies","instrument":"grouped","groups":104,"accuracy":0.6242,"betting":0.7203,"readDoubt":0.6734,"readSymbol":0.6825,"workspace":1,"members":19,"own":1},
+{"seed":25501,"size":8,"route":"shared","bets":"own","storage":"separate-copies","instrument":"careful","groups":104,"accuracy":0.6242,"betting":0.7203,"readDoubt":0.6734,"readSymbol":0.6825,"workspace":1,"members":19,"own":1},
+{"seed":25502,"size":32,"route":"shared","bets":"own","storage":"separate-copies","instrument":"single","groups":1464,"accuracy":0.6587,"betting":0.7054,"readDoubt":0.5083,"readSymbol":0.2475,"workspace":0,"members":0,"own":0},
+{"seed":25502,"size":32,"route":"shared","bets":"own","storage":"separate-copies","instrument":"grouped","groups":128,"accuracy":0.6587,"betting":0.7054,"readDoubt":0.6748,"readSymbol":0.635,"workspace":0.8491,"members":31,"own":1},
+{"seed":25502,"size":32,"route":"shared","bets":"own","storage":"separate-copies","instrument":"careful","groups":128,"accuracy":0.6587,"betting":0.7054,"readDoubt":0.6748,"readSymbol":0.635,"workspace":0.8491,"members":31,"own":1},
+{"seed":25503,"size":16,"route":"shared","bets":"own","storage":"separate-copies","instrument":"single","groups":1272,"accuracy":0.6545,"betting":0.7151,"readDoubt":0.4959,"readSymbol":0.275,"workspace":0,"members":0,"own":0},
+{"seed":25503,"size":16,"route":"shared","bets":"own","storage":"separate-copies","instrument":"grouped","groups":112,"accuracy":0.6545,"betting":0.7151,"readDoubt":0.7024,"readSymbol":0.6375,"workspace":1,"members":23,"own":1},
+{"seed":25503,"size":16,"route":"shared","bets":"own","storage":"separate-copies","instrument":"careful","groups":112,"accuracy":0.6545,"betting":0.7151,"readDoubt":0.7024,"readSymbol":0.6375,"workspace":1,"members":23,"own":1}
+]
