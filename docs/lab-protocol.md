@@ -108,6 +108,15 @@ Predictions were committed before each run. See [first trial](predictions-hc20.m
 
 See [locked predictions, recorded data and limits](predictions-hc21.md).
 
+## HC-22 — The Palate (protocol v1)
+
+- **Question:** with no programmed taste preferences, can a neutral controller select useful virtual objects based on anonymous chemical measurements, and adapt when the consequences change?
+- **Design:** two visually identical virtual objects, two noisy chemical measurements each, outcome-based local-memory or ordinary linear valuation, frozen and random controls. Pre-learning and all exams without feedback; held-out mixtures, balanced sides, hidden reversal, stationary/sham, equal-varying and exact-constant outcomes, unrelated/shuffled outcome control. Separate sensor matching diagnostic, no actual ingestion.
+- **Result:** 100 fresh paired seeds, 2,000 lives. Local post-A novel useful-family selection 99.63%, old family just 0.25% after reversal; frozen 99.69% old family. Ordinary linear equally strong. Despite no differential outcomes, equal-variable local mean absolute selectivity 35.30 percentage points and 93.5% familiar/novel same-family consistency: fitting incidental correlations, not liking. Equal/shuffled signed alignment intervals crossed zero but failed the planned equivalence tolerance. Exact constant feedback reproduced random choices by construction.
+- **Console:** HC-22 on the north side of the east patrol hall, choose a world and seed, inspect paired no-feedback choices, sensory matching, training utility, and export traces. No LLM or continuous chamber simulation. No subjective taste or pleasure claims.
+
+See [locked protocol, recorded data and interpretation](predictions-palate.md).
+
 ## Research proposals and collaboration
 
 - Every chamber should declare its hypothesis, signals, intervention, control, predicted outcome, limitations, and reproducibility plan.

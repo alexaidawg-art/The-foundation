@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createFacilityMap, mapToAscii, roomAt } from './facilityMap'
+import { anomalyNear, createFacilityMap, mapToAscii, roomAt } from './facilityMap'
 import { isWalkableTile, worldToTile } from './collision'
 import { cloneDoors } from './doors'
 import { findPath } from '../pathfinding/astar'
@@ -16,7 +16,7 @@ describe('facility map', () => {
       expect(isWalkableTile(map, doors, npc.x, npc.y), `${npc.id} spawn blocked`).toBe(true)
     }
     expect(roomAt(map, spawn.x, spawn.y)?.id).toBe('lobby')
-    expect(map.anomalies).toHaveLength(14)
+    expect(map.anomalies).toHaveLength(15)
     expect(mapToAscii(map).includes('#')).toBe(true)
   })
 
@@ -44,6 +44,7 @@ describe('facility map', () => {
       { id: 'chamber4', x: 50, y: 8 },
       { id: 'chamber5', x: 61, y: 8 },
       { id: 'chamber6', x: 81, y: 8 },
+      { id: 'chamber22', x: 92, y: 8 },
       { id: 'chamber9', x: 84, y: 24 },
       { id: 'chamber7', x: 84, y: 37 },
       { id: 'chamber18', x: 96, y: 24 },
@@ -80,6 +81,12 @@ describe('facility map', () => {
         expect(findPath(map, doors, map.playerSpawn, t).length, anomaly.id).toBeGreaterThan(0)
       }
     }
+  })
+
+  it('opens the console you stand in front of, also where two chambers face each other', () => {
+    const map = createFacilityMap()
+    for (const anomaly of map.anomalies) for (const t of anomaly.interactTiles) expect(anomalyNear(map, t)?.id).toBe(anomaly.id)
+    expect(anomalyNear(map, map.playerSpawn)).toBeUndefined()
   })
 
   it('converts world pixels to tiles consistently', () => {

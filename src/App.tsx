@@ -14,9 +14,10 @@ import {
 import { createMirrorState, MIRROR_BASELINE, MIRROR_REVERSAL, runMirrorExperiment, stepMirror, type MirrorExperiment, type MirrorState } from './game/consciousness/mirror'
 import { nearestDoor, worldToTile } from './game/map/collision'
 import { cloneDoors, toggleDoor } from './game/map/doors'
-import { createFacilityMap, roomAt } from './game/map/facilityMap'
+import { anomalyNear, createFacilityMap, roomAt } from './game/map/facilityMap'
 import { completeNpcDialogue, normalizeSettings } from './game/npc/localLlm'
 import { ChorusControls } from './game/consciousness/ChorusControls'
+import { PalateControls } from './game/consciousness/PalateControls'
 import { EarControls } from './game/consciousness/EarControls'
 import { FilterControls } from './game/consciousness/FilterControls'
 import { PerceptronControls } from './game/consciousness/PerceptronControls'
@@ -184,7 +185,7 @@ export default function App() {
 
   function nearbyAnomaly() {
     const tile = worldToTile(playerRef.current.x, playerRef.current.y)
-    return map.anomalies.find((a) => a.interactTiles.some((t) => Math.abs(t.x - tile.x) + Math.abs(t.y - tile.y) <= 1))
+    return anomalyNear(map, tile)
   }
 
   function atCouncil(): boolean {
@@ -464,6 +465,8 @@ export default function App() {
               }}
               close={() => setAnomalyId(null)}
             />
+          ) : anomalyId === 'palate' ? (
+            <PalateControls close={() => setAnomalyId(null)} />
           ) : anomalyId === 'ear' ? (
             <EarControls close={() => setAnomalyId(null)} />
           ) : anomalyId === 'filter' ? (
