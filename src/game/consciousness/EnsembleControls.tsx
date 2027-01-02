@@ -42,7 +42,7 @@ export function EnsembleControls({ state, update, close }: { state: LiveEnsemble
           <tbody>{RECORDED_ENSEMBLE.map((r) => <tr key={r.build}><td>{named(r.build)}</td><td>{r.worth.quiet.toFixed(2)}</td><td>{r.worth.noisy.toFixed(2)}</td></tr>)}</tbody>
         </table>
       </div>
-      <div className="hint">Among phantoms, the three together gained more than their single gains added up. In quiet they only added up. The meeting place helped little while made-up reports came through, and much more behind a filter. Part of this is built in: without a filter, somebody always sounds sure, so the hunch never speaks among phantoms.</div>
+      <div className="hint">Among phantoms, the three together gained more than their single gains added up. In quiet no excess over the sum was detected. The meeting place helped little while made-up reports came through, and much more behind a filter. Part of this is built in: without a filter, somebody always sounds sure, so the hunch never speaks among phantoms.</div>
       <div className="hint">The parts were chosen and connected by hand. Scores for finding food say nothing about awareness or experience.</div>
       <button type="button" onClick={close}>Close</button>
     </div>

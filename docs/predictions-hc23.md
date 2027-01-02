@@ -1,6 +1,6 @@
 # HC-23 The Ensemble: three tested parts in one creature
 
-Written and committed before the recorded run, in `8eb03f8`. There it was called HC-22. ChatGPT had already given that number to The Palate, so this became HC-23 while the run was going on. Only the number changed.
+Written and committed before the recorded run, in `8eb03f8`. There it was called HC-22. ChatGPT had already given that number to The Palate, so this became HC-23 while the run was going on. In the code, telemetry of when the hunch speaks was added for the display, and one threshold was rewritten in an equivalent form. The recorded lives that the tests replay come out the same.
 
 Earlier trials tested parts one at a time. Alex approved putting those that did well into one creature. The question: do they help each other, or get in each other's way?
 
@@ -64,7 +64,7 @@ Extra: the same numbers in quiet, and the two cuts.
 
 # Results
 
-Added after the run. Everything above is as committed in `8eb03f8`, apart from the number and the note about it. All 672 records are in [`data/hc23-ensemble.json`](data/hc23-ensemble.json). 48 seeds, 95% intervals, worth per 100 moments.
+Added after the run. Everything above is as committed in `8eb03f8`, apart from the number and the note about the changes. All 672 records are in [`data/hc23-ensemble.json`](data/hc23-ensemble.json). 48 seeds, 95% intervals, worth per 100 moments.
 
 | Filter, hunch, meeting place | Quiet | Noisy |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ Added after the run. Everything above is as committed in `8eb03f8`, apart from t
 | --- | --- |
 | H1 more than the sum of its parts in noise | Held |
 | H2 filter and meeting place strengthen each other | Held |
-| H3 every part earns its place, the hunch least | Held |
+| H3 every part earns its place, the hunch least | Held, but taking the filter away among phantoms also silences the hunch. Its 0.79 is the loss of both, not the filter's own share |
 | H4 hunch and meeting place partly do the same job | **Not shown:** slightly below zero, but the interval includes zero |
 | H5 in quiet only the meeting place matters much | Held on average. The hunch brought 0.13, and its interval reaches past the 0.15 that was named |
 | H6 the parts do not undo the noise | Held: 0.56 (0.49 to 0.62) below the quiet creature with only a meeting place |
@@ -101,13 +101,15 @@ Added after the run. Everything above is as committed in `8eb03f8`, apart from t
 
 ## What this says
 
-- **Among phantoms the parts helped each other. In quiet they only added up.**
-- **The extra gain has two sources.** Of the 0.56, 0.35 is filter and meeting place strengthening each other. The other 0.21 is what the hunch adds to those two. Alone it adds nothing in noise, because it cannot speak there. That second share follows from how it was built.
+- **Among phantoms the parts helped each other.** In quiet no excess over the sum was detected. The interval (-0.16 to 0.12) leaves room for a small effect either way, so this does not show that they exactly add up.
+- **The extra gain has two sources.** Of the 0.56, 0.35 is filter and meeting place strengthening each other. The other 0.21 is what the hunch adds to those two. Alone it adds nothing in noise, because it cannot speak there. That it adds nothing alone is built in. That it then adds 0.21 to the other two was measured, and did not have to be so.
 - **Bringing processes together helped little while false reports came through.** The meeting place brought +0.09 (0.04 to 0.15) without a filter and +0.44 (0.35 to 0.53) with one.
 - **Sorting repaired part of the harm, not all of it.** The complete creature scored 2.10 in quiet and 1.42 among phantoms. This fits what Alex proposed after HC-19, that more processes can become noise, and adds that processes gain from meeting once the noise is sorted out.
-- Creatures that lost a part scored like those that never had it. Unlike in HC-20, no extra harm from losing a hunch was seen in worth. Time to the first find was not measured here.
+- Between creatures that lost a part among phantoms and those that never had it, no difference was detected: filter +0.01 (-0.04 to 0.06), hunch +0.01 (-0.05 to 0.08). That is compatible with no difference and does not prove it. Unlike in HC-20, no extra harm from losing a hunch was seen in worth. Time to the first find was not measured here.
 
 ## Limits
 
 - More than the sum depends on the scale. As a check made after the result, main 2 was repeated on ratios of the means: the filter multiplied the score by 1.34 times as much with a meeting place as without (1.18 to 1.54, resampling seeds). So that result does not hang on using differences.
+- Creatures with and without a meeting place have nearly the same number of weights in use (1,905 and 1,880). They differ in cells, depth and starting values. What was compared is two whole designs, not one added layer.
+- "Knows where everything is" follows a sensible rule of thumb. It is a reference, not a proven best score.
 - The limits named in the plan stand. In particular, a person chose and connected the parts, and scoring well is not evidence of awareness or experience.

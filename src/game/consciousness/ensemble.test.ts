@@ -66,7 +66,7 @@ describe('HC-23 ensemble, the recorded trial', () => {
     }
   })
 
-  it('shows more than the sum of its parts among phantoms, and only there', () => {
+  it('shows more than the sum of its parts among phantoms, and no detected excess in quiet', () => {
     const extra: [Build, number][] = [['111', 1], ['100', -1], ['010', -1], ['001', -1], ['000', 2]]
     expect(mix('noisy', extra).low).toBeGreaterThan(0.4)
     expect(mix('quiet', extra).low).toBeLessThan(0)
