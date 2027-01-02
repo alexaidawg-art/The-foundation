@@ -243,6 +243,17 @@ function drawProp(
     })
     return
   }
+  if (kind === 'palate') {
+    // Two identical-looking synthetic chemical sampling pads, no live process.
+    px(ctx, x + 1, y + 1, pw - 2, ph - 2, '#2b3540')
+    for (const dx of [12, pw - 42]) {
+      px(ctx, x + dx, y + 12, 30, 30, '#596675')
+      px(ctx, x + dx + 5, y + 17, 20, 20, '#263a40')
+      px(ctx, x + dx + 9, y + 21, 12, 12, '#a2b4b6')
+    }
+    px(ctx, x + 18, y + ph - 12, pw - 36, 3, PAL.teal)
+    return
+  }
   if (kind === 'ear') {
     // Static twelve-port terminal. Trials run only at the console.
     px(ctx, x + 1, y + 1, pw - 2, ph - 2, '#2b3540')
