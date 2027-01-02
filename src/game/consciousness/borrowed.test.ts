@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { above, act, BAD, eyes, GOOD, live, newScene, SEEN, spread, translator, WIDTH, type Scene } from './borrowed'
+import { above, act, BAD, eyes, GOOD, live, MEMORIES, newScene, runBorrowed, SEEN, SENSES, spread, translator, WIDTH, type BorrowedResult, type Scene } from './borrowed'
 import { seededRandom } from './random'
 
 /** Turns a view from above into one through the eyes, without the room. */
@@ -48,4 +49,31 @@ describe('The Borrowed Life', () => {
   it('gives the same life for the same seed', () => {
     expect(live(9, 'above', null, 300)).toEqual(live(9, 'above', null, 300))
   })
+})
+
+describe('HC-30 recorded data', () => {
+  const rows: BorrowedResult[] = JSON.parse(readFileSync('docs/data/hc30-borrowed.json', 'utf8'))
+  const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length
+  const gap = (senses: string, a: string, b: string, from: number) => {
+    const of = (memory: string) => rows.filter((r) => r.senses === senses && r.memory === memory).map((r) => mean(r.stretches.slice(from, from + 6)))
+    const other = of(b)
+    return mean(of(a).map((v, i) => v - other[i]))
+  }
+
+  it('holds every planned life once', () => {
+    const planned = Array.from({ length: 48 }, (_, i) => SENSES.flatMap((s) => MEMORIES.map((m) => [30001 + i, s, m].join()))).flat()
+    expect(rows.map((r) => [r.seed, r.senses, r.memory].join())).toEqual(planned)
+  })
+
+  it('shows the published differences', () => {
+    expect(gap('eyes', 'same', 'none', 0)).toBeCloseTo(2.23, 2)
+    expect(gap('above', 'same', 'none', 0)).toBeCloseTo(1.76, 2)
+    expect(gap('eyes', 'same', 'other-0', 0)).toBeCloseTo(3.9, 2)
+    expect(gap('above', 'same', 'other-0', 0)).toBeCloseTo(1.82, 2)
+    expect(gap('eyes', 'same', 'none', 6)).toBeCloseTo(-1.15, 1)
+  })
+
+  it('replays one seed exactly', () => {
+    expect(runBorrowed(30001)).toEqual(rows.filter((r) => r.seed === 30001))
+  }, 60000)
 })

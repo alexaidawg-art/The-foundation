@@ -134,6 +134,14 @@ Predictions were committed before the run. See [plan and results](predictions-hc
 
 See [plan and results](predictions-hc24.md) and the [research programme](research-program.md).
 
+## HC-30 — The Borrowed Life (protocol HC-30-v1, no room)
+
+- **Question:** what does a long-term memory of someone else's life do, and is it the first-person view that does it? Idea: Alex.
+- **Design:** creatures that sense through their eyes or from above get the same recorded life in either view, with the same facts in both.
+- **Result:** the borrowed life helped both kinds, if it came in the view in which the creature itself senses or was translated into it. When the world changed, it held them back.
+
+See [plan and results](predictions-hc30.md).
+
 ## Research proposals and collaboration
 
 - Every chamber should declare its hypothesis, signals, intervention, control, predicted outcome, limitations, and reproducibility plan.

@@ -46,3 +46,51 @@ The memory is recalled for the whole life and never fades, so prediction 5 follo
 ## What this cannot show
 
 A borrowed memory that changes what a creature does shows an influence. It does not show that anything was remembered in the human sense, or experienced.
+
+---
+
+# Results
+
+Added after the run. Everything above, and the code, are unchanged since `1c993d9`. 48 seeds, 672 lives, [raw data](data/hc30-borrowed.json). Worth per 100 moments:
+
+| Borrowed memory | Eyes: before | Eyes: after | Above: before | Above: after |
+| --- | ---: | ---: | ---: | ---: |
+| Same view | 4.98 | -1.65 | 2.22 | -1.10 |
+| Other view, not translated | 1.08 | -0.18 | 0.40 | -0.07 |
+| Other view, 100 moments of practice | 4.81 | -1.25 | 1.84 | -0.81 |
+| Other view, 3,000 moments of practice | 4.97 | -1.63 | 2.19 | -1.13 |
+| Jumbled | 2.20 | -0.46 | 0.92 | -0.17 |
+| Foreign | -0.59 | 3.76 | -0.29 | 2.44 |
+| None | 2.75 | -0.50 | 0.46 | -0.10 |
+
+## The predictions
+
+Differences are paired by seed, with 95% intervals.
+
+| Prediction | Eyes | Above | |
+| --- | --- | --- | --- |
+| 1. Same above none, before | +2.23 (1.83 to 2.63) | +1.76 (1.59 to 1.93) | Held |
+| 2. Same above untranslated, before | +3.90 (3.68 to 4.12) | +1.82 (1.64 to 2.00) | Held |
+| 3. Translated after 3,000 as good as same | -0.01 (-0.16 to 0.13) | -0.04 (-0.12 to 0.05)* | Held |
+| 4. Untranslated below none, before | -1.67 (-2.10 to -1.23) | -0.05 (-0.17 to 0.06)* | Held for eyes, as predicted |
+| 5. Same below none, after | -1.15 (-1.35 to -0.96) | -1.00 (-1.08 to -0.92) | Held |
+| 6. Jumbled below same, before | -2.78 (-2.96 to -2.60) | -1.30 (-1.46 to -1.14) | Held |
+| 7. Foreign below none before, above it after | -3.34 (-3.82 to -2.86), +4.26 (3.99 to 4.52) | -0.75 (-0.88 to -0.63), +2.54 (2.36 to 2.72)* | Held for eyes, as predicted |
+
+Values with a star were not predicted. All predictions held, but they were made after practice runs with the same setup, so this confirms what practice had shown and is no surprise.
+
+## What it says
+
+- **Alex's first question, does a borrowed life change anything: yes.** In the first 500 moments, creatures with eyes earned 3.55 per 100 moments with it and 0.79 without.
+- **The first person had no advantage of its own here.** What counted was that the memory came in the form in which the creature itself senses. A creature that looks from above was helped by the life seen from above, and not by the same life through the eyes.
+- **Translation removed the difference.** 100 moments in which both views were seen brought back most of it, 3,000 all that could be measured.
+- **The same memory that helped became a burden.** After the change, creatures with the borrowed life did worse than those without, and a life from the opposite world, harmful at first, was the best one to have.
+
+## Notes
+
+- Creatures that sense from above learned far more slowly, in every condition. Both views hold the same facts, but turning with the creature makes this task simpler. That is an advantage of a view for *sensing*, and it was there without any borrowed memory.
+- Looked at after the result: for those with eyes, jumbled memories were worse than none before the change (-0.55, -0.98 to -0.12), for those from above they were better (+0.46, 0.33 to 0.60). No explanation was tested.
+
+## Limits
+
+One small network, one room, one way of learning, and a change at one moment that turns everything around. The burden after the change depends on a memory that is never forgotten and always recalled half the time. Memories are lessons, not pictures. Whether a language model treats a life told as "I" differently is step 2, and a separate test. An influence on behaviour does not show that anything was remembered in the human sense, or experienced.
