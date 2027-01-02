@@ -37,6 +37,7 @@ import {
   stepZoom,
   storeZoom,
 } from './game/render/camera'
+import { CanvasGestures } from './game/render/canvasGestures'
 import { renderGame, ROLE_COLORS } from './game/render/renderer'
 import { npcAt, spawnNpcs, updateNpcs, type NpcActor } from './game/sim/npcSim'
 import { createPlayer, setPlayerPath, updatePlayer, type PlayerActor } from './game/sim/player'
@@ -93,10 +94,7 @@ export default function App() {
   const keys = useRef(new Set<string>())
   const touch = useRef({ x: 0, y: 0 })
   const zoomRef = useRef(zoom)
-  const pointersRef = useRef(new Map<number, { x: number; y: number }>())
-  const pinchRef = useRef<{ distance: number; zoom: number } | null>(null)
-  const tapRef = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null)
-  const lastTapRef = useRef({ time: 0, x: 0, y: 0 })
+  const gesturesRef = useRef(new CanvasGestures())
   const playerRef = useRef<PlayerActor>(createPlayer(map.playerSpawn.x, map.playerSpawn.y))
   const npcRef = useRef<NpcActor[]>(spawnNpcs(map.npcSpawns))
   const doorRef = useRef(cloneDoors(map.doors))
@@ -322,53 +320,26 @@ export default function App() {
     playerRef.current = setPlayerPath(playerRef.current, map, doorRef.current, tile)
   }
 
-  function pointerDistance(): number {
-    const points = [...pointersRef.current.values()]
-    if (points.length < 2) return 0
-    return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y)
-  }
-
   function onCanvasPointerDown(e: React.PointerEvent<HTMLCanvasElement>): void {
     if (mode !== 'play') return
     e.currentTarget.setPointerCapture(e.pointerId)
-    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    if (pointersRef.current.size >= 2) {
-      tapRef.current = null
-      pinchRef.current = { distance: pointerDistance(), zoom: zoomRef.current }
-      return
-    }
-    tapRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }
+    gesturesRef.current.down(e.pointerId, { x: e.clientX, y: e.clientY }, zoomRef.current)
   }
 
   function onCanvasPointerMove(e: React.PointerEvent<HTMLCanvasElement>): void {
-    if (!pointersRef.current.has(e.pointerId)) return
-    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    const tap = tapRef.current
-    if (tap && tap.id === e.pointerId && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) {
-      tap.moved = true
-    }
-    const pinch = pinchRef.current
-    if (pinch && pointersRef.current.size >= 2 && pinch.distance > 0) {
-      applyZoom(pinch.zoom * (pointerDistance() / pinch.distance))
-    }
+    const next = gesturesRef.current.move(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (next !== null) applyZoom(next)
   }
 
   function onCanvasPointerUp(e: React.PointerEvent<HTMLCanvasElement>): void {
-    pointersRef.current.delete(e.pointerId)
-    if (pointersRef.current.size < 2) pinchRef.current = null
-    const tap = tapRef.current
-    if (!tap || tap.id !== e.pointerId) return
-    tapRef.current = null
-    if (mode !== 'play' || tap.moved || pointersRef.current.size > 0) return
-    const now = performance.now()
-    const last = lastTapRef.current
-    const doubled = now - last.time < 320 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 28
-    lastTapRef.current = { time: now, x: e.clientX, y: e.clientY }
-    if (doubled) {
-      applyZoom(ZOOM_DEFAULT)
-      return
-    }
-    walkToPointer(e.clientX, e.clientY)
+    const action = gesturesRef.current.up(e.pointerId, { x: e.clientX, y: e.clientY },
+      performance.now(), zoomRef.current, mode === 'play')
+    if (action?.kind === 'reset') applyZoom(action.zoom)
+    else if (action?.kind === 'walk') walkToPointer(action.point.x, action.point.y)
+  }
+
+  function onCanvasPointerCancel(e: React.PointerEvent<HTMLCanvasElement>): void {
+    gesturesRef.current.cancel(e.pointerId, zoomRef.current)
   }
 
   const snapshot = anomalyId ? snapshotAnomaly(hubRef.current, anomalyId) : null
@@ -383,7 +354,8 @@ export default function App() {
           onPointerDown={onCanvasPointerDown}
           onPointerMove={onCanvasPointerMove}
           onPointerUp={onCanvasPointerUp}
-          onPointerCancel={onCanvasPointerUp}
+          onPointerCancel={onCanvasPointerCancel}
+          onLostPointerCapture={onCanvasPointerCancel}
         />
       </div>
 
