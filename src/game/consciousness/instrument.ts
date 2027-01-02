@@ -6,7 +6,7 @@ export const SYMBOLS = 4
 export const HEADS = 4
 const NOISE = 0.75
 /** Two streams of four numbers, then which one counts. */
-const INPUTS = 2 * SYMBOLS + 2
+export const INPUTS = 2 * SYMBOLS + 2
 const [FIRST, LAST, BET] = [48, 10, 8]
 /** Sizes of the middle layer. The limits of the instrument were set with the first one only. */
 export const SIZES = [16, 8, 32] as const
@@ -36,7 +36,7 @@ export const BETS = ['own', 'outside'] as const
 export type Bets = (typeof BETS)[number]
 
 /** One unit: where it reads from (numbers below INPUTS are inputs, above are units), and whether only the bet trains it. */
-interface Unit { from: number[]; w: Float64Array; m: Float64Array; v: Float64Array; g: Float64Array; bet: boolean }
+export interface Unit { from: number[]; w: Float64Array; m: Float64Array; v: Float64Array; g: Float64Array; bet: boolean }
 export interface Brain { route: Route; bets: Bets; units: Unit[]; heads: Unit[][]; bet: Unit; steps: number }
 
 const range = (from: number, count: number) => Array.from({ length: count }, (_, i) => from + i)
@@ -65,8 +65,8 @@ export function makeBrain(seed: number, route: Route, bets: Bets, MIDDLE: number
   return { route, bets, units, heads, bet: make(betting, true), steps: 0 }
 }
 
-const reach = (u: Unit, s: Float64Array) => { let sum = u.w[u.from.length]; for (let i = 0; i < u.from.length; i++) sum += u.w[i] * s[u.from[i]]; return sum }
-const softmax = (z: number[]) => { const top = Math.max(...z); const e = z.map((v) => Math.exp(v - top)); const sum = e.reduce((a, b) => a + b, 0); return e.map((v) => v / sum) }
+export const reach = (u: Unit, s: Float64Array) => { let sum = u.w[u.from.length]; for (let i = 0; i < u.from.length; i++) sum += u.w[i] * s[u.from[i]]; return sum }
+export const softmax = (z: number[]) => { const top = Math.max(...z); const e = z.map((v) => Math.exp(v - top)); const sum = e.reduce((a, b) => a + b, 0); return e.map((v) => v / sum) }
 /** `hold` fixes units at given values. Everything that reads from them is worked out again. */
 function forward(b: Brain, x: number[], hold?: (number | undefined)[]) {
   const s = new Float64Array(INPUTS + b.units.length)
