@@ -126,6 +126,14 @@ See [locked protocol, recorded data and interpretation](predictions-palate.md).
 
 Predictions were committed before the run. See [plan and results](predictions-hc23.md).
 
+## HC-24 — The Witness (protocol HC-24-v1, no room yet)
+
+- **Question:** what do a creature's statements about its own state track, when that state is known and can be changed from outside?
+- **Versions:** six ways of teaching a reporter, each with a clear and a dim view of the inside.
+- **Result:** the correlation with the own state in calm moments was 0.995 or more with good and with poor tracking of changes, so here it did not show where a report came from. Training on changes improved tracking in the trained directions and made it slightly worse in the held-back ones. The changes were made from outside and are larger than what occurs naturally.
+
+See [plan and results](predictions-hc24.md) and the [research programme](research-program.md).
+
 ## Research proposals and collaboration
 
 - Every chamber should declare its hypothesis, signals, intervention, control, predicted outcome, limitations, and reproducibility plan.
